@@ -61,7 +61,6 @@
         const unsecuredBtn = document.getElementById('loan-type-unsecured-btn');
         const securedBtn = document.getElementById('loan-type-secured-btn');
         const collateralSection = document.getElementById('collateral-section');
-        const adminFeesInput = document.getElementById('admin-fees');
         const freqContainer = document.getElementById('frequency-container');
         const freqSel = document.getElementById('installment-freq');
 
@@ -151,11 +150,11 @@
                 _freqState.skipConversion = false;
             }
 
-            // v2.9.19 (F19): only set the default when the field is empty —
-            // switching loan type used to discard anything the user typed.
-            if (adminFeesInput && adminFeesInput.value.trim() === '') {
-                adminFeesInput.value = '1';
-            }
+            // v2.10.13: no admin-fees default is filled on loan-type switch —
+            // the fee differs by loan type (secured is typically 1%, unsecured
+            // varies by case) and by bank, so no single default is right. The
+            // field stays empty and empty parses as 0 (see app.js safeParseFloat
+            // fallback). Supersedes the v2.9.19 (F19) '1' auto-fill.
             renderCollaterals();
 
             // Enforce minimum rate requirement (max CD rate + 2%) when switching to Secured tab
@@ -283,10 +282,8 @@
                 setFrequency('1', { convertPeriod: !options.skipConversion });
                 _freqState.skipConversion = false;
             }
-            // v2.9.19 (F19): only set the default when the field is empty.
-            if (adminFeesInput && adminFeesInput.value.trim() === '') {
-                adminFeesInput.value = '3';
-            }
+            // v2.10.13: no admin-fees default here either — see the note above
+            // (supersedes the v2.9.19 (F19) '3' auto-fill).
             const wAmount = document.getElementById('warning-loan-amount');
             const wRate = document.getElementById('warning-loan-rate');
             if (wAmount) wAmount.classList.add('hidden');

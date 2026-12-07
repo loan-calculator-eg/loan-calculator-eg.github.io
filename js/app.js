@@ -1852,6 +1852,30 @@ function setText(id, value) {
                     try { await navigator.clipboard.writeText(shareUrl); showToast(t(AppState.lang, 'toastLinkCopied')); } catch (err) { showToast(t(AppState.lang, 'copyFailed')); }
                 }
             });
+
+            // Legal Modal (v2.10.13: Privacy Policy + Terms of Use, opened from About).
+            const legalModal = document.getElementById('legal-modal');
+            if (legalModal) {
+                const openLegal = (kind) => {
+                    haptic('light');
+                    const legalTitle = document.getElementById('legal-modal-title');
+                    const legalPrivacy = document.getElementById('legal-privacy');
+                    const legalTerms = document.getElementById('legal-terms');
+                    if (legalTitle) legalTitle.textContent = t(AppState.lang, kind === 'terms' ? 'termsOfUseTitle' : 'privacyPolicyTitle');
+                    if (legalPrivacy) legalPrivacy.classList.toggle('hidden', kind !== 'privacy');
+                    if (legalTerms) legalTerms.classList.toggle('hidden', kind !== 'terms');
+                    if (aboutModal && !aboutModal.classList.contains('pointer-events-none')) {
+                        toggleModal(aboutModal, false);
+                    }
+                    toggleModal(legalModal, true, { backdropClose: true });
+                };
+                const privacyBtn = document.getElementById('open-privacy-btn');
+                const termsBtn = document.getElementById('open-terms-btn');
+                if (privacyBtn) privacyBtn.addEventListener('click', () => openLegal('privacy'));
+                if (termsBtn) termsBtn.addEventListener('click', () => openLegal('terms'));
+                const closeLegalBtn = document.getElementById('close-legal');
+                if (closeLegalBtn) closeLegalBtn.addEventListener('click', () => { haptic('light'); toggleModal(legalModal, false); });
+            }
         }
 
         // App Guide Modal (v2.9.13: the "What's New" tab and the
@@ -1958,12 +1982,14 @@ function setText(id, value) {
             if (MenuManager.isMenuOpen(langMenu)) MenuManager.closeMenu(langMenu);
 
             const aboutModal = document.getElementById('about-modal');
+            const legalModal = document.getElementById('legal-modal');
             const historyModal = document.getElementById('history-modal');
             const whatsNewModal = document.getElementById('whats-new-modal');
             const schedContainer = document.getElementById('schedule-container');
 
             if (whatsNewModal && !whatsNewModal.classList.contains('pointer-events-none')) toggleModal(whatsNewModal, false);
             else if (aboutModal && !aboutModal.classList.contains('pointer-events-none')) toggleModal(aboutModal, false);
+            else if (legalModal && !legalModal.classList.contains('pointer-events-none')) toggleModal(legalModal, false);
             else if (historyModal && !historyModal.classList.contains('pointer-events-none')) toggleModal(historyModal, false);
             else if (schedContainer && !schedContainer.classList.contains('hidden')) closeScheduleUI();
         }
