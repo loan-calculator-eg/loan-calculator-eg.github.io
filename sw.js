@@ -1,6 +1,6 @@
 // sw.js - Service Worker (Local-Only Mode)
 // Consumes shared version from js/version.js
-// APP VERSION STAMP 2.10.12 — change this line on every release. Chrome's
+// APP VERSION STAMP 2.10.13 — change this line on every release. Chrome's
 // registration.update() compares sw.js byte-for-byte: a bump of version.js
 // alone (this file's importScripts target) is invisible to it, so without
 // a stamp here the manual/periodic check can never see a new version.

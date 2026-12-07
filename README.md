@@ -1,6 +1,6 @@
 # Loan Calculator — حاسبة القروض
 
-Free, zero-build, fully offline loan calculator (v2.10.12). Vanilla JS,
+Free, zero-build, fully offline loan calculator (v2.10.13). Vanilla JS,
 no CDN, no analytics, no data leaves the device. English + Arabic (RTL).
 Bank-verified schedules, live-formula Excel export, early-settlement tools.
 
