@@ -1,0 +1,24 @@
+v2.10.14-beta: tabs, Flutter-style early settlement, floating labels (beta branch)
+
+Beta-only redesign, for local testing — never published.
+
+- Bottom navigation tabs: الحاسبة / السداد المبكر / الاكتفاء الذاتي, one
+  shared loan state. On desktop the same 3 tabs are a top bar under the
+  header; the bottom bar is mobile-only. i-Score stays in the header
+  (user correction: not a tab). The ES/SS cards move at runtime into
+  their tab slots; the mobile hero bottom bar is hidden.
+- Early settlement redesigned like the Flutter APK, WITHOUT the month
+  slider: fee-% field, month stepper showing "الشهر X من N" + settlement
+  date (default month 12, else the middle of the term), results hero
+  remaining balance + interest saved (green) + total paid + total
+  settlement + settlement fee + remaining installments. Settlement always
+  lands on an installment date (accrued interest 0). The ES tab shows
+  the "calculate first" message + jump button when no loan exists.
+- Floating labels on the main + ES/SS fields: label inside the box when
+  empty, floats to the top border on focus/filled, placeholder
+  "أدخل القيمة" on focus. Start-aligned, matching the app's inputs.
+- SS write-back fills the form and jumps to the calculator tab WITHOUT
+  auto-calculating, marking the shown summary stale.
+
+No money-math change; bank case still 66/66; parity 472/472.
+New suite v2114_test.js (§17 pins the three beta items).

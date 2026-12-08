@@ -1,0 +1,7 @@
+# Local tooling / analysis output — kept on disk, never in git or release zips
+graphify-out/
+scratch/
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log

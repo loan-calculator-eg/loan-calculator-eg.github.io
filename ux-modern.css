@@ -1,0 +1,1313 @@
+@layer ux-modern {
+/**
+ * ux-modern.css - Modern, Institutional Financial Theme & Modular UX Enhancements
+ * Controlled via [data-ux-*] attributes set by js/ux-features.js
+ * Every feature can be independently toggled on/off at runtime.
+ */
+
+/* ==============================================================================
+   FEATURE 1: MODERN THEME & DE-AI-IFICATION ([data-ux-modern="true"])
+   ============================================================================== */
+
+/* 1.1 Theme tokens — defined once in app.css (:root / html.dark) since F16; this file defines none. */
+/* 1.2 Remove "AI-Generated" Blurred Decorative Blobs */
+html[data-ux-modern="true"] #summary-section > div[class*="blur-2xl"] {
+    display: none;
+}
+
+/* 1.3 Remove "Rainbow Salad" Icons from Field Labels for Crisp Financial Look */
+html[data-ux-modern="true"] #loan-form .field-label svg {
+    display: none;
+}
+
+html[data-ux-modern="true"] .field-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+}
+
+html.dark[data-ux-modern="true"] .field-label {
+    color: #94a3b8;
+}
+
+/* 1.4 Refined, Executive Slate Summary Card (Replaces Loud Purple Gradient) */
+html[data-ux-modern="true"] #summary-section {
+    background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.2), 0 8px 10px -6px rgba(15, 23, 42, 0.2);
+}
+
+html.dark[data-ux-modern="true"] #summary-section {
+    background: linear-gradient(145deg, #030712 0%, #0f172a 100%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+}
+
+/* 1.5 Unified Typography */
+html[data-ux-modern="true"] * {
+    font-family: inherit;
+}
+
+/* 1.6 Crisp Primary Button Styling */
+html[data-ux-modern="true"] #calculate-button,
+html[data-ux-modern="true"] #save-button:not(:disabled) {
+    background-color: #4f46e5;
+    color: #ffffff;
+}
+
+html[data-ux-modern="true"] #calculate-button:hover,
+html[data-ux-modern="true"] #save-button:not(:disabled):hover {
+    background-color: #4338ca;
+}
+
+/* 1.7 Unify Sub-section Toggle Icons & Section Accents (De-rainbow) */
+html[data-ux-modern="true"] label[for="advanced-toggle"] > span > svg,
+html[data-ux-modern="true"] label[for="early-settlement-toggle"] > svg,
+html[data-ux-modern="true"] label[for="self-sufficient-toggle"] > svg,
+html[data-ux-modern="true"] #collateral-section .flex.items-center svg:not(.theme-icon) {
+    color: #64748b;
+}
+
+html.dark[data-ux-modern="true"] label[for="advanced-toggle"] > span > svg,
+html.dark[data-ux-modern="true"] label[for="early-settlement-toggle"] > svg,
+html.dark[data-ux-modern="true"] label[for="self-sufficient-toggle"] > svg,
+html.dark[data-ux-modern="true"] #collateral-section .flex.items-center svg:not(.theme-icon) {
+    color: #94a3b8;
+}
+
+/* Unify Collateral header text & buttons */
+html[data-ux-modern="true"] #collateral-section span[data-lang-key="collateralDetailsTitle"] {
+    color: #334155;
+}
+html.dark[data-ux-modern="true"] #collateral-section span[data-lang-key="collateralDetailsTitle"] {
+    color: #cbd5e1;
+}
+
+html[data-ux-modern="true"] #add-collateral-btn {
+    background-color: #eef2ff;
+    color: #4f46e5;
+}
+html[data-ux-modern="true"] #add-collateral-btn:hover {
+    background-color: #e0e7ff;
+    color: #4338ca;
+}
+html.dark[data-ux-modern="true"] #add-collateral-btn {
+    background-color: rgba(79, 70, 229, 0.2);
+    color: #c7d2fe;
+}
+html.dark[data-ux-modern="true"] #add-collateral-btn:hover {
+    background-color: rgba(79, 70, 229, 0.3);
+}
+
+/* Unify M3 Switch Track Active Colors to Modern Primary */
+/* v2.9.4: the fill was unified to blue but the accent border-colors
+   (purple / amber / green) and checkmark colors were left behind, so
+   each checked switch showed a blue fill with a differently-colored
+   border and check. Unify those too: the border matches the fill (so
+   it disappears against it) and the check matches the primary blue. */
+html[data-ux-modern="true"] .m3-switch-input:checked + .m3-switch-track.m3-switch-purple,
+html[data-ux-modern="true"] .m3-switch-input:checked + .m3-switch-track.m3-switch-amber,
+html[data-ux-modern="true"] .m3-switch-input:checked + .m3-switch-track.m3-switch-green {
+    background-color: #4f46e5;
+    border-color: #4f46e5;
+}
+
+html.dark[data-ux-modern="true"] .m3-switch-input:checked + .m3-switch-track.m3-switch-purple,
+html.dark[data-ux-modern="true"] .m3-switch-input:checked + .m3-switch-track.m3-switch-amber,
+html.dark[data-ux-modern="true"] .m3-switch-input:checked + .m3-switch-track.m3-switch-green {
+    background-color: #818cf8;
+    border-color: #818cf8;
+}
+
+html[data-ux-modern="true"] .m3-switch-input:checked + .m3-switch-track .m3-switch-icon-on {
+    color: #4f46e5;
+}
+
+html.dark[data-ux-modern="true"] .m3-switch-input:checked + .m3-switch-track .m3-switch-icon-on {
+    color: #818cf8;
+}
+
+/* Unify Secondary Sub-card Calculate Buttons & Settlement Summary Cards */
+html[data-ux-modern="true"] #early-settlement-calc-btn {
+    background-color: #4f46e5;
+}
+html[data-ux-modern="true"] #early-settlement-calc-btn:hover {
+    background-color: #4338ca;
+}
+
+html[data-ux-modern="true"] #settlement-results > div {
+    background-color: #f8fafc;
+    border-color: #e2e8f0;
+}
+html.dark[data-ux-modern="true"] #settlement-results > div {
+    background-color: #111827;
+    border-color: #1f2937;
+}
+html[data-ux-modern="true"] #settlement-results h4 {
+    color: #0f172a;
+}
+html.dark[data-ux-modern="true"] #settlement-results h4 {
+    color: #f8fafc;
+}
+html[data-ux-modern="true"] #settlement-before-stamp,
+html[data-ux-modern="true"] #settlement-total {
+    color: #4f46e5;
+}
+html.dark[data-ux-modern="true"] #settlement-before-stamp,
+html.dark[data-ux-modern="true"] #settlement-total {
+    color: #818cf8;
+}
+
+/* ==============================================================================
+   FEATURE 3: QUICK TENOR STEPPER CHIPS
+   ============================================================================== */
+.ux-tenor-chips-container {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+    /* v2.9.23 (#53): no fixed heights — the old 3.65rem box (exactly 2
+       rows of 10 chips) overflowed on longer labels, larger fonts, or
+       text scaling, with no overflow rule. grid-auto-rows keeps the
+       1.65rem row height and the box grows naturally. */
+    grid-auto-rows: 1.65rem;
+    height: auto;
+    box-sizing: border-box;
+}
+
+.ux-tenor-chip {
+    height: 1.65rem;
+    min-height: 1.65rem;
+    max-height: 1.65rem;
+    padding: 0 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.65rem;
+    white-space: nowrap;
+    border-radius: 9999px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    user-select: none;
+    box-sizing: border-box;
+}
+
+html.dark .ux-tenor-chip {
+    background: #1e293b;
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+.ux-tenor-chip:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+    border-color: #94a3b8;
+}
+
+html.dark .ux-tenor-chip:hover {
+    background: #334155;
+    color: #ffffff;
+    border-color: #475569;
+}
+
+.ux-tenor-chip.is-active {
+    background: #4f46e5;
+    border-color: #4f46e5;
+    color: #ffffff;
+}
+
+/* ==============================================================================
+   FEATURE 4: MOBILE FLOATING BOTTOM SUMMARY BAR
+   ============================================================================== */
+.ux-mobile-bottom-bar {
+    position: fixed;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    z-index: 45;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 1rem;
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 1rem;
+    color: #ffffff;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    animation: uxSlideUp 0.25s ease-out forwards;
+}
+
+/* v2.9.23 (Stage 8): respect reduced motion for the bottom-bar
+   slide-up, like the rest of this file's animations. */
+@media (prefers-reduced-motion: reduce) {
+    .ux-mobile-bottom-bar {
+        animation: none !important;
+    }
+}
+@keyframes uxSlideUp {
+    from {
+        transform: translateY(120%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@media (max-width: 1023px) {
+    html[data-ux-bottom-bar="true"] .ux-mobile-bottom-bar {
+        display: flex;
+    }
+
+    /* v2.9.4: the floating install button sits at bottom-right, directly
+       on top of the summary bar (and its Details button). Lift it above
+       the bar on mobile so both stay reachable. */
+    html[data-ux-bottom-bar="true"] #install-button {
+        bottom: 4.5rem;
+    }
+}
+
+/* v2.9.6: full app title on phones — shrink the chrome around it instead
+   of abbreviating the title (the "LoanCalc" short form read as an
+   incomplete title). Smaller icon buttons + tighter gaps free the room. */
+@media (max-width: 639px) {
+    nav .btn-icon {
+        width: 2rem;
+        height: 2rem;
+        min-width: 2rem;
+        min-height: 2rem;
+    }
+    /* v2.9.10: the theme/language wrappers were still 36px while the
+       buttons inside shrank to 32px, so those two sat higher than the
+       rest of the row. */
+    nav #theme-menu-wrapper,
+    nav #lang-menu-wrapper {
+        width: 2rem;
+        height: 2rem;
+    }
+}
+
+/* v2.9.41: the i-Score nav button is a plain chip — magnifier icon + "iScore"
+   text, no disc/ring, and the same neutral colour as the sibling header
+   icons (the v2.9.37 teal disc stood out against the plain icons). These
+   rules live HERE, not in app.css: the `nav .btn-icon` media query above
+   is in the later ux-modern layer, and layer order beats specificity, so
+   an app-layer ID rule lost to it and the chip rendered 32px wide with
+   the magnifier squeezed to 0px. Same-layer ID rule wins. The button
+   otherwise inherits .btn-icon; only the chip geometry is set here. */
+#iscore-dir-btn {
+    width: auto;
+    min-width: 0;
+    padding: 0 0.65rem;
+    gap: 0.35rem;
+}
+#iscore-dir-btn svg {
+    flex-shrink: 0;
+}
+#iscore-dir-btn span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+@media (max-width: 359px) {
+    [data-lang-key="appTitle"] {
+        font-size: 0.9375rem;
+    }
+}
+
+/* Strict Desktop Guard: Ensure mobile summary bar NEVER appears on desktop (>= 1024px) */
+@media (min-width: 1024px) {
+    .ux-mobile-bottom-bar {
+        display: none;
+    }
+}
+
+.ux-bar-inst-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #94a3b8;
+}
+
+.ux-bar-inst-val {
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #ffffff;
+}
+
+.ux-bar-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.5rem;
+    background: #4f46e5;
+    color: #ffffff;
+    cursor: pointer;
+    border: none;
+    transition: background 0.15s ease;
+}
+
+.ux-bar-action-btn:hover {
+    background: #4338ca;
+}
+
+/* Button edge padding guard for mobile containers with overflow-hidden */
+#early-settlement-calc-btn,
+#self-sufficient-calc-btn {
+    width: calc(100% - 6px);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ==============================================================================
+   TUTORIAL / INTRODUCTION TOOLTIP MODERN EXECUTIVE STYLING
+   ============================================================================== */
+html[data-ux-modern="true"] .tutorial-tooltip {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+    padding: 12px 16px;
+}
+
+html.dark[data-ux-modern="true"] .tutorial-tooltip {
+    background: #1e293b;
+    border-color: #475569;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6);
+}
+
+/* Tutorial tooltip arrow - from top (when positioned below modern solver selector) */
+html[data-ux-modern="true"] .tutorial-tooltip.from-top::before {
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-bottom: 8px solid #0f172a;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: none;
+}
+html.dark[data-ux-modern="true"] .tutorial-tooltip.from-top::before {
+    border-bottom-color: #1e293b;
+}
+
+/* Dismiss button */
+html[data-ux-modern="true"] .tutorial-tooltip-btn {
+    background: #4f46e5;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 6px 14px;
+    box-shadow: 0 1px 3px rgba(79, 70, 229, 0.4);
+    transition: all 0.15s ease;
+}
+html[data-ux-modern="true"] .tutorial-tooltip-btn:hover {
+    background: #4338ca;
+    transform: translateY(-1px);
+}
+
+/* De-pulsify: smooth, institutional entry animation */
+html[data-ux-modern="true"] .tutorial-tooltip.pulse {
+    animation: tooltip-modern-enter 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes tooltip-modern-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Smooth tooltip exit animation on close/dismiss */
+html[data-ux-modern="true"] .tutorial-tooltip.is-dismissing {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.92);
+    transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+    animation: none;
+}
+
+/* ==============================================================================
+   LOAN END DATE HINT MODERN STYLING
+   ============================================================================== */
+html[data-ux-modern="true"] #loan-end-date-hint {
+    background-color: #f8fafc;
+    border-color: #e2e8f0;
+}
+
+html.dark[data-ux-modern="true"] #loan-end-date-hint {
+    background-color: #111827;
+    border-color: #1f2937;
+}
+
+/* ==============================================================================
+   FEATURE: i-SCORE ENTITY DIRECTORY (DPID LOOKUP MODAL)
+   ============================================================================== */
+#iscore-modal .modal-container {
+    width: 100%;
+    max-width: 68rem;
+    height: 90vh;
+    height: 90dvh;
+    max-height: 92vh;
+    max-height: 92dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+@media (min-width: 768px) {
+    #iscore-modal .modal-container {
+        height: 85vh;
+        max-height: 850px;
+        border-radius: 1.25rem;
+    }
+}
+
+/* Search Input & Perfectly Centered Icon */
+.iscore-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.iscore-search-input {
+    width: 100%;
+    height: 44px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    padding: 0 2.5rem 0 3rem;
+    font-size: 0.875rem;
+    color: #0f172a;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+html[dir="rtl"] .iscore-search-input {
+    padding: 0 3rem 0 2.5rem;
+}
+
+html.dark .iscore-search-input {
+    background: #0f172a;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+
+.iscore-search-input:focus {
+    border-color: #0d9488;
+    box-shadow: 0 0 0 3.5px rgba(13, 148, 136, 0.25);
+}
+
+.iscore-search-icon {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    margin: auto 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    color: #94a3b8;
+    pointer-events: none;
+    z-index: 2;
+}
+
+html[dir="rtl"] .iscore-search-icon {
+    right: 0.85rem;
+}
+
+html[dir="ltr"] .iscore-search-icon {
+    left: 0.85rem;
+}
+
+html.dark .iscore-search-icon {
+    color: #64748b;
+}
+
+.iscore-kbd {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.7rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.35rem;
+    padding: 0.1rem 0.4rem;
+    color: #64748b;
+    background: #f1f5f9;
+    pointer-events: none;
+    font-family: ui-monospace, monospace;
+}
+
+html[dir="ltr"] .iscore-kbd { right: 0.75rem; }
+html[dir="rtl"] .iscore-kbd { left: 0.75rem; }
+
+html.dark .iscore-kbd {
+    background: #1e293b;
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+/* Dropdown Triggers */
+.iscore-drop-wrap {
+    user-select: none;
+}
+
+/* v2.9.5: let the selected category name use the full button width on
+   phones instead of cutting off at 160px. */
+.iscore-cat-val {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* v2.9.5: on phones the category/sort menus span the full toolbar width
+   instead of floating as a narrow box, so the menu never looks cut off. */
+@media (max-width: 639px) {
+    #iscore-cat-menu,
+    #iscore-sort-menu {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+    }
+}
+
+.iscore-drop-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    height: 44px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.75rem;
+    padding: 0 0.85rem;
+    font-size: 0.825rem;
+    font-weight: 500;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+    white-space: nowrap;
+}
+
+html.dark .iscore-drop-btn {
+    background: #0f172a;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+/* v2.9.7: menu counts as pills and group titles with a divider, as in
+   the original directory (its .cdrop-item .n / .cdrop-group-title). */
+.iscore-menu-count {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.72rem;
+    color: #64748b;
+    background: #eaf0f8;
+    padding: 1px 7px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+html.dark .iscore-menu-count {
+    background: #1a2b42;
+    color: #b7c8dd;
+}
+
+#iscore-cat-menu .dropdown-option.selected .iscore-menu-count,
+#iscore-sort-menu .dropdown-option.selected .iscore-menu-count {
+    background: rgba(13, 148, 136, 0.18);
+    color: #0a5f57;
+    font-weight: 700;
+}
+
+html.dark #iscore-cat-menu .dropdown-option.selected .iscore-menu-count,
+html.dark #iscore-sort-menu .dropdown-option.selected .iscore-menu-count {
+    background: rgba(45, 212, 191, 0.18);
+    color: #2dd4bf;
+}
+
+.iscore-menu-group {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    padding: 8px 10px 4px;
+    letter-spacing: 0.2px;
+    margin-top: 4px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.iscore-menu-group-first {
+    border-top: 0;
+    margin-top: 0;
+}
+
+html.dark .iscore-menu-group {
+    color: #94a3b8;
+    border-top-color: #334155;
+}
+
+/* v2.9.7: selected menu item in the original's teal active colours. */
+#iscore-cat-menu .dropdown-option.selected,
+#iscore-sort-menu .dropdown-option.selected {
+    background: #d9f3ef;
+    color: #0a5f57;
+}
+
+html.dark #iscore-cat-menu .dropdown-option.selected,
+html.dark #iscore-sort-menu .dropdown-option.selected {
+    background: #183a43;
+    color: #8ff3e6;
+}
+
+.iscore-drop-btn:hover {
+    border-color: #0d9488;
+    color: #0d9488;
+}
+
+html.dark .iscore-drop-btn:hover {
+    border-color: #2dd4bf;
+    color: #2dd4bf;
+}
+
+/* Modern Tactile Filter Pills */
+.iscore-filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.6rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: #475569;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 9999px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.iscore-filter-pill:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+    border-color: #94a3b8;
+}
+
+.iscore-pill-count {
+    font-weight: 600;
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+}
+
+.iscore-pill-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: #94a3b8;
+    transition: all 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.iscore-filter-pill.is-active {
+    background: #f0fdf4;
+    color: #166534;
+    border-color: #bbf7d0;
+}
+
+.iscore-filter-pill.is-active .iscore-pill-dot {
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+}
+
+html.dark .iscore-filter-pill {
+    background: #1e293b;
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+html.dark .iscore-filter-pill:hover {
+    background: #334155;
+    color: #e2e8f0;
+    border-color: #475569;
+}
+
+html.dark .iscore-filter-pill.is-active {
+    background: rgba(34, 197, 94, 0.15);
+    color: #86efac;
+    border-color: rgba(34, 197, 94, 0.3);
+}
+
+html.dark .iscore-filter-pill.is-active .iscore-pill-dot {
+    background: #4ade80;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
+}
+
+/* Active Filter Chips */
+.iscore-fchip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    background: #e2e8f0;
+    color: #334155;
+    font-size: 0.725rem;
+    font-weight: 500;
+}
+
+html.dark .iscore-fchip {
+    background: #334155;
+    color: #cbd5e1;
+}
+
+.iscore-fchip button {
+    background: #cbd5e1;
+    color: #475569;
+    border-radius: 9999px;
+    width: 1.125rem;
+    height: 1.125rem;
+    line-height: 1.125rem;
+    text-align: center;
+    cursor: pointer;
+    padding: 0;
+    font-size: 0.75rem;
+    border: none;
+}
+
+html.dark .iscore-fchip button {
+    background: #475569;
+    color: #f1f5f9;
+}
+
+/* Text Selection Rules */
+.iscore-code,
+.iscore-name-main,
+.iscore-name-sub,
+.iscore-meta {
+    user-select: text !important;
+    -webkit-user-select: text !important;
+}
+
+.iscore-badge,
+.iscore-tag,
+.iscore-note-icon,
+.iscore-filter-pill,
+.iscore-fchip {
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
+
+/* DPID Code Badge - Selectable Text */
+.iscore-code {
+    display: inline-flex;
+    align-items: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #0a6a61;
+    background: #eaf0f8;
+    border: 1px solid #d9e1ec;
+    border-radius: 0.375rem;
+    padding: 0.125rem 0.45rem;
+    letter-spacing: 0.025em;
+    direction: ltr;
+}
+
+html.dark .iscore-code {
+    background: #1a2b42;
+    border-color: #24354e;
+    color: #72bfb4;
+}
+
+/* v2.9.23 (Stage 8): the DPID code chip is a copy button — clicking it
+   copies the code. The button inherits the chip look; the copy icon
+   sits beside the code and the button shows a hover state. */
+.iscore-code-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+.iscore-code-copy .iscore-copy-icon {
+    color: #64748b;
+    flex-shrink: 0;
+}
+.iscore-code-copy:hover .iscore-copy-icon,
+.iscore-code-copy:focus-visible .iscore-copy-icon {
+    color: #0a6a61;
+}
+html.dark .iscore-code-copy:hover .iscore-copy-icon,
+html.dark .iscore-code-copy:focus-visible .iscore-copy-icon {
+    color: #72bfb4;
+}
+.iscore-code-copy:focus-visible {
+    outline: 2px solid #0d9488;
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+}
+
+/* Entity Typography & Note Alignment */
+.iscore-name-main {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.4;
+    text-align: start;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+html.dark .iscore-name-main {
+    color: #f8fafc;
+}
+
+.iscore-name-sub {
+    font-size: 0.775rem;
+    color: #64748b;
+    margin-top: 0.15rem;
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* v2.9.8: the second name line keeps its own direction (correct bidi for
+   the text itself) but aligns to the PAGE edge, exactly like the
+   original's .en rule. text-align:start would resolve against the
+   line's own dir attribute and put the Arabic and English names on
+   opposite edges. */
+html[dir="ltr"] .iscore-name-sub {
+    text-align: left;
+}
+
+html[dir="rtl"] .iscore-name-sub {
+    text-align: right;
+}
+
+html.dark .iscore-name-sub {
+    color: #94a3b8;
+}
+
+.iscore-meta {
+    font-size: 0.725rem;
+    color: #64748b;
+    margin-top: 0.2rem;
+    text-align: start;
+}
+
+html.dark .iscore-meta {
+    color: #94a3b8;
+}
+
+/* Comment / Note: Clean inline layout directly under the entity name, perfectly aligned to start */
+.iscore-note {
+    font-size: 0.75rem;
+    color: #8a5a00;
+    margin-top: 0.35rem;
+    line-height: 1.4;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.35rem;
+    text-align: start;
+}
+
+.iscore-note-icon {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    margin-top: 1.5px;
+    color: currentColor;
+}
+
+html.dark .iscore-note {
+    color: #f3c977;
+}
+
+/* v2.9.7: original's row treatments — dimmed names on inactive rows,
+   red notes on cancelled rows, muted notes on historical rows. */
+tr.iscore-row-hist .iscore-name-main,
+tr.iscore-row-hist .iscore-name-sub,
+tr.iscore-row-cancelled .iscore-name-main,
+tr.iscore-row-cancelled .iscore-name-sub {
+    opacity: 0.8;
+}
+
+tr.iscore-row-cancelled .iscore-note {
+    color: #c81e1e;
+}
+
+html.dark tr.iscore-row-cancelled .iscore-note {
+    color: #fca5a5;
+}
+
+tr.iscore-row-hist .iscore-note {
+    color: #53637b;
+}
+
+html.dark tr.iscore-row-hist .iscore-note {
+    color: #9fb1c8;
+}
+
+/* Badges & Tags */
+.iscore-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.675rem;
+    font-weight: 700;
+    border-radius: 0.375rem;
+    padding: 0.1rem 0.45rem;
+    vertical-align: middle;
+}
+
+.iscore-badge-hist {
+    background: #e8ebf1;
+    color: #4b5870;
+}
+
+html.dark .iscore-badge-hist {
+    background: #243247;
+    color: #b7c6da;
+}
+
+.iscore-badge-unv {
+    background: #eaf0f8;
+    color: #64748b;
+    border: 1px dashed #d9e1ec;
+    font-size: 0.625rem;
+    font-weight: 600;
+}
+
+html.dark .iscore-badge-unv {
+    background: #1a2b42;
+    color: #b7c8dd;
+    border-color: #24354e;
+}
+
+.iscore-badge-cancelled {
+    background: #fde8e8;
+    color: #c81e1e;
+    border: 1px solid #f8b4b4;
+}
+
+html.dark .iscore-badge-cancelled {
+    background: #4a1515;
+    color: #fca5a5;
+    border-color: #771d1d;
+}
+
+.iscore-tag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    background: #eaf0f8;
+    color: #31435c;
+    border-radius: 999px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+
+html.dark .iscore-tag {
+    background: #1a2b42;
+    color: #b7c8dd;
+}
+
+/* Highlighting Search Marks */
+.iscore-mark {
+    background-color: #fff0a3;
+    color: #101c2e;
+    padding: 0 0.15rem;
+    border-radius: 0.2rem;
+    font-weight: 600;
+}
+
+html.dark .iscore-mark {
+    background-color: #5b4a10;
+    color: #fff4c2;
+}
+
+/* Table Architecture with Rounded Header */
+/* v2.9.8: the original's bordered card table (radius 14px, shadow). */
+#iscore-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #ffffff;
+    border: 1px solid #d9e1ec;
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(27, 47, 80, 0.05), 0 8px 24px rgba(27, 47, 80, 0.06);
+}
+
+html.dark #iscore-table {
+    background: #0f1b2c;
+    border-color: #24354e;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 30px rgba(0, 0, 0, 0.31);
+}
+
+.iscore-thead-tr {
+    background: #eaf0f7;
+}
+
+html.dark .iscore-thead-tr {
+    background: #16273d;
+}
+
+#iscore-table th {
+    background: #eaf0f7;
+    color: #455670;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    padding: 10px 14px;
+    border: none;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+html.dark #iscore-table th {
+    background: #16273d;
+    color: #a9bbd2;
+}
+
+/* Rounded Header Corners matching Search Bar */
+#iscore-table th:first-child {
+    border-start-start-radius: 13px;
+    border-end-start-radius: 13px;
+}
+
+#iscore-table th:last-child {
+    border-start-end-radius: 13px;
+    border-end-end-radius: 13px;
+}
+
+/* Column Alignment: Matching between th and td */
+.iscore-th-code,
+td.iscore-tc-code {
+    width: 176px;
+    text-align: start;
+}
+
+.iscore-th-ent,
+td.iscore-tc-ent {
+    text-align: start;
+}
+
+.iscore-th-cat,
+td.iscore-tc-cat {
+    width: 170px;
+    text-align: start;
+}
+
+#iscore-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid #d9e1ec;
+    vertical-align: top;
+}
+
+html.dark #iscore-table td {
+    border-color: #24354e;
+}
+
+#iscore-table td.iscore-tc-code {
+    vertical-align: middle;
+}
+
+#iscore-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+#iscore-table tr.iscore-row:hover td {
+    background: #f1f6fc;
+}
+
+html.dark #iscore-table tr.iscore-row:hover td {
+    background: #14253a;
+}
+
+/* Mobile responsive card mode (< 768px) */
+@media (max-width: 767px) {
+    #iscore-table,
+    #iscore-table tbody,
+    #iscore-table tr,
+    #iscore-table td {
+        display: block;
+        width: 100%;
+    }
+
+    #iscore-table thead {
+        display: none;
+    }
+
+    #iscore-table {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    /* v2.9.41: the dark table background (#0f1b2c) outranks the rule above
+       by specificity (html.dark adds a class), so on phones it painted a
+       sharp-edged dark slab behind the rounded cards. Neutralize it here
+       with equal specificity. */
+    html.dark #iscore-table {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    #iscore-table tbody {
+        display: grid;
+        gap: 0.5rem;
+    }
+
+    #iscore-table tr.iscore-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.35rem 0.65rem;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 0.65rem 0.75rem;
+    }
+
+    html.dark #iscore-table tr.iscore-row {
+        background: #1e293b;
+        border-color: #334155;
+    }
+
+    #iscore-table td {
+        padding: 0;
+        border: 0;
+    }
+
+    td.iscore-tc-code {
+        grid-column: 2;
+        grid-row: 1;
+        display: flex;
+        justify-content: flex-end;
+        align-items: flex-start;
+        width: auto;
+    }
+
+    td.iscore-tc-ent {
+        grid-column: 1;
+        grid-row: 1;
+        word-break: break-word;
+    }
+
+    td.iscore-tc-cat {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        padding-top: 0.25rem;
+        text-align: start;
+        width: auto;
+    }
+}
+
+/* Scrollable Container with Custom Modern Scrollbar */
+.iscore-scroll-area {
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+    -webkit-overflow-scrolling: touch;
+}
+
+html.dark .iscore-scroll-area {
+    scrollbar-color: #475569 transparent;
+}
+
+.iscore-scroll-area::-webkit-scrollbar {
+    width: 6px;
+}
+
+.iscore-scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.iscore-scroll-area::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 9999px;
+}
+
+.iscore-scroll-area::-webkit-scrollbar-thumb:hover {
+    background-color: #94a3b8;
+}
+
+html.dark .iscore-scroll-area::-webkit-scrollbar-thumb {
+    background-color: #475569;
+}
+
+html.dark .iscore-scroll-area::-webkit-scrollbar-thumb:hover {
+    background-color: #64748b;
+}
+
+/* Footer Disclaimer Card & Icon */
+.iscore-disclaimer-card {
+    margin-top: 1.5rem;
+    padding: 0.85rem 1rem;
+    border-radius: 0.75rem;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+html.dark .iscore-disclaimer-card {
+    background: #1e293b;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+.iscore-disclaimer-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: #0d9488;
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+}
+
+html.dark .iscore-disclaimer-icon {
+    color: #2dd4bf;
+}
+
+.iscore-disclaimer-content {
+    flex: 1;
+    min-width: 0;
+}
+
+/* v2.9.55: SS offer card heroes — the monthly surplus is the [2] hero
+   (1.5rem), the net benefit is the card hero (1.75rem, largest number in
+   the card). text-3xl is not compiled in tailwind.css, so these live here. */
+.ss-offer-hero-value {
+    font-size: 1.5rem;
+    line-height: 1.15;
+    font-weight: 800;
+}
+
+.ss-offer-card-hero-value {
+    font-size: 1.75rem;
+    line-height: 1.15;
+    font-weight: 800;
+}
+}

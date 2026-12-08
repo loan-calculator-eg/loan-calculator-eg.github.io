@@ -1,0 +1,4044 @@
+/**
+ * ==============================================================================
+ * LOAN CALCULATOR - APP STYLESHEET (app.css)
+ * ==============================================================================
+ * TABLE OF CONTENTS:
+ * 1.  [#SEC-RESET]         Global Resets, Root & Base Typography
+ * 2.  [#SEC-DIRECTION-RTL] Direction Rules & RTL/LTR Inputs Mirroring
+ * 3.  [#SEC-TOOLTIPS]      Custom Tooltip System & Direction Anchors
+ * 4.  [#SEC-BUTTONS]       Button Styles & Interactive States
+ * 5.  [#SEC-SCHEDULE]      Amortization Schedule Table & Badges
+ * 6.  [#SEC-COMPONENTS]    Component Classes & Numeric Inputs
+ * 7.  [#SEC-NAV]           Navigation, Header & Snow Overlay
+ * 8.  [#SEC-NOTIFICATIONS] Toasts, Alerts & Feedback Messages
+ * 9.  [#SEC-MODALS]        Modal Windows & Dialog Transitions
+ * 10. [#SEC-A11Y]          Accessibility, Focus Rings & High Contrast
+ * 11. [#SEC-DATEPICKER]    Custom Date Picker (Wheel & Calendar)
+ * 12. [#SEC-SELFSUFFICIENT]Self-Sufficient Mode & CD Investment Cards
+ * 13. [#SEC-PRINT]         Print Media Queries (@media print)
+ * ==============================================================================
+ */
+
+/* [#SEC-RESET] Global Resets, Root & Base Typography */
+@layer tailwind, app, ux-modern;
+@layer app {
+:root {
+    /* F16 (v2.9.27): ONE token system. Values are the RENDERED ones (the old
+       ux-modern.css block won where it differed); --bg-page takes the visible
+       body values. v2.9.54 (user decision 2026-12-04, "وحّد على النيلي"):
+       --primary-color is unified on the brand indigo (light indigo-600,
+       dark indigo-400); the old bright blue is gone from every site. */
+    --primary-color: #4f46e5;
+    --bg-page: #f9fafb;
+    --text-primary: #0f172a;
+    --card-bg: #ffffff;
+    --card-border: #e2e8f0;
+    --input-bg: #ffffff;
+    --input-border: #d1d5db;
+    --active-target-bg: #eef2ff;
+    --active-target-border: #4f46e5;
+    --cashflow-deficit-bg: #fef2f2;
+    --cashflow-deficit-border: #fca5a5;
+    --cashflow-deficit-text: #b91c1c;
+    --cashflow-badge-bg: #fee2e2;
+    --cashflow-badge-text: #991b1b;
+    --nav-height: 4rem; /* v2.9.23 (#50): the fixed navbar height, one source of truth */
+    --tip-bg: #1f2937;
+    --tip-border: transparent;
+    --vt-x: 50%;
+    --vt-y: 50%;
+    --vt-radius: 100vmax;
+    --target-opacity: 0.7;
+    --sheet-radius: 1.5rem 1.5rem 0 0;
+}
+
+html.dark {
+    --primary-color: #818cf8;
+    --bg-page: #020617;
+    --text-primary: #f8fafc;
+    --card-bg: #111827;
+    --card-border: #1f2937;
+    --input-bg: #1f2937;
+    --input-border: #374151;
+    --active-target-bg: rgba(79, 70, 229, 0.12);
+    --active-target-border: #818cf8;
+    --cashflow-deficit-bg: rgba(127, 29, 29, 0.35);
+    --cashflow-deficit-border: #991b1b;
+    --cashflow-deficit-text: #f87171;
+    --cashflow-badge-bg: rgba(153, 27, 27, 0.5);
+    --cashflow-badge-text: #fca5a5;
+    --tip-bg: #0f172a;
+    --tip-border: #334155;
+}
+
+html {
+    min-height: 100%;
+    max-width: 100vw;
+    overflow-x: clip;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    overscroll-behavior: none;
+}
+
+/* Only reserve scrollbar gutter on devices with classic (non-overlay) scrollbars.
+   Mobile/touch devices use overlay scrollbars with zero width, so scrollbar-gutter
+   is unnecessary and causes layout shifts when overflow toggles for modals/pickers. */
+@media (hover: hover) and (pointer: fine) {
+    html {
+        scrollbar-gutter: stable;
+    }
+}
+
+/* Update banner animation */
+@keyframes slide-up {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.animate-slide-up {
+    animation: slide-up 0.3s ease-out forwards;
+}
+
+html, body, input, select, textarea, button, table {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Cairo", "Segoe UI Arabic", sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    max-width: 100vw;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: env(safe-area-inset-bottom);
+    overscroll-behavior: none;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* Allow text selection only where explicitly needed (inputs and result numbers) */
+input,
+textarea,
+[contenteditable="true"],
+.select-text,
+.select-all {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+}
+
+.select-all {
+    -webkit-user-select: all !important;
+    user-select: all !important;
+}
+
+button,
+input,
+select,
+textarea,
+a {
+    touch-action: manipulation;
+}
+
+/* Scroll lock: applied to root to hide scrollbar and freeze viewport scrolling
+   without breaking position:sticky context on body child elements */
+html.scroll-lock {
+    overflow: hidden;
+}
+
+body.scroll-lock {
+    overflow: visible;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px #ffffff inset !important;
+    -webkit-text-fill-color: #111827 !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+html.dark input:-webkit-autofill,
+html.dark input:-webkit-autofill:hover,
+html.dark input:-webkit-autofill:focus,
+html.dark input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px #1f2937 inset !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Date input segment highlighting */
+#start-date-display::selection,
+#first-inst-date-display::selection,
+#settlement-date-display::selection,
+#ss-cd2-interest-date-display::selection,
+#ss-booking-date-display::selection,
+.ss-cd-maturity-display::selection,
+.ss-cd-date-display::selection {
+    background-color: #cfe8ff;
+}
+
+html.dark #start-date-display::selection,
+html.dark #first-inst-date-display::selection,
+html.dark #settlement-date-display::selection,
+html.dark #ss-cd2-interest-date-display::selection,
+html.dark #ss-booking-date-display::selection,
+html.dark .ss-cd-maturity-display::selection,
+html.dark .ss-cd-date-display::selection {
+    background-color: #818cf8;
+    color: #ffffff;
+}
+
+/* Date inputs direction & alignment: LTR by default, mirrored in RTL */
+#start-date-display,
+#first-inst-date-display,
+#settlement-date-display,
+#ss-cd2-interest-date-display,
+#ss-booking-date-display,
+.ss-cd-maturity-display,
+.ss-cd-date-display {
+    direction: ltr;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+    padding-left: 0.35rem;
+    padding-right: 2.25rem;
+    /* Let the parent .input-group.h-10 control height.
+       Do NOT set min-height here – it inflates date fields
+       taller than sibling number inputs. */
+    box-sizing: border-box;
+}
+
+/* v2.9.24 (F13): the SS result spans show plain DD/MM/YYYY dates;
+   keep their internal order LTR even in RTL mode. */
+#ss-first-inst-date-display,
+#ss-loan-end-date-display {
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+html[dir="rtl"] #start-date-display,
+html[dir="rtl"] #first-inst-date-display,
+html[dir="rtl"] #settlement-date-display,
+html[dir="rtl"] #ss-cd2-interest-date-display,
+html[dir="rtl"] #ss-booking-date-display,
+html[dir="rtl"] .ss-cd-maturity-display,
+html[dir="rtl"] .ss-cd-date-display {
+    direction: ltr;
+    text-align: right;
+    padding-right: 0.35rem;
+    padding-left: 2.25rem;
+}
+
+/* Nav is positioned relative for snow effect overlay */
+nav {
+    padding-top: env(safe-area-inset-top);
+}
+
+nav>div {
+    position: relative;
+    z-index: 2;
+}
+
+.input-group {
+    display: flex;
+    align-items: center;
+    padding: 0.25rem;
+    gap: 0.25rem;
+    border-width: 1px;
+    border-radius: 0.5rem;
+    transition: border-color 200ms, background-color 200ms, box-shadow 200ms;
+    background-color: var(--input-bg, #ffffff);
+    border-color: var(--input-border, #d1d5db);
+    container-type: inline-size;
+}
+
+html.dark .input-group {
+    background-color: var(--input-bg);
+    border-color: var(--input-border);
+}
+
+/* Custom frequency dropdown */
+.freq-option:hover {
+    background: rgba(99, 102, 241, 0.08);
+}
+.freq-option:active {
+    background: rgba(99, 102, 241, 0.15);
+}
+html.dark .freq-option:hover {
+    background: rgba(99, 102, 241, 0.15);
+}
+html.dark .freq-option:active {
+    background: rgba(99, 102, 241, 0.25);
+}
+.freq-option {
+    border: none;
+}
+html.dark #freq-dropdown {
+    background: var(--card-bg);
+    border-color: var(--card-border);
+}
+html.dark .freq-option {
+    border: none;
+}
+html.dark .freq-check {
+    border-color: #4b5563;
+}
+
+.input-group.error-state {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 1px #ef4444;
+}
+
+/* Quick-fill Max Loan Helper Chip */
+.max-loan-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background-color: #eef2ff;
+    border: 1px solid #c7d2fe;
+    color: #3730a3;
+}
+
+.max-loan-chip:hover {
+    background-color: #e0e7ff;
+    border-color: #a5b4fc;
+    color: #312e81;
+}
+
+.max-loan-chip:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.4);
+}
+
+html.dark .max-loan-chip,
+html.dark .max-loan-chip {
+    background-color: rgba(99, 102, 241, 0.2);
+    border: 1px solid rgba(165, 180, 252, 0.45);
+    color: #e0e7ff;
+}
+
+html.dark .max-loan-chip:hover,
+html.dark .max-loan-chip:hover {
+    background-color: rgba(99, 102, 241, 0.35);
+    border-color: rgba(199, 210, 254, 0.65);
+    color: #ffffff;
+}
+
+.max-loan-chip #max-loan-chip-val {
+    font-weight: 700;
+    color: inherit;
+}
+
+.info-icon {
+    cursor: help;
+    opacity: 0.8;
+    transition: all 0.2s;
+    font-size: 0.65rem;
+    font-style: normal;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    min-width: 1rem;
+    min-height: 1rem;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.2);
+    flex-shrink: 0;
+}
+
+.info-icon:hover {
+    opacity: 1;
+    background-color: rgba(255, 255, 255, 0.35);
+}
+
+/* Custom Tooltip (rendered by js/tooltip.js)
+   A single bubble appended to <body> and placed in the browser top layer (Popover API),
+   positioned from the icon's on-screen rect and clamped to the viewport. It can never be
+   clipped by card overflow, covered by stacking contexts, or pushed off-screen in LTR/RTL.
+   Do NOT reintroduce ::before/::after tooltips on .info-icon. */
+.app-tooltip {
+    position: fixed;
+    inset: auto;
+    top: 0;
+    left: 0;
+    margin: 0;
+    border: 0;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(280px, calc(100vw - 16px));
+    padding: 0.5rem 0.75rem;
+    background-color: var(--tip-bg);
+    color: #fff;
+    border-radius: 0.5rem;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.45;
+    text-transform: none;
+    letter-spacing: normal;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: visible;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    z-index: 2147483647;
+    pointer-events: none;
+    display: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.app-tooltip.is-open {
+    display: block;
+}
+
+.app-tooltip[data-placement="bottom"] {
+    transform: translateY(-4px);
+}
+
+.app-tooltip.is-shown {
+    opacity: 1;
+    transform: none;
+}
+
+/* Arrow = rotated square sharing the bubble's background + border, so the outline
+   continues seamlessly around the pointer (a CSS border-triangle can't be outlined). */
+.app-tooltip-text {
+    position: relative;
+    z-index: 1;
+    /* v2.9.28 (§5.2): a tooltip longer than the viewport scrolls internally
+       instead of overflowing the bottom (the arrow stays positioned). */
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+}
+
+.app-tooltip-arrow {
+    position: absolute;
+    left: var(--arrow-x, 50%);
+    width: 10px;
+    height: 10px;
+    background-color: var(--tip-bg);
+    border: 1px solid transparent;
+    box-sizing: border-box;
+}
+
+.app-tooltip[data-placement="top"] .app-tooltip-arrow {
+    top: 100%;
+    transform: translate(-50%, -50%) rotate(45deg);
+    border-right-color: var(--tip-border);
+    border-bottom-color: var(--tip-border);
+}
+
+.app-tooltip[data-placement="bottom"] .app-tooltip-arrow {
+    bottom: 100%;
+    transform: translate(-50%, 50%) rotate(45deg);
+    border-left-color: var(--tip-border);
+    border-top-color: var(--tip-border);
+}
+
+html.dark .app-tooltip {
+    box-shadow: 0 0 0 1px var(--tip-border), 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-tooltip {
+        transition: none;
+    }
+}
+
+/* Touch devices: iOS only dispatches delegated clicks on "clickable" elements */
+[data-tooltip] {
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: none) {
+    [data-tooltip] {
+        cursor: pointer;
+    }
+}
+
+/* Ensure parent containers don't clip tooltips */
+.summary-grid,
+.flex.items-center.gap-1,
+#std-installments-view,
+#adv-installments-view,
+#summary-section,
+#summary-section>div {
+    overflow: visible;
+}
+
+.input-group.active-target {
+    border-color: var(--active-target-border, #6366f1);
+    background-color: var(--active-target-bg, #eef2ff);
+    box-shadow: 0 0 0 1px var(--active-target-border, #6366f1);
+}
+
+.input-group.active-target input[type="text"] {
+    font-weight: 700;
+}
+
+html.dark .input-group.active-target {
+    background-color: var(--active-target-bg);
+    border-color: var(--active-target-border);
+}
+
+/* v2.9.9: Solve-for pill group (replaces the per-field radios).
+   One grouped control above the form; the radios live inside the pill
+   labels. 2 columns on phones (thumb-sized targets), 4 across from sm up,
+   so the field rows keep their full width. */
+.solve-for-pills {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    margin-top: 0.375rem;
+}
+
+@media (min-width: 640px) {
+    .solve-for-pills {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+.solve-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.35rem;
+    border: 1px solid var(--input-border, #d1d5db);
+    border-radius: 0.5rem;
+    background-color: var(--input-bg, #ffffff);
+    color: #475569;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 150ms, color 150ms, border-color 150ms, box-shadow 150ms;
+}
+
+html.dark .solve-pill {
+    color: #cbd5e1;
+}
+
+.solve-pill:hover {
+    border-color: #c7d2fe;
+    color: #3730a3;
+}
+
+html.dark .solve-pill:hover {
+    border-color: #818cf8;
+    color: #ffffff;
+}
+
+.solve-pill:has(input:focus-visible) {
+    outline: 2px solid #4f46e5;
+    outline-offset: 2px;
+}
+
+/* v2.9.23 (Stage 8): belt-and-braces — the hidden radio relies on
+   Tailwind's .sr-only; if Tailwind is ever regenerated without it, the
+   radios become visible again (the v2.9.11 bug). This keeps them hidden
+   regardless. */
+.solve-pill input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.solve-pill:has(input:checked) {
+    background-color: #4f46e5;
+    border-color: #4f46e5;
+    color: #ffffff;
+    box-shadow: 0 2px 4px rgba(79, 70, 229, 0.25);
+}
+
+/* "Calculated" badge on the target field's label */
+.calc-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #4f46e5;
+    background: #eef2ff;
+    padding: 0.15rem 0.45rem;
+    border-radius: 9999px;
+    white-space: nowrap;
+}
+
+html.dark .calc-badge {
+    color: #c7d2fe;
+    background: rgba(79, 70, 229, 0.2);
+}
+
+.calc-badge.hidden {
+    display: none;
+}
+
+/* v2.9.9: stale result — the summary card and the mobile bottom bar dim
+   while the inputs no longer match the shown result */
+#summary-section.result-stale {
+    opacity: 0.55;
+}
+
+/* v2.9.53 (SS-stale): the SS results dim exactly like the summary. */
+#self-sufficient-results.result-stale {
+    opacity: 0.55;
+}
+
+#ux-mobile-bottom-bar.result-stale {
+    opacity: 0.6;
+}
+
+.table-container {
+    max-height: 500px;
+    overflow-y: auto;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid #e2e8f0;
+}
+
+html.dark .table-container {
+    border-color: #1f2937;
+}
+
+/* Amortization schedule table spacing and alignment */
+#schedule-container table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+#schedule-container table th,
+#schedule-container table td {
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+}
+
+@media (min-width: 400px) {
+    #schedule-container table th,
+    #schedule-container table td {
+        padding-left: 0.375rem;
+        padding-right: 0.375rem;
+    }
+}
+
+@media (min-width: 640px) {
+    #schedule-container table th,
+    #schedule-container table td {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+}
+
+/* Align column headers to match cell alignments.
+   v2.9.59: money numbers + headers align RIGHT in both languages (was
+   directional: right in LTR, left in RTL — the RTL side left-aligned the
+   numbers, so decimal points did not line up). Numbers are LTR strings
+   whose decimal edge is their right side, so the alignment is absolute.
+   NOTE: the Tailwind text-right classes on the th/td alone do NOT move
+   these columns on screen — the rules below (in @layer app) override the
+   utilities, so the screen fix lives here, not in the classes. */
+#schedule-container table th {
+    text-align: right;
+}
+#schedule-container table td {
+    text-align: right;
+}
+#schedule-container table th:first-child,
+#schedule-container table td:first-child {
+    text-align: center;
+    padding-left: 0.2rem;
+    padding-right: 0.2rem;
+}
+
+#schedule-container table th {
+    letter-spacing: normal;
+    font-size: 0.68rem;
+    white-space: nowrap;
+}
+@media (min-width: 400px) {
+    #schedule-container table th {
+        font-size: 0.72rem;
+        letter-spacing: 0.015em;
+    }
+}
+@media (min-width: 640px), (orientation: landscape) {
+    #schedule-container table th {
+        font-size: 0.75rem;
+        letter-spacing: 0.025em;
+    }
+    #schedule-container table th:last-child,
+    #schedule-container table td:last-child {
+        padding-inline-end: 1.25rem;
+    }
+    #schedule-container table th.sm\:table-cell,
+    #schedule-container table td.sm\:table-cell {
+        display: table-cell;
+    }
+}
+
+html[data-orientation="landscape"] #schedule-container table th.sm\:table-cell,
+html[data-orientation="landscape"] #schedule-container table td.sm\:table-cell {
+    display: table-cell;
+}
+
+html[data-orientation="landscape"] #schedule-container table th:last-child,
+html[data-orientation="landscape"] #schedule-container table td:last-child {
+    padding-inline-end: 1.25rem;
+}
+
+/* Mobile font optimization for schedule numbers to fit cleanly in portrait */
+@media (max-width: 639px) and (orientation: portrait) {
+    #schedule-container table {
+        table-layout: auto;
+        width: 100%;
+    }
+    #schedule-container table td {
+        font-size: 0.72rem;
+    }
+    #schedule-container table th:last-child,
+    #schedule-container table td:last-child {
+        padding-inline-end: 0.375rem;
+    }
+}
+
+/* Fixed Height & Smooth Scroll for What's New & App Guide Modal */
+#whats-new-modal .modal-container {
+    height: 82vh;
+    height: 82dvh;
+    max-height: 85vh;
+    max-height: 85dvh;
+}
+
+@media (min-width: 768px) {
+    #whats-new-modal .modal-container {
+        height: 560px;
+        max-height: 560px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+    #whats-new-modal .modal-container {
+        height: 92vh;
+        height: 92dvh;
+        max-height: 92vh;
+    }
+}
+
+#whats-new-modal-body {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+}
+
+/* Check for Updates button styling in About modal */
+#force-update-btn {
+    border: 1px solid #e5e7eb;
+}
+
+html.dark #force-update-btn {
+    border: 1px solid #374151;
+    background-color: rgba(31, 41, 55, 0.85);
+}
+
+html.dark #force-update-btn:hover {
+    border-color: #4b5563;
+    background-color: rgba(55, 65, 81, 0.95);
+}
+
+/* Stamp Row Highlight in Amortization Schedule */
+.stamp-row {
+    background-color: #f3e8ff; /* purple-100 */
+    border-inline-start: 4px solid #9333ea;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+}
+.stamp-row:hover {
+    background-color: #e9d5ff; /* purple-200 */
+}
+html.dark .stamp-row {
+    background-color: rgba(147, 51, 234, 0.22);
+    border-inline-start: 4px solid #c084fc;
+}
+html.dark .stamp-row:hover {
+    background-color: rgba(147, 51, 234, 0.35);
+}
+.stamp-row td {
+    background-color: transparent;
+}
+.stamp-row td:first-child {
+    font-weight: 700;
+    color: #7e22ce;
+}
+html.dark .stamp-row td:first-child {
+    color: #d8b4fe;
+}
+
+/* Schedule Button States */
+.schedule-btn-inactive {
+    background-color: #0891b2;
+    color: #ffffff;
+    border: 1px solid transparent;
+}
+.schedule-btn-inactive:hover:not(:disabled) {
+    background-color: #0e7490;
+    color: #ffffff;
+}
+
+.schedule-btn-active {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+}
+.schedule-btn-active:hover:not(:disabled) {
+    background-color: #bae6fd;
+    color: #0c4a6e;
+}
+
+html.dark .schedule-btn-active {
+    background-color: rgba(12, 74, 110, 0.5);
+    color: #7dd3fc;
+    border: 1px solid #0284c7;
+}
+html.dark .schedule-btn-active:hover:not(:disabled) {
+    background-color: rgba(14, 116, 144, 0.65);
+    color: #bae6fd;
+}
+
+/* Cashflow Deficit (Red Hue) Styles */
+.cashflow-diff-deficit {
+    background-color: var(--cashflow-deficit-bg, #fef2f2);
+    border-color: var(--cashflow-deficit-border, #fca5a5);
+}
+.cashflow-diff-deficit #cashflow-net-diff {
+    color: var(--cashflow-deficit-text, #b91c1c);
+}
+html.dark .cashflow-diff-deficit {
+    background-color: var(--cashflow-deficit-bg);
+    border-color: var(--cashflow-deficit-border);
+}
+html.dark .cashflow-diff-deficit #cashflow-net-diff {
+    color: var(--cashflow-deficit-text);
+}
+
+.cashflow-badge-deficit {
+    background-color: var(--cashflow-badge-bg, #fee2e2);
+    color: var(--cashflow-badge-text, #991b1b);
+}
+html.dark .cashflow-badge-deficit {
+    background-color: var(--cashflow-badge-bg);
+    color: var(--cashflow-badge-text);
+}
+
+/* Smooth Schedule Container Animation */
+#schedule-container {
+    scroll-margin-top: 5.5rem;
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: #ffffff;
+    color: #374151;
+    border-bottom: 2px solid #e5e7eb;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+html.dark th {
+    background-color: #111827;
+    color: #e5e7eb;
+    border-bottom: 2px solid #374151;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+html[dir="ltr"] td {
+    text-align: right;
+}
+
+html[dir="rtl"] td {
+    text-align: left;
+}
+
+html[dir="ltr"] td:first-child,
+html[dir="rtl"] td:first-child,
+td:first-child {
+    text-align: center;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+/* v2.9.23 (#51): the global 0.5 opacity defeated the v2.9.10 disabled-
+   Save legibility fix (its explicit colours were still washed out).
+   The toolbar button keeps its legible colours at full opacity. */
+button.global-toolbar-btn:disabled {
+    opacity: 1;
+}
+
+/* ============================================= */
+/* COMPONENT CLASSES - Reusable UI patterns     */
+/* ============================================= */
+
+/* Text Input - transparent input for input-group */
+.text-input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 0.5rem;
+    color: #111827;
+}
+
+/* Numeric inputs must always be LTR so cursor/caret aligns with digit order.
+   In RTL layouts we right-align the value so numbers sit on the correct edge. */
+[dir="rtl"] input[inputmode="decimal"],
+[dir="rtl"] input[inputmode="numeric"] {
+    direction: ltr;
+    text-align: right;
+}
+
+.text-input:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.text-input::placeholder {
+    color: #9ca3af;
+    font-size: inherit;
+    letter-spacing: inherit;
+}
+
+html.dark .text-input {
+    color: #ffffff;
+}
+
+/* Standard Collateral 4-Column Grid: Content-Optimized Proportions
+   Column 1 (# badge): 2.0fr (~16.7%) mobile, 1.8fr (~15%) desktop - fits 'CD 1 ✕' & 'ضمانة 1 ✕'
+   Column 2 (Nominal): 3.8fr (~31.7%) mobile, 4.1fr (~34.2%) desktop - fits 9-digit amounts (100,000,000)
+   Column 3 (Redemption): 3.8fr (~31.7%) mobile, 4.1fr (~34.2%) desktop - fits 9-digit amounts (90,000,000)
+   Column 4 (Rate %): 2.4fr (~20.0%) mobile, 2.0fr (~16.7%) desktop - comfortably fits rates like 25.55 or 19.0
+*/
+.collateral-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3.8fr) minmax(0, 3.8fr) minmax(0, 2.4fr);
+}
+
+@media (min-width: 640px) {
+    .collateral-grid {
+        grid-template-columns: minmax(0, 1.8fr) minmax(0, 4.1fr) minmax(0, 4.1fr) minmax(0, 2fr);
+    }
+}
+
+/* Ensure inputs inside collateral-grid do not inherit excessive padding from .text-input */
+.collateral-grid .text-input {
+    padding-left: 2px;
+    padding-right: 2px;
+}
+
+/* Self-Sufficient CD1 Card Container */
+.ss-cd-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+/* Field Label - label with icon */
+.field-label {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.25rem;
+    /* v2.9.11: reserve the Calculated badge's height so the badge
+       appearing/disappearing never shifts the field below it. */
+    min-height: 1.5rem;
+}
+
+html.dark .field-label {
+    color: #9ca3af;
+}
+
+/* v2.9.30: field-label icons go slate (finishes the §1.7 de-rainbow —
+   the per-field orange/purple/indigo icons were the last rainbow).
+   The icon inherits the label's slate, so it stays readable in both
+   themes; semantic colours live only in the schedule (stamp purple). */
+.field-label > svg {
+    color: #64748b;
+}
+html.dark .field-label > svg {
+    color: #94a3b8;
+}
+
+/* Error Text - validation error message */
+.error-text {
+    font-size: 0.75rem;
+    color: #ef4444;
+    margin-top: 0.25rem;
+}
+
+/* Dropdown Option - menu item for dropdowns */
+.dropdown-option {
+    width: 100%;
+    text-align: start;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: background-color 0.15s;
+}
+
+.dropdown-option .check-icon {
+    margin-inline-start: auto;
+}
+
+.dropdown-option:hover {
+    background-color: #f3f4f6;
+}
+
+html.dark .dropdown-option {
+    color: #e5e7eb;
+}
+
+html.dark .dropdown-option:hover {
+    background-color: #1f2937;
+}
+
+/* Card - content container */
+.card {
+    background-color: #ffffff;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    border: 1px solid #f3f4f6;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+html.dark .card {
+    background-color: #111827;
+    border-color: #1f2937;
+}
+
+/* Icon Button - nav toolbar button */
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    padding: 0;
+    border-radius: 0.5rem;
+    color: #6b7280;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+#theme-menu-wrapper,
+#lang-menu-wrapper {
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-icon:hover {
+    background-color: #f3f4f6;
+}
+
+html.dark .btn-icon {
+    color: #9ca3af;
+}
+
+html.dark .btn-icon:hover {
+    background-color: #1f2937;
+}
+
+/* NOTE: #iscore-dir-btn lives in ux-modern.css (after the nav media
+   query) — the ux-modern layer beats the app layer, so an app-layer
+   rule for this button loses to `nav .btn-icon`. See v2.9.41. */
+
+/* Dynamic Item Animations */
+@keyframes itemSlideIn {
+    0% {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.97);
+        max-height: 0;
+        margin-bottom: 0;
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        max-height: 300px;
+    }
+}
+
+@keyframes itemSlideOut {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        max-height: 300px;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.95);
+        max-height: 0;
+        margin-bottom: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        border-width: 0;
+    }
+}
+
+.item-enter {
+    animation: itemSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.item-exit {
+    animation: itemSlideOut 0.24s cubic-bezier(0.4, 0, 1, 1) forwards;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+
+/* Native date picker input inside button must not inherit text padding */
+.input-group.relative input[type="date"],
+button input[type="date"] {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* LTR Date Inputs (Default): Date on left, calendar icon on right */
+.input-group.relative > input:not([type="date"]),
+.input-group.relative > input[type="text"] {
+    direction: ltr;
+    text-align: left;
+    padding-right: 2.25rem;
+    padding-left: 0.35rem;
+}
+
+.input-group.relative > .absolute,
+.input-group.relative > button {
+    right: 0.25rem;
+    left: auto;
+    border-radius: 0.375rem;
+}
+
+/* RTL Date Inputs: Mirrored layout (Calendar icon on left, date text on right) */
+html[dir="rtl"] .input-group.relative > input:not([type="date"]),
+html[dir="rtl"] .input-group.relative > input[type="text"] {
+    direction: ltr;
+    text-align: right;
+    padding-left: 2.25rem;
+    padding-right: 0.35rem;
+}
+
+html[dir="rtl"] .input-group.relative > .absolute,
+html[dir="rtl"] .input-group.relative > button {
+    left: 0.25rem;
+    right: auto;
+    border-radius: 0.375rem;
+}
+
+
+@keyframes spin-once {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.spin-icon {
+    animation: spin-once 1s ease-in-out;
+}
+
+/* --- Toast Notification Styles --- */
+#message-box {
+    transition-property: opacity, transform;
+    transition-duration: 300ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    background-color: #1f2937; /* Always solid dark charcoal (gray-800) in light mode */
+    color: #ffffff;
+    border: 1px solid #374151; /* gray-700 */
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+}
+
+html.dark #message-box,
+html.dark #message-box.toast-normal {
+    background-color: #374151; /* gray-700 in dark mode */
+    border-color: #4b5563; /* gray-600 */
+    color: #ffffff;
+}
+
+#message-box.toast-error,
+html.dark #message-box.toast-error {
+    background-color: #dc2626; /* red-600 */
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+}
+
+#message-box.toast-success,
+html.dark #message-box.toast-success {
+    background-color: #16a34a; /* green-600 */
+    border: 1px solid #22c55e; /* green-500 */
+    color: #ffffff;
+}
+
+#message-box.toast-info,
+html.dark #message-box.toast-info {
+    background-color: #4f46e5; /* indigo-600 */
+    border: 1px solid #818cf8; /* indigo-400 */
+    color: #ffffff;
+}
+
+#message-box.toast-warning,
+html.dark #message-box.toast-warning {
+    background-color: #d97706; /* amber-600 */
+    border: 1px solid #f59e0b; /* amber-500 */
+    color: #ffffff;
+}
+
+/* Exclude sticky elements from transitions to prevent scroll lag */
+.sticky-optimized,
+.sticky-optimized * {
+    transition-property: background-color, border-color, color, fill, stroke, opacity;
+    transition-duration: 300ms;
+}
+
+/* Sticky positioning optimization without 3D layer displacement */
+.sticky-optimized {
+    will-change: scroll-position;
+}
+
+@media (min-width: 1024px) {
+    main {
+        padding-top: 1rem; /* 16px: perfectly matches sticky top clearance (64px navbar + 16px = 80px) */
+    }
+
+    #summary-column {
+        top: calc(var(--nav-height, 4rem) + 1rem); /* 64px fixed navbar + 16px clearance */
+    }
+}
+
+.preload,
+.preload *,
+.preload *::before,
+.preload *::after {
+    -webkit-transition: none !important;
+    -moz-transition: none !important;
+    -o-transition: none !important;
+    transition: none !important;
+}
+
+/* --- View Transition Theme Animations --- */
+::view-transition-group(root) {
+    animation: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-image-pair(root) {
+    isolation: auto;
+}
+
+/* Desktop Theme Transition (Telegram-style Circle Expansion) */
+@media (min-width: 640px) {
+    ::view-transition-old(root) {
+        z-index: 1;
+    }
+    ::view-transition-new(root) {
+        z-index: 9999;
+        animation: vt-circle-reveal 350ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        will-change: clip-path;
+    }
+}
+
+/* Mobile Theme Transition (Smooth GPU Crossfade Synced with Status Bar) */
+@media (max-width: 639px) {
+    ::view-transition-old(root) {
+        animation: vt-fade-out 250ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    ::view-transition-new(root) {
+        animation: vt-fade-in 250ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+}
+
+@keyframes vt-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes vt-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes vt-circle-reveal {
+    from {
+        clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
+    }
+    to {
+        clip-path: circle(var(--vt-radius, 100vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-new(root),
+    ::view-transition-old(root) {
+        animation: none !important;
+    }
+}
+
+/* --- Animated Theme Icons (In-Place Morph & Spin) --- */
+#theme-toggle {
+    position: relative;
+    overflow: hidden;
+}
+
+.theme-icon {
+    position: absolute;
+    width: 1.25rem;
+    height: 1.25rem;
+    min-width: 1.25rem;
+    min-height: 1.25rem;
+    top: 50%;
+    left: 50%;
+    margin-top: -0.625rem;
+    margin-left: -0.625rem;
+    flex-shrink: 0;
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.4);
+    transform-origin: center center;
+    transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.25s ease;
+    pointer-events: none;
+}
+
+html[data-theme="light"] #icon-sun {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+    pointer-events: auto;
+}
+
+html[data-theme="dark"] #icon-moon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+    pointer-events: auto;
+}
+
+html[data-theme="system"] #icon-system {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+    pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-icon {
+        transition: none !important;
+    }
+}
+
+@media (max-width: 639px) {
+    .system-icon-desktop { display: none; }
+    .system-icon-mobile { display: block; }
+}
+@media (min-width: 640px) {
+    .system-icon-desktop { display: block; }
+    .system-icon-mobile { display: none; }
+}
+
+.summary-grid {
+    display: grid;
+    /* v2.9.23 (#52): minmax(0, 1fr) — the old max-content minimum let a
+       long formatted number (Arabic, 9-digit amounts) force the column
+       wider than the card at 412px. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+}
+.summary-grid > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.summary-divider {
+    grid-column: span 2;
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.2);
+    margin: 0.5rem 0;
+}
+
+.hover-card:hover {
+    transform: none;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+html.dark .hover-card:hover {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+    border-color: rgba(99, 102, 241, 0.3);
+}
+
+
+
+
+#theme-menu,
+#lang-menu,
+#freq-dropdown {
+    transition-property: transform, opacity, visibility;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+    transform-style: preserve-3d;
+    -webkit-font-smoothing: subpixel-antialiased;
+}
+
+html[dir="rtl"] .check-icon {
+    margin-left: 0;
+    margin-right: auto;
+}
+
+/* --- SEASONAL: Christmas Theme (Enable in December) ---
+.snow-container-nav,
+.snow-container-about {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 60%, rgba(0, 0, 0, 0) 100%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 60%, rgba(0, 0, 0, 0) 100%);
+    animation: nav-container-fade 1s ease-out forwards;
+}
+
+.snow-container-about {
+    z-index: 0;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 40%, rgba(0, 0, 0, 0) 100%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 40%, rgba(0, 0, 0, 0) 100%);
+}
+
+.modal-content {
+    position: relative;
+    z-index: 10;
+}
+
+.snow-container-nav {
+    z-index: 1;
+}
+
+@keyframes nav-container-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.snowflake {
+    position: absolute;
+    top: -20px;
+    color: #0ea5e9;
+    user-select: none;
+    animation-name: snow-fall, snow-shake;
+    animation-timing-function: linear, ease-in-out;
+    animation-iteration-count: infinite, infinite;
+}
+
+.dark .snowflake {
+    color: #e0f2fe;
+    text-shadow: 0 0 2px rgba(255, 255, 255, 0.8);
+}
+
+@keyframes snow-fall {
+    0% { top: -10%; opacity: 0; }
+    15% { opacity: var(--target-opacity, 0.7); }
+    85% { opacity: var(--target-opacity, 0.7); }
+    100% { top: 120%; opacity: 0; }
+}
+
+@keyframes snow-shake {
+    0% { transform: translateX(0px); }
+    50% { transform: translateX(15px); }
+    100% { transform: translateX(0px); }
+}
+--- END SEASONAL Theme --- */
+
+/* Hide scrollbar but keep scroll functionality */
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    /* IE and Edge */
+    scrollbar-width: none;
+    /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+    /* Chrome, Safari, Opera */
+}
+
+/* Visual Micro-Animations (haptic feedback alternative) */
+@keyframes shake {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    20%,
+    60% {
+        transform: translateX(-6px);
+    }
+
+    40%,
+    80% {
+        transform: translateX(6px);
+    }
+}
+
+@keyframes bounce-in {
+    0% {
+        transform: scale(0.95);
+        opacity: 0.8;
+    }
+
+    50% {
+        transform: scale(1.02);
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes success-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(34, 197, 94, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+    }
+}
+
+@keyframes button-press {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(0.95);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes toggle-bounce {
+    0% {
+        transform: scale(1);
+    }
+
+    40% {
+        transform: scale(1.1);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.animate-shake {
+    animation: shake 0.4s ease-in-out;
+}
+
+.animate-bounce-in {
+    animation: bounce-in 0.3s ease-out;
+}
+
+.animate-success-pulse {
+    animation: success-pulse 0.6s ease-out;
+}
+
+.animate-button-press {
+    animation: button-press 0.15s ease-out;
+}
+
+.animate-toggle-bounce {
+    animation: toggle-bounce 0.25s ease-out;
+}
+
+/* ============================================= */
+/* MATERIAL DESIGN 3 (M3) TOGGLE SWITCH          */
+/* ============================================= */
+
+.m3-switch-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    flex-shrink: 0;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.m3-switch-track {
+    position: relative;
+    width: 52px;
+    height: 32px;
+    border-radius: 9999px;
+    background-color: #f1f5f9;
+    border: 2px solid #94a3b8;
+    transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+}
+
+html.dark .m3-switch-track {
+    background-color: #1e293b;
+    border-color: #64748b;
+}
+
+/* Thumb */
+.m3-switch-thumb {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background-color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s cubic-bezier(0.34, 1.25, 0.64, 1),
+                width 0.2s ease,
+                height 0.2s ease,
+                top 0.2s ease,
+                left 0.2s ease,
+                background-color 0.25s ease;
+    box-sizing: border-box;
+}
+
+html.dark .m3-switch-thumb {
+    background-color: #64748b;
+}
+
+/* Icons inside thumb */
+.m3-switch-icon-off,
+.m3-switch-icon-on {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+}
+
+/* OFF Icon (horizontal dash) */
+.m3-switch-icon-off {
+    width: 10px;
+    height: 10px;
+    opacity: 1;
+    transform: scale(1);
+    color: #f8fafc;
+}
+
+html.dark .m3-switch-icon-off {
+    color: #0f172a;
+}
+
+/* ON Icon (checkmark) */
+.m3-switch-icon-on {
+    width: 14px;
+    height: 14px;
+    opacity: 0;
+    transform: scale(0.4) rotate(-45deg);
+}
+
+/* Active / Checked State */
+.m3-switch-input:checked + .m3-switch-track {
+    border-color: transparent;
+}
+
+.m3-switch-input:checked + .m3-switch-track .m3-switch-thumb {
+    top: 2px;
+    left: 2px;
+    width: 24px;
+    height: 24px;
+    transform: translateX(20px);
+    background-color: #ffffff;
+}
+
+html.dark .m3-switch-input:checked + .m3-switch-track .m3-switch-thumb {
+    background-color: #0f172a;
+}
+
+.m3-switch-input:checked + .m3-switch-track .m3-switch-icon-off {
+    opacity: 0;
+    transform: scale(0.4);
+}
+
+.m3-switch-input:checked + .m3-switch-track .m3-switch-icon-on {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+}
+
+/* Feature Accent Variations for Checked Track & Checkmark */
+/* 1. Purple (Advanced Options) */
+.m3-switch-input:checked + .m3-switch-purple {
+    background-color: #9333ea;
+    border-color: #9333ea;
+}
+.m3-switch-input:checked + .m3-switch-purple .m3-switch-icon-on {
+    color: #9333ea;
+}
+html.dark .m3-switch-input:checked + .m3-switch-purple {
+    background-color: #a855f7;
+    border-color: #a855f7;
+}
+html.dark .m3-switch-input:checked + .m3-switch-purple .m3-switch-icon-on {
+    color: #c084fc;
+}
+
+/* 2. Amber (Early Settlement) */
+.m3-switch-input:checked + .m3-switch-amber {
+    background-color: #f59e0b;
+    border-color: #f59e0b;
+}
+.m3-switch-input:checked + .m3-switch-amber .m3-switch-icon-on {
+    color: #d97706;
+}
+html.dark .m3-switch-input:checked + .m3-switch-amber {
+    background-color: #f59e0b;
+    border-color: #f59e0b;
+}
+html.dark .m3-switch-input:checked + .m3-switch-amber .m3-switch-icon-on {
+    color: #fbbf24;
+}
+
+/* 3. Green (Self-Sufficient Mode) */
+.m3-switch-input:checked + .m3-switch-green {
+    background-color: #16a34a;
+    border-color: #16a34a;
+}
+.m3-switch-input:checked + .m3-switch-green .m3-switch-icon-on {
+    color: #16a34a;
+}
+html.dark .m3-switch-input:checked + .m3-switch-green {
+    background-color: #10b981;
+    border-color: #10b981;
+}
+html.dark .m3-switch-input:checked + .m3-switch-green .m3-switch-icon-on {
+    color: #34d399;
+}
+
+/* Focus Visible Accessibility Ring */
+.m3-switch-input:focus-visible + .m3-switch-track {
+    outline: 2px solid #6366f1;
+    outline-offset: 2px;
+}
+
+/* Calculation success animations */
+@keyframes button-success-pulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+    }
+
+    30% {
+        transform: scale(1.02);
+        box-shadow: 0 0 0 8px rgba(34, 197, 94, 0.3);
+    }
+
+    60% {
+        transform: scale(1);
+        box-shadow: 0 0 0 12px rgba(34, 197, 94, 0);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+    }
+}
+
+@keyframes result-glow {
+    0% {
+        box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.5);
+    }
+
+    40% {
+        box-shadow: 0 0 8px 4px rgba(124, 58, 237, 0.4);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(124, 58, 237, 0);
+    }
+}
+
+.animate-button-success {
+    animation: button-success-pulse 0.5s ease-out;
+}
+
+.animate-result-glow {
+    animation: result-glow 0.8s ease-out;
+}
+
+/* Input Groups - enhanced focus without scale to prevent cut-off */
+.input-group {
+    transition: border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+}
+
+/* Bouncy Buttons - spring effect on press */
+button {
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.2s ease,
+        box-shadow 0.2s ease,
+        opacity 0.2s ease;
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.95);
+}
+
+/* Cards - spring transition */
+.hover-card {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.3s ease;
+}
+
+/* Bouncy Summary Section numbers */
+#summary-principal,
+#total-sum,
+#summary-first-inst,
+#summary-regular-inst,
+#summary-std-inst {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Bouncy dropdown menu items */
+.theme-option:active,
+.lang-option:active {
+    transform: scale(0.97);
+}
+
+/* Focus ring & keyboard navigation active state for custom dropdowns */
+.freq-option:focus,
+.freq-option.active-option,
+.freq-option:focus-visible,
+.theme-option:focus,
+.theme-option.active-option,
+.theme-option:focus-visible,
+.lang-option:focus,
+.lang-option.active-option,
+.lang-option:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: -2px;
+    background-color: rgba(99, 102, 241, 0.08);
+}
+html.dark .freq-option:focus,
+html.dark .freq-option.active-option,
+html.dark .freq-option:focus-visible,
+html.dark .theme-option:focus,
+html.dark .theme-option.active-option,
+html.dark .theme-option:focus-visible,
+html.dark .lang-option:focus,
+html.dark .lang-option.active-option,
+html.dark .lang-option:focus-visible {
+    outline-color: #818cf8;
+    background-color: rgba(99, 102, 241, 0.18);
+}
+
+/* Enhanced focus ring contrast for custom dropdown triggers */
+#theme-toggle:focus-visible,
+#lang-toggle:focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.2);
+}
+html.dark #theme-toggle:focus-visible,
+html.dark #lang-toggle:focus-visible {
+    outline-color: #a5b4fc;
+    box-shadow: 0 0 0 4px rgba(165, 180, 252, 0.25);
+}
+
+#freq-trigger:focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: -2px;
+    border-radius: 0.5rem;
+}
+html.dark #freq-trigger:focus-visible {
+    outline-color: #a5b4fc;
+}
+
+.input-group:has(#freq-trigger:focus-visible) {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+}
+html.dark .input-group:has(#freq-trigger:focus-visible) {
+    border-color: #a5b4fc;
+    box-shadow: 0 0 0 3px rgba(165, 180, 252, 0.25);
+}
+
+@media (forced-colors: active) {
+    #theme-toggle:focus-visible,
+    #lang-toggle:focus-visible,
+    #freq-trigger:focus-visible,
+    .freq-option:focus-visible,
+    .freq-option.active-option,
+    .theme-option:focus-visible,
+    .theme-option.active-option,
+    .lang-option:focus-visible,
+    .lang-option.active-option {
+        outline: 2px solid Highlight !important;
+        outline-offset: 2px !important;
+    }
+}
+
+/* Enhanced button active states for tactile feel */
+.btn-tactile {
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.btn-tactile:active {
+    transform: scale(0.96);
+}
+
+/* Mobile Touch Feedback - Using :active states instead of tap highlight to respect border-radius */
+button,
+input,
+select,
+textarea,
+a,
+label[for] {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Active state feedback for rounded elements */
+button:active {
+    opacity: 0.8;
+}
+
+#freq-trigger {
+    transition: all 0.2s;
+}
+
+.input-group:active {
+    opacity: 1;
+}
+
+/* First-time Tutorial Tooltip */
+.tutorial-tooltip {
+    position: absolute;
+    z-index: 30;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: white;
+    padding: 12px 16px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    min-width: 220px;
+    max-width: 280px;
+    font-size: 13px;
+    line-height: 1.5;
+    animation: tooltip-appear 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tutorial-tooltip::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 20px;
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid #6366f1;
+}
+
+html[dir="rtl"] .tutorial-tooltip::before {
+    left: auto;
+    right: 20px;
+}
+
+.tutorial-tooltip-btn {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 6px 16px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.tutorial-tooltip-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.05);
+}
+
+@keyframes tooltip-appear {
+    0% {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.9);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes tooltip-pulse {
+
+    0%,
+    100% {
+        box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    }
+
+    50% {
+        box-shadow: 0 10px 30px -5px rgba(99, 102, 241, 0.6), 0 8px 15px -6px rgba(99, 102, 241, 0.3);
+    }
+}
+
+.tutorial-tooltip.pulse {
+    animation: tooltip-appear 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), tooltip-pulse 2s ease-in-out infinite 0.4s;
+}
+
+/* Mobile Stamp Row Tooltip (Schedule Table) */
+.stamp-tooltip {
+    position: fixed;
+    transform: translate(-50%, -100%) scale(0.8);
+    background: #7c3aed;
+    color: #ffffff;
+    padding: 8px 16px;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(124, 58, 237, 0.45);
+    z-index: 9999;
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+}
+
+.stamp-tooltip.show {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+}
+
+/* Arrow = rotated square sharing bubble background to eliminate triangle border seams */
+.stamp-tooltip-arrow {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    background-color: #7c3aed;
+    transform: translate(-50%, -50%) rotate(45deg);
+    border-radius: 1px;
+}
+
+/* ============================================= */
+/* CUSTOM DATE PICKER - Scroll Wheel Style      */
+/* ============================================= */
+
+.date-picker-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background-color: rgba(0, 0, 0, 0);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: none;
+    transition: background-color 0.3s ease;
+    touch-action: none;
+}
+
+.date-picker-backdrop.visible {
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    pointer-events: auto;
+}
+
+.date-picker-modal {
+    width: 100%;
+    max-width: 420px;
+    background-color: #ffffff;
+    border-radius: var(--sheet-radius);
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.2);
+    transform: translateY(100%);
+    transition: transform 0.4s cubic-bezier(0.34, 1.25, 0.64, 1);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+html.dark .date-picker-modal {
+    background-color: #1f2937;
+}
+
+.date-picker-backdrop.visible .date-picker-modal {
+    transform: translateY(0);
+}
+
+.date-picker-drag-handle {
+    padding: 0.75rem 0 0.25rem;
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+.date-picker-drag-handle:active {
+    cursor: grabbing;
+}
+
+.date-picker-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+html.dark .date-picker-header {
+    border-bottom-color: #374151;
+}
+
+.date-picker-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+html.dark .date-picker-title {
+    color: #e5e7eb;
+}
+
+.date-picker-btn {
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    transition: all 0.15s;
+}
+
+.date-picker-btn.cancel {
+    color: #6b7280;
+}
+
+.date-picker-btn.cancel:hover {
+    background-color: #f3f4f6;
+}
+
+html.dark .date-picker-btn.cancel {
+    color: #9ca3af;
+}
+
+html.dark .date-picker-btn.cancel:hover {
+    background-color: #374151;
+}
+
+.date-picker-btn.confirm {
+    color: #4f46e5;
+}
+
+.date-picker-btn.confirm:hover {
+    background-color: #eef2ff;
+}
+
+html.dark .date-picker-btn.confirm {
+    color: #818cf8;
+}
+
+html.dark .date-picker-btn.confirm:hover {
+    background-color: rgba(99, 102, 241, 0.15);
+}
+
+.date-picker-btn.today {
+    color: #059669;
+    background-color: #ecfdf5;
+    border-radius: 1rem;
+}
+
+.date-picker-btn.today:hover {
+    background-color: #d1fae5;
+}
+
+html.dark .date-picker-btn.today {
+    color: #34d399;
+    background-color: rgba(52, 211, 153, 0.15);
+}
+
+html.dark .date-picker-btn.today:hover {
+    background-color: rgba(52, 211, 153, 0.25);
+}
+
+.date-picker-title-bar {
+    text-align: center;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+html.dark .date-picker-title-bar {
+    border-bottom-color: #374151;
+}
+
+.date-picker-body {
+    position: relative;
+    height: 300px;
+    overflow: hidden;
+}
+
+.date-picker-highlight {
+    position: absolute;
+    top: 50%;
+    left: 1rem;
+    right: 1rem;
+    transform: translateY(-50%);
+    height: 44px;
+    background-color: #f3f4f6;
+    border-radius: 0.75rem;
+    pointer-events: none;
+    z-index: 1;
+}
+
+html.dark .date-picker-highlight {
+    background-color: #374151;
+}
+
+.date-picker-columns {
+    display: flex;
+    height: 100%;
+    position: relative;
+    z-index: 2;
+}
+
+.date-picker-columns.rtl {
+    flex-direction: row-reverse;
+}
+
+.date-picker-column {
+    flex: 1;
+    height: 100%;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    overscroll-behavior: contain;
+}
+
+.date-picker-column::-webkit-scrollbar {
+    display: none;
+}
+
+/* Month column is wider */
+.date-picker-column[data-type="month"] {
+    flex: 1.3;
+}
+
+.date-picker-scroll {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.date-picker-item {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.125rem;
+    font-weight: 500;
+    color: #9ca3af;
+    scroll-snap-align: center;
+    transition: color 0.15s, transform 0.15s;
+    user-select: none;
+    white-space: nowrap;
+    width: 100%;
+}
+
+.date-picker-item.padding {
+    color: transparent;
+}
+
+.date-picker-item.selected-static {
+    color: #111827;
+    font-weight: 600;
+}
+
+html.dark .date-picker-item {
+    color: #6b7280;
+}
+
+html.dark .date-picker-item.selected-static {
+    color: #f3f4f6;
+}
+
+/* Fade effect for items away from center */
+/* Fade effect for items away from center */
+.date-picker-column {
+    cursor: grab;
+    touch-action: pan-y;
+    outline: none;
+    position: relative;
+    mask-image: linear-gradient(to bottom,
+            transparent 0%,
+            rgba(0, 0, 0, 0.4) 20%,
+            black 40%,
+            black 60%,
+            rgba(0, 0, 0, 0.4) 80%,
+            transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom,
+            transparent 0%,
+            rgba(0, 0, 0, 0.4) 20%,
+            black 40%,
+            black 60%,
+            rgba(0, 0, 0, 0.4) 80%,
+            transparent 100%);
+}
+
+.date-picker-column:active {
+    cursor: grabbing;
+}
+
+.date-picker-column:focus-visible {
+    box-shadow: inset 0 0 0 2px #6366f1;
+    background-color: rgba(99, 102, 241, 0.05);
+}
+
+/* ---- Hybrid mobile picker: nav row, calendar grid, view switching ---- */
+
+.mdp-calendar-view[hidden],
+.mdp-wheel-view[hidden] {
+    display: none !important;
+}
+
+.mdp-wheel-view {
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+/* Wheel keeps its 5-item (220px) height, centred, so snap math and highlight stay aligned */
+.mdp-wheel-view .date-picker-columns {
+    width: 100%;
+    height: 220px;
+}
+
+.mdp-calendar-view {
+    height: 100%;
+    padding: 0 0.75rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.mdp-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem 0.25rem;
+}
+
+.mdp-nav-btn {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    color: #374151;
+    transition: background-color 0.15s, opacity 0.15s;
+}
+
+.mdp-nav-btn:hover:not(:disabled) {
+    background-color: #f3f4f6;
+}
+
+.mdp-nav-btn:disabled {
+    opacity: 0.3;
+}
+
+.mdp-nav[data-view="wheel"] .mdp-nav-btn {
+    visibility: hidden;
+}
+
+.mdp-view-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: #111827;
+    border-radius: 0.75rem;
+    transition: color 0.15s, background-color 0.15s;
+}
+
+.mdp-view-toggle:hover {
+    background-color: #f3f4f6;
+}
+
+.mdp-chevron {
+    transition: transform 0.2s ease;
+}
+
+.mdp-nav[data-view="wheel"] .mdp-view-toggle {
+    color: #4f46e5;
+}
+
+.mdp-nav[data-view="wheel"] .mdp-chevron {
+    transform: rotate(180deg);
+}
+
+.mdp-weekdays,
+.mdp-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.mdp-weekday {
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6b7280;
+    padding: 0.375rem 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.mdp-grid {
+    flex: 1;
+    grid-template-rows: repeat(6, 1fr);
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mdp-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    margin: 2px auto;
+    width: 40px;
+    max-width: 100%;
+    border-radius: 9999px;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #111827;
+    cursor: pointer;
+    outline: none;
+    transition: background-color 0.12s, color 0.12s;
+}
+
+.mdp-day.outside-month {
+    color: #9ca3af;
+}
+
+.mdp-day.today:not(.selected) {
+    box-shadow: inset 0 0 0 1.5px #4f46e5;
+}
+
+.mdp-day.selected {
+    background-color: #4f46e5;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.mdp-day.disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.mdp-day:focus-visible {
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #6366f1;
+}
+
+.mdp-grid.mdp-slide-next {
+    animation: mdp-slide-next 0.22s ease-out;
+}
+
+.mdp-grid.mdp-slide-prev {
+    animation: mdp-slide-prev 0.22s ease-out;
+}
+
+@keyframes mdp-slide-next {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes mdp-slide-prev {
+    from { opacity: 0; transform: translateX(-24px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mdp-grid.mdp-slide-next,
+    .mdp-grid.mdp-slide-prev {
+        animation: none;
+    }
+    .mdp-chevron {
+        transition: none;
+    }
+}
+
+html.dark .mdp-nav-btn {
+    color: #e5e7eb;
+}
+
+html.dark .mdp-nav-btn:hover:not(:disabled),
+html.dark .mdp-view-toggle:hover {
+    background-color: #374151;
+}
+
+html.dark .mdp-view-toggle {
+    color: #f3f4f6;
+}
+
+html.dark .mdp-nav[data-view="wheel"] .mdp-view-toggle {
+    color: #818cf8;
+}
+
+html.dark .mdp-weekday {
+    color: #9ca3af;
+}
+
+html.dark .mdp-day {
+    color: #f3f4f6;
+}
+
+html.dark .mdp-day.outside-month {
+    color: #6b7280;
+}
+
+html.dark .mdp-day.today:not(.selected) {
+    box-shadow: inset 0 0 0 1.5px #818cf8;
+}
+
+html.dark .mdp-day.selected {
+    background-color: #6366f1;
+    color: #ffffff;
+}
+
+html.dark .mdp-day:focus-visible {
+    box-shadow: 0 0 0 2px #1f2937, 0 0 0 4px #818cf8;
+}
+
+/* ============================================= */
+/* DESKTOP CALENDAR PICKER                       */
+/* ============================================= */
+
+.desktop-calendar-modal {
+    width: 100%;
+    max-width: 360px;
+    background-color: #ffffff;
+    border-radius: 1rem;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    transform: scale(0.96) translateY(-8px) translateZ(0);
+    opacity: 0;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transform-origin: center center;
+}
+
+html.dark .desktop-calendar-modal {
+    background-color: #1f2937;
+}
+
+.date-picker-backdrop.visible .desktop-calendar-modal {
+    transform: scale(1) translateY(0) translateZ(0);
+    opacity: 1;
+}
+
+/* Center backdrop for desktop */
+.date-picker-backdrop:has(.desktop-calendar-modal) {
+    align-items: center;
+}
+
+.desktop-calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #e5e7eb;
+    direction: ltr;
+}
+
+html.dark .desktop-calendar-header {
+    border-bottom-color: #374151;
+}
+
+.desktop-calendar-header h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #111827;
+    margin: 0;
+}
+
+html.dark .desktop-calendar-header h2 {
+    color: #f3f4f6;
+}
+
+.desktop-calendar-close {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    color: #6b7280;
+    font-size: 1.25rem;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.desktop-calendar-close:hover {
+    background-color: #f3f4f6;
+    color: #374151;
+}
+
+html.dark .desktop-calendar-close {
+    color: #9ca3af;
+}
+
+html.dark .desktop-calendar-close:hover {
+    background-color: #374151;
+    color: #f3f4f6;
+}
+
+.desktop-calendar-input-row {
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+html.dark .desktop-calendar-input-row {
+    border-bottom-color: #374151;
+}
+
+.desktop-calendar-input {
+    width: 100%;
+    direction: ltr; /* v2.9.24 (F13): plain values need the LTR guarantee here too */
+    padding: 0.625rem 0.875rem;
+    font-size: 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    background-color: #f9fafb;
+    color: #111827;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    text-align: center;
+    font-family: inherit;
+}
+
+.desktop-calendar-input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+html.dark .desktop-calendar-input {
+    background-color: #374151;
+    border-color: #4b5563;
+    color: #f3f4f6;
+}
+
+html.dark .desktop-calendar-input:focus {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+}
+
+.desktop-calendar-error {
+    font-size: 0.75rem;
+    color: #dc2626;
+    margin-top: 0.375rem;
+    min-height: 1rem;
+}
+
+html.dark .desktop-calendar-error {
+    color: #f87171;
+}
+
+.desktop-calendar-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    gap: 0.5rem;
+}
+
+.desktop-calendar-nav-btn {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    color: #6b7280;
+    font-size: 0.875rem;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.desktop-calendar-nav-btn:hover {
+    background-color: #f3f4f6;
+    color: #374151;
+}
+
+html.dark .desktop-calendar-nav-btn {
+    color: #9ca3af;
+}
+
+html.dark .desktop-calendar-nav-btn:hover {
+    background-color: #374151;
+    color: #f3f4f6;
+}
+
+.dcal-select-wrapper {
+    flex: 1;
+}
+
+.dcal-custom-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    background-color: #ffffff;
+    color: #374151;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dcal-custom-trigger:hover, .dcal-custom-trigger:focus {
+    border-color: #6366f1;
+}
+
+.dcal-chevron {
+    transition: transform 0.2s;
+    opacity: 0.6;
+    flex-shrink: 0;
+}
+
+.dcal-custom-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 4px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 50;
+    transform-origin: top;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.dcal-dropdown-option {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: #374151;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.dcal-dropdown-option:hover {
+    background: rgba(99, 102, 241, 0.08);
+}
+
+.dcal-dropdown-option.selected {
+    background: rgba(99, 102, 241, 0.15);
+    font-weight: 600;
+    color: #4f46e5;
+}
+
+html.dark .dcal-custom-trigger {
+    background-color: #374151;
+    border-color: #4b5563;
+    color: #f3f4f6;
+}
+
+html.dark .dcal-custom-trigger:hover, html.dark .dcal-custom-trigger:focus {
+    border-color: #818cf8;
+}
+
+html.dark .dcal-custom-dropdown {
+    background: #1f2937;
+    border-color: #374151;
+}
+
+html.dark .dcal-dropdown-option {
+    color: #f3f4f6;
+}
+
+html.dark .dcal-dropdown-option:hover {
+    background: rgba(99, 102, 241, 0.15);
+}
+
+html.dark .dcal-dropdown-option.selected {
+    background: rgba(99, 102, 241, 0.25);
+    color: #818cf8;
+}
+
+.desktop-calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    padding: 0 1rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+html.dark .desktop-calendar-weekdays {
+    border-bottom-color: #374151;
+}
+
+.desktop-calendar-weekday {
+    padding: 0.5rem 0;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+}
+
+html.dark .desktop-calendar-weekday {
+    color: #9ca3af;
+}
+
+.desktop-calendar-grid {
+    display: grid;
+    grid-template-areas: "content";
+    overflow: hidden;
+    padding: 0.5rem 1rem;
+    outline: none;
+    /* Ensure height stability */
+    min-height: 250px;
+    align-items: start;
+}
+
+.desktop-calendar-view {
+    grid-area: content;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.25rem;
+    width: 100%;
+    transition: transform 0.25s ease-out, opacity 0.25s ease-out;
+    backface-visibility: hidden;
+}
+
+/* Animation Classes */
+.anim-next-enter {
+    transform: translateX(100%);
+    opacity: 0;
+}
+
+.anim-next-enter-active {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.anim-next-exit {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.anim-next-exit-active {
+    transform: translateX(-100%);
+    opacity: 0;
+}
+
+.anim-prev-enter {
+    transform: translateX(-100%);
+    opacity: 0;
+}
+
+.anim-prev-enter-active {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.anim-prev-exit {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.anim-prev-exit-active {
+    transform: translateX(100%);
+    opacity: 0;
+}
+
+.desktop-calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #374151;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, transform 0.1s;
+    outline: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.desktop-calendar-day:hover:not(.disabled):not(.selected) {
+    background-color: #f3f4f6;
+}
+
+.desktop-calendar-day:focus-visible {
+    box-shadow: inset 0 0 0 2px #6366f1;
+}
+
+.desktop-calendar-day.outside-month {
+    color: #9ca3af;
+}
+
+.desktop-calendar-day.today {
+    background-color: #ecfdf5;
+    color: #059669;
+    font-weight: 600;
+}
+
+.desktop-calendar-day.selected {
+    background-color: #4f46e5;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.desktop-calendar-day.selected:hover {
+    background-color: #4338ca;
+}
+
+.desktop-calendar-day.active:not(.selected) {
+    box-shadow: inset 0 0 0 2px #818cf8;
+}
+
+.desktop-calendar-day.disabled {
+    color: #d1d5db;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+html.dark .desktop-calendar-day {
+    color: #e5e7eb;
+}
+
+html.dark .desktop-calendar-day:hover:not(.disabled):not(.selected) {
+    background-color: #374151;
+}
+
+html.dark .desktop-calendar-day.outside-month {
+    color: #6b7280;
+}
+
+html.dark .desktop-calendar-day.today {
+    background-color: rgba(52, 211, 153, 0.2);
+    color: #34d399;
+}
+
+html.dark .desktop-calendar-day.selected {
+    background-color: #6366f1;
+    color: #ffffff;
+}
+
+html.dark .desktop-calendar-day.selected:hover {
+    background-color: #4f46e5;
+}
+
+html.dark .desktop-calendar-day.disabled {
+    color: #4b5563;
+}
+
+.desktop-calendar-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+html.dark .desktop-calendar-footer {
+    border-top-color: #374151;
+}
+
+.desktop-calendar-footer-right {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.desktop-calendar-btn {
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.desktop-calendar-btn.today {
+    color: #059669;
+    background-color: #ecfdf5;
+}
+
+.desktop-calendar-btn.today:hover {
+    background-color: #d1fae5;
+}
+
+html.dark .desktop-calendar-btn.today {
+    color: #34d399;
+    background-color: rgba(52, 211, 153, 0.15);
+}
+
+html.dark .desktop-calendar-btn.today:hover {
+    background-color: rgba(52, 211, 153, 0.25);
+}
+
+.desktop-calendar-btn.cancel {
+    color: #6b7280;
+}
+
+.desktop-calendar-btn.cancel:hover {
+    background-color: #f3f4f6;
+}
+
+html.dark .desktop-calendar-btn.cancel {
+    color: #9ca3af;
+}
+
+html.dark .desktop-calendar-btn.cancel:hover {
+    background-color: #374151;
+}
+
+.desktop-calendar-btn.confirm {
+    color: #ffffff;
+    background-color: #4f46e5;
+}
+
+.desktop-calendar-btn.confirm:hover {
+    background-color: #4338ca;
+}
+
+html.dark .desktop-calendar-btn.confirm {
+    background-color: #6366f1;
+}
+
+html.dark .desktop-calendar-btn.confirm:hover {
+    background-color: #4f46e5;
+}
+
+/* ============================================= */
+/* MODAL ANIMATION & GESTURE CONTAINMENT        */
+/* ============================================= */
+
+.modal {
+    overscroll-behavior-x: none;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+}
+
+.modal-container {
+    overscroll-behavior-x: none;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* v2.9.28 (§9b): shared modal shell — the class soup identical on
+       all four .modal-container divs (bg-white, w-full, mx-auto,
+       rounded-t-2xl/rounded-b-none, shadow-2xl, z-50, border-t,
+       border-gray-200) now lives here; only the differing classes
+       (max-w, heights, overflow/flex) and the JS-toggled animation
+       classes stay inline. Dark bg/border are owned by the
+       html.dark rule below. The mobile sheet radius/shadow blocks
+       further down still win on mobile, exactly as before. */
+    width: 100%;
+    margin-inline: auto;
+    background-color: #ffffff;
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-color: #e5e7eb;
+    border-radius: 1rem 1rem 0 0;
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+    z-index: 50;
+}
+
+html.dark .modal-container {
+    background-color: #1f2937;
+    border-color: #374151;
+}
+
+@media (max-width: 767px) {
+    .modal-container {
+        /* Matching calendar mobile bottom sheet spring/bounce transition & shape */
+        border-radius: var(--sheet-radius);
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.2);
+        transition: transform 0.4s cubic-bezier(0.34, 1.25, 0.64, 1);
+    }
+}
+
+@media (min-width: 768px) {
+    .modal-container {
+        /* Smooth transform and opacity transition with zero text rasterization snap */
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        /* v2.9.28 (§9b): md: variants of the shared shell (see base rule). */
+        width: 91.666667%;
+        border-width: 1px;
+        border-style: solid;
+        border-radius: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal-container {
+        transition: none !important;
+    }
+}
+
+/* ============================================= */
+/* NATIVE SVG DOUGHNUT CHART                     */
+/* ============================================= */
+
+@keyframes donut-reveal {
+    from {
+        stroke-dashoffset: 600;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+.donut-reveal-mask {
+    transform: rotate(-90deg);
+    transform-origin: 100px 100px;
+    stroke-dasharray: 600;
+    stroke-dashoffset: 600;
+    animation: donut-reveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .donut-reveal-mask {
+        animation: none !important;
+        stroke-dashoffset: 0 !important;
+    }
+    .donut-slice {
+        transition: none !important;
+    }
+}
+
+/* Animated Collapsible Distribution Card */
+#chart-collapsible-wrapper {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+}
+
+#chart-collapsible-wrapper.expanded {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+#chart-collapsible-wrapper > div {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.donut-slice {
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, filter 0.25s ease;
+}
+
+.donut-hit-area {
+    pointer-events: fill;
+    cursor: pointer;
+}
+
+.donut-legend-item {
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.donut-legend-item:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+html.dark .donut-legend-item:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Responsive Doughnut Chart Architecture */
+.donut-chart-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    gap: 14px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.donut-visual {
+    position: relative;
+    width: 148px;
+    height: 148px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-legend-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: 360px;
+}
+
+/* v2.9.56: donut centre value is an amount now (Total Payment by default),
+   not a percentage — it needs a smaller size to fit the ~83px hole at the
+   148px mobile visual size. --long drops a further step for 10+ char amounts. */
+.donut-center-val {
+    font-size: 1rem;
+    line-height: 1.25;
+}
+.donut-center-val--long {
+    font-size: .875rem;
+}
+
+@media (min-width: 640px) {
+    .donut-chart-container {
+        flex-direction: row;
+        gap: 32px;
+        height: 256px;
+    }
+    .donut-visual {
+        width: 210px;
+        height: 210px;
+    }
+    .donut-legend-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        width: auto;
+        min-width: 160px;
+        max-width: 240px;
+    }
+    .donut-center-val {
+        font-size: 1.25rem;
+    }
+    .donut-center-val--long {
+        font-size: 1.125rem;
+    }
+}
+
+/* Smart Scroll Alignment (Mobile & Desktop) */
+#summary-section {
+    scroll-margin-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+}
+
+/* v2.9.23 (#50): the calc(4rem + 1rem) rule is deleted — the
+   top: 5rem !important rule above always won, so this was dead code
+   that looked authoritative. One --nav-height variable owns the
+   offset now (see :root). */
+
+/* Mobile bottom sheet drag handle */
+.modal-drag-handle {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0.75rem 0 0.25rem;
+    width: 100%;
+    flex-shrink: 0;
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+.modal-drag-bar {
+    width: 3rem;
+    height: 5px;
+    background-color: #d1d5db;
+    border-radius: 9999px;
+}
+
+html.dark .modal-drag-bar {
+    background-color: #4b5563;
+}
+
+@media (min-width: 768px) {
+    .modal-drag-handle,
+    .date-picker-drag-handle {
+        display: none;
+    }
+}
+
+/* Dark mode separator fallback for collateral card header */
+html.dark .dark\:border-indigo-900\/40,
+:is(html.dark *) .dark\:border-indigo-900\/40 {
+    border-color: rgb(49 46 129 / 0.4);
+}
+
+/* Animated Collapsible Loan Summary Views */
+.summary-collapse-wrapper {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition: grid-template-rows 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.25s ease,
+                visibility 0.38s;
+    pointer-events: none;
+}
+
+.summary-collapse-wrapper.expanded {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: grid-template-rows 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.3s ease 0.05s;
+}
+
+.summary-collapse-wrapper > .summary-collapse-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .summary-collapse-wrapper,
+    .summary-collapse-wrapper.expanded {
+        transition: none !important;
+    }
+}
+
+/* Calculation History Modal Cards */
+.history-card {
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.history-card:hover {
+    border-color: #818cf8;
+    background-color: #f5f3ff;
+}
+
+html.dark .history-card {
+    background-color: #374151; /* elevated card above dark:bg-gray-800 modal */
+    border-color: #4b5563;     /* gray-600 */
+}
+
+html.dark .history-card:hover {
+    border-color: #6366f1;     /* indigo-500 */
+    background-color: #1f2937; /* gray-800 */
+}
+
+html.dark .history-card .delete-btn {
+    background-color: rgba(185, 28, 28, 0.25);
+    color: #fca5a5;
+}
+
+html.dark .history-card .delete-btn:hover {
+    background-color: rgba(185, 28, 28, 0.5);
+    color: #ffffff;
+}
+
+#history-modal .modal-content {
+    padding-bottom: 1.5rem;
+}
+
+/* ============================================= */
+/* GLOBAL SESSION TOOLBAR & FREQUENCY NOTICE     */
+/* ============================================= */
+
+.global-session-toolbar {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0.375rem;
+    width: 100%;
+}
+
+@media (min-width: 640px) {
+    .global-session-toolbar {
+        gap: 0.5rem;
+    }
+}
+
+.global-toolbar-btn {
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.625rem 0.5rem;
+    border-radius: 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    border: 1px solid #e5e7eb;
+    background-color: #ffffff;
+    color: #374151;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    cursor: pointer;
+}
+
+@media (min-width: 640px) {
+    .global-toolbar-btn {
+        gap: 0.45rem;
+        padding: 0.625rem 0.75rem;
+        font-size: 0.8125rem;
+    }
+}
+
+.global-toolbar-btn:hover:not(:disabled) {
+    background-color: #f9fafb;
+    border-color: #d1d5db;
+}
+
+.global-toolbar-btn:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+html.dark .global-toolbar-btn {
+    background-color: #111827;
+    border-color: #1f2937;
+    color: #e5e7eb;
+}
+
+html.dark .global-toolbar-btn:hover:not(:disabled) {
+    background-color: #1f2937;
+    border-color: #374151;
+}
+
+.global-toolbar-btn-danger {
+    color: #dc2626;
+    border-color: rgba(252, 165, 165, 0.6);
+}
+
+.global-toolbar-btn-danger:hover:not(:disabled) {
+    background-color: #fef2f2;
+    border-color: #fca5a5;
+}
+
+html.dark .global-toolbar-btn-danger {
+    color: #f87171;
+    border-color: rgba(153, 27, 27, 0.45);
+}
+
+html.dark .global-toolbar-btn-danger:hover:not(:disabled) {
+    background-color: rgba(127, 29, 29, 0.25);
+    border-color: rgba(185, 28, 28, 0.65);
+}
+
+/* Installment Frequency Locked Notice (Soft Low-Contrast Informational Banner) */
+.freq-notice-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.375rem;
+    padding: 0.5rem 0.625rem;
+    border-radius: 0.625rem;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+@media (min-width: 640px) {
+    .freq-notice-card {
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+    }
+}
+
+html.dark .freq-notice-card {
+    background-color: rgba(31, 41, 55, 0.55);
+    border: 1px solid rgba(55, 65, 81, 0.7);
+}
+
+.freq-notice-hint {
+    font-size: 10.25px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    margin-top: 1px;
+}
+
+@media (min-width: 640px) {
+    .freq-notice-hint {
+        font-size: 11px;
+        letter-spacing: normal;
+    }
+}
+
+.freq-notice-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem;
+    border-radius: 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background-color: rgba(13, 148, 136, 0.1);
+    color: #0f766e;
+    border: 1px solid rgba(13, 148, 136, 0.22);
+}
+
+html.dark .freq-notice-badge {
+    background-color: rgba(20, 184, 166, 0.12);
+    color: #5eead4;
+    border: 1px solid rgba(20, 184, 166, 0.25);
+}
+
+/* [#SEC-PERF] Core Web Vitals & Content Visibility Optimizations */
+.modal.pointer-events-none,
+#schedule-container.hidden,
+#schedule-container.max-h-0 {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 500px;
+}
+
+/* [#SEC-PRINT-ANDROID] Android Native WebView Print Bridge Host */
+#android-native-print-host {
+    display: none;
+}
+
+}
+@media print {
+    body.is-printing-android > *:not(#android-native-print-host) {
+        display: none !important;
+    }
+    body.is-printing-android #android-native-print-host {
+        display: block !important;
+        width: 100% !important;
+        background-color: white !important;
+        color: black !important;
+    }
+}
+
+/* [#SEC-PRINT] Print Media Queries — v2.9.23 (Stage 8, #56).
+   The TOC promised this section but only the Android native-print
+   host existed. A normal browser print (Ctrl+P / Share > Print)
+   hides the app chrome and prints the result + schedule on light
+   ink. The Android host block above still wins when
+   body.is-printing-android is set (export.js clears it on
+   afterprint and via a 2500ms fallback). */
+@media print {
+    /* App chrome — never print these. */
+    .ux-mobile-bottom-bar,
+    #install-button,
+    .back-to-top,
+    .global-toolbar,
+    #message-box,
+    .modal,
+    #iscore-modal,
+    #about-modal,
+    #whats-new-modal,
+    #history-modal,
+    .desktop-calendar,
+    #desktop-cal,
+    .tooltip,
+    .tutorial-tooltip,
+    .stamp-tooltip,
+    #mobile-bottom-bar,
+    .ux-tenor-chips-container,
+    nav,
+    #nav-placeholder,
+    #visuals-section,
+    #copy-summary-btn,
+    #close-schedule-btn,
+    #summary-final-inst-container {
+        display: none !important;
+    }
+
+    /* Expand the schedule — it is a scrollable region on screen. */
+    #schedule-container,
+    .schedule-scroll,
+    #results-section,
+    #summary-column {
+        max-height: none !important;
+        overflow: visible !important;
+        position: static !important;
+        top: auto !important;
+    }
+
+    /* v2.9.60: show the schedule in a menu-initiated print even when it is
+       closed on screen — the Print button already forces the clone visible
+       (export.js strips hidden/max-h-0/opacity-0); the native path only
+       removed max-height/overflow, so it printed no schedule at all. */
+    #schedule-container {
+        display: block !important;
+        opacity: 1 !important;
+    }
+
+    /* Light ink on paper. */
+    body {
+        background: #ffffff !important;
+        color: #111827 !important;
+    }
+    html {
+        background-color: #ffffff !important;
+    }
+    .dark body, body.dark {
+        background: #ffffff !important;
+        color: #111827 !important;
+    }
+    * {
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+    /* v2.9.58: force light ink for the summary + schedule in print.
+       Dark-theme text colours survive while backgrounds drop, so dark
+       mode printed washed-out. Mirrors the iframe path (summary * black,
+       thead #000). */
+    #summary-section {
+        background: #ffffff !important;
+    }
+    #summary-section * {
+        color: black !important;
+    }
+    #schedule-container {
+        background: #ffffff !important;
+    }
+    #schedule-container th,
+    #schedule-container td {
+        color: #111827 !important;
+    }
+    /* v2.9.59: money numbers + their headers align RIGHT in both languages.
+       The old alignment was text-align: end, which flips with direction — in
+       RTL (Arabic) it left-aligned the numbers, so decimal points did not line
+       up and headers sat apart from their columns. Numbers are LTR strings
+       whose decimal edge is their right side, so the alignment is absolute
+       (right), not directional (end). The No. column stays centred. */
+    #schedule-container th:not(:first-child),
+    #schedule-container td:not(:first-child) {
+        text-align: right !important;
+    }
+    /* v2.9.58: the assumptions panel sits OUTSIDE #summary-section, so the
+       light-ink rules above never reached it — in dark mode its text
+       printed washed-out on its (intentional) #f9fafb box. Keep the box,
+       force the ink (same grey + ink as the iframe print path). */
+    #assumptions-panel {
+        background: #f9fafb !important;
+    }
+    #assumptions-panel * {
+        color: #111827 !important;
+    }
+    main {
+        padding-top: 0 !important;
+    }
+    a { color: #111827 !important; text-decoration: none !important; }
+}
+@layer app {
+
+/* ================= v2.9.10 ================= */
+
+/* Embedded fonts (Roboto + Noto Sans Arabic, same files as the
+   directories) so the app looks identical on every device, including
+   Windows, instead of the system font (Segoe UI on Windows). Same
+   selector list as the rule at the top of this file, later in the
+   cascade, so it wins. */
+html, body, input, select, textarea, button, table {
+    font-family: 'Noto Sans Arabic', Roboto, system-ui, -apple-system, 'Segoe UI', Arial, Tahoma, sans-serif;
+}
+
+/* Field steppers: small +/- buttons inside the input group.
+   The target field's steppers hide (it is read-only). Steps:
+   amount/installment +/-100, rate +/-0.25, period +/-1 month. */
+.stepper-btn {
+    /* v2.9.15: a long press must not scroll the page or summon a
+       double-tap zoom while the value is repeating. */
+    touch-action: none;
+    flex: 0 0 auto;
+    width: 2rem;
+    min-width: 2rem;
+    align-self: stretch;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1;
+    color: #6b7280;
+    background-color: transparent;
+    border: 0;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.stepper-btn:hover { background-color: #f3f4f6; color: #111827; }
+.stepper-btn:active { background-color: #e5e7eb; }
+html.dark .stepper-btn { color: #9ca3af; }
+html.dark .stepper-btn:hover { background-color: #374151; color: #f9fafb; }
+html.dark .stepper-btn:active { background-color: #4b5563; }
+.input-group.active-target .stepper-btn { display: none; }
+
+/* v2.9.12: the stepper pair keeps one visual order in both languages —
+   − on the left, + on the right (like English). The flex direction
+   follows the page dir, so the orders swap in RTL to cancel the flip. */
+.stepper-btn[data-step^="-"] { order: 1; }
+.stepper-btn:not([data-step^="-"]) { order: 2; }
+[dir="rtl"] .stepper-btn[data-step^="-"] { order: 2; }
+[dir="rtl"] .stepper-btn:not([data-step^="-"]) { order: 1; }
+
+/* Stale-result banner in plain CSS. The Tailwind dark: variants used
+   before (dark:bg-amber-900/30, dark:text-amber-200, ...) do not exist
+   in the compiled tailwind.css, so dark mode showed a light cream box. */
+.stale-result-card {
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    border: 1px solid #fde68a;
+    background-color: #fffbeb;
+    text-align: center;
+}
+.stale-result-text {
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #92400e;
+}
+html.dark .stale-result-card {
+    border-color: #6b5518;
+    background-color: #292312;
+}
+html.dark .stale-result-text { color: #fcd34d; }
+
+/* The disabled Save button was unreadable in light mode: browsers
+   paint disabled button text in a washed-out gray. Keep it visibly
+   disabled but legible. */
+.global-toolbar-btn:disabled {
+    color: #6b7280;
+    background-color: #f9fafb;
+    border-color: #e5e7eb;
+    cursor: not-allowed;
+}
+html.dark .global-toolbar-btn:disabled {
+    color: #9ca3af;
+    background-color: #1f2937;
+    border-color: #374151;
+}
+
+/* Summary hero: the solved quantity first and biggest, so the eye
+   lands on the answer before the echo grids below. */
+.summary-hero {
+    text-align: center;
+    padding: 0.25rem 0 0.75rem;
+}
+.summary-hero-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    color: rgba(224, 231, 255, 0.85);
+    margin-bottom: 0.25rem;
+}
+.summary-hero-value {
+    font-size: 2rem;
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+}
+
+/* Floating back-to-top, mobile only. A labelled pill sitting above the
+   bottom bar, so it cannot be confused with the bar's "Details" button. */
+.back-to-top {
+    position: fixed;
+    /* v2.9.23 (#49): 9rem, above the install button (which occupies
+       ~72-120px from the bottom). The old 5.5rem overlapped it on
+       phones in LTR. */
+    bottom: 9rem;
+    inset-inline-end: 1rem;
+    z-index: 46;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 9999px;
+    border: 1px solid #c7d2fe;
+    background-color: #4f46e5;
+    color: #ffffff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
+    cursor: pointer;
+    /* v2.9.30: fade + slide instead of popping in — visibility flips
+       only after the fade-out finishes, immediately on fade-in. */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+}
+.back-to-top.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s;
+}
+/* v2.10.3: idle fade — the visible pill dims to 40% after 2.5s without
+   input (js/ux-features.js adds .is-idle). Opacity only: it stays
+   tappable, and the 0.25s transition above animates the fade. */
+.back-to-top.is-visible.is-idle {
+    opacity: .4;
+}
+@media (prefers-reduced-motion: reduce) {
+    .back-to-top, .back-to-top.is-visible { transition: none; }
+}
+.back-to-top:active { transform: scale(0.96); }
+html.dark .back-to-top {
+    border-color: #4338ca;
+    background-color: #4338ca;
+}
+@media (min-width: 1024px) {
+    .back-to-top { display: none !important; }
+}
+
+/* v2.10.4: the 13rem phone bottom padding on <main> added in v2.10.3
+   is REMOVED — user feedback: it pushed the schedule up and added
+   dead scroll space for no reason. The pill already fades to 40%
+   when idle, so overlap at max scroll is acceptable; the Tailwind
+   pb-24 on <main> still clears the bottom bar. */
+
+}
+
+/* =============================================================================
+   BETA 2.10.14 — tab bar, floating labels, ES month stepper (beta only)
+   ============================================================================= */
+
+/* --- App tab bar: ONE bar, repositioned by viewport --- */
+#app-tab-bar {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--card-border);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+}
+.app-tab-bar-inner {
+    max-width: 48rem;
+    margin: 0 auto;
+    display: flex;
+    align-items: stretch;
+    gap: 0.25rem;
+    padding: 0.375rem 0.75rem;
+}
+.app-tab-btn {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    padding: 0.375rem 0.25rem;
+    border-radius: 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6b7280;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: color 150ms, background-color 150ms;
+    min-width: 0;
+}
+.app-tab-btn span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+.app-tab-btn:hover { color: #374151; background: rgba(99, 102, 241, 0.06); }
+html.dark .app-tab-btn { color: #9ca3af; }
+html.dark .app-tab-btn:hover { color: #e5e7eb; background: rgba(129, 140, 248, 0.08); }
+.app-tab-btn.is-active { color: #4f46e5; background: rgba(79, 70, 229, 0.08); }
+html.dark .app-tab-btn.is-active { color: #818cf8; background: rgba(129, 140, 248, 0.12); }
+.app-tab-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+.app-tab-beta {
+    display: none;
+    align-self: center;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #92400e;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    flex-shrink: 0;
+}
+html.dark .app-tab-beta {
+    color: #fcd34d;
+    background: rgba(146, 64, 14, 0.35);
+    border-color: rgba(252, 211, 77, 0.4);
+}
+@media (min-width: 1024px) {
+    .app-tab-beta { display: inline-flex; }
+    .app-tab-btn { flex-direction: row; gap: 0.5rem; font-size: 0.875rem; padding: 0.5rem 1rem; }
+}
+/* Mobile: the bar docks to the bottom — the tabs replace the old mobile
+   bottom bar (hidden below). The back-to-top pill already sits at 9rem,
+   clear of the bar. */
+@media (max-width: 1023px) {
+    #app-tab-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        top: auto;
+        border-bottom: none;
+        border-top: 1px solid var(--card-border);
+        padding-bottom: env(safe-area-inset-bottom);
+        box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.08);
+        z-index: 50;
+    }
+    .ux-mobile-bottom-bar { display: none !important; }
+}
+
+/* --- Floating labels (Material-style outlined fields) ---
+   The label sits where the value is typed (inline-start, matching the
+   start-aligned inputs — NOT centered as in the Flutter screenshot, whose
+   text is centered): empty+unfocused it reads as the field's name inside
+   the box; on focus or when filled it floats to the top border. The
+   placeholder is transparent until focus, when "أدخل القيمة" shows. */
+.input-group.float-field { position: relative; }
+.float-label {
+    position: absolute;
+    inset-inline-start: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    max-width: calc(100% - 1.5rem);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #6b7280;
+    pointer-events: none;
+    background: var(--input-bg);
+    padding: 0 0.25rem;
+    border-radius: 0.25rem;
+    transition: top 150ms ease, transform 150ms ease, font-size 150ms ease, color 150ms ease;
+    z-index: 2;
+}
+html.dark .float-label { color: #9ca3af; }
+.input-group.float-field:focus-within .float-label,
+.input-group.float-field input:not(:placeholder-shown) ~ .float-label {
+    top: 0;
+    transform: translateY(-50%);
+    font-size: 0.6875rem;
+    color: #4f46e5;
+}
+html.dark .input-group.float-field:focus-within .float-label,
+html.dark .input-group.float-field input:not(:placeholder-shown) ~ .float-label { color: #818cf8; }
+.input-group.float-field input::placeholder { color: transparent; transition: color 150ms ease; }
+.input-group.float-field:focus-within input::placeholder { color: #9ca3af; }
+
+/* --- ES month stepper: − left, month+date centre, + right, both languages.
+   The order rules mirror the app's stepper rule (RTL flips flex direction,
+   so the orders swap to cancel it). --- */
+.es-month-stepper .es-month-dec { order: 1; }
+.es-month-stepper .es-month-display { order: 2; }
+.es-month-stepper .es-month-inc { order: 3; }
+[dir="rtl"] .es-month-stepper .es-month-dec { order: 3; }
+[dir="rtl"] .es-month-stepper .es-month-display { order: 2; }
+[dir="rtl"] .es-month-stepper .es-month-inc { order: 1; }
+.es-month-display {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    min-width: 0;
+    padding: 0.375rem 0.25rem;
+}
+.es-month-line { font-size: 0.875rem; font-weight: 600; color: #111827; }
+html.dark .es-month-line { color: #f9fafb; }
+.es-month-date { font-size: 0.75rem; color: #6b7280; }
+html.dark .es-month-date { color: #9ca3af; }
+.es-month-stepper .stepper-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* --- ES tab: controls dimmed while no loan is calculated. --- */
+.es-controls-disabled { opacity: 0.45; pointer-events: none; }
