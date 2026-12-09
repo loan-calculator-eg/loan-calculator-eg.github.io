@@ -3955,6 +3955,19 @@ html.dark .app-beta-chip {
     background: rgba(146, 64, 14, 0.35);
     border-color: rgba(252, 211, 77, 0.4);
 }
+/* Round 3: on narrow phones the beta chip + header icons squeeze the app
+   name to nothing (34px at 360px). Below 480px the i-Score button keeps
+   its icon only (aria-label/title stay) and the chip shrinks, so the full
+   name fits. */
+@media (max-width: 479px) {
+    #iscore-dir-btn span { display: none; }
+    .app-beta-chip { font-size: 0.625rem; padding: 0.125rem 0.375rem; }
+    nav > div > div > div:first-child { gap: 0.375rem; }
+    nav > div { padding-left: 0.5rem; padding-right: 0.5rem; }
+    nav img[alt="Logo"] { width: 1.75rem; height: 1.75rem; }
+    nav .btn-icon { width: 2rem; height: 2rem; min-width: 2rem; min-height: 2rem; }
+    nav [data-lang-key="appTitle"] { font-size: 0.9375rem; }
+}
 @media (min-width: 1024px) {
     .app-tab-btn { flex-direction: row; gap: 0.5rem; font-size: 0.875rem; padding: 0.5rem 1rem; }
 }

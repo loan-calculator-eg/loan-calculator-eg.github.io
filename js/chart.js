@@ -263,6 +263,7 @@ function drawChart(principal, interest, lang, animate = true) {
             if (sp) sp.setAttribute('d', pPathFinal);
             if (si && iFrac > 0) si.setAttribute('d', iPathFinal);
             if (cv) cv.textContent = tAmt;
+            fitCenterValue();
             return;
         }
 
@@ -302,6 +303,7 @@ function drawChart(principal, interest, lang, animate = true) {
                 if (sp) sp.setAttribute('d', pPathFinal);
                 if (si && iFrac > 0) si.setAttribute('d', iPathFinal);
                 if (cv) cv.textContent = tAmt;
+                fitCenterValue();
             }
         }
         animFrameId = requestAnimationFrame(step);
@@ -361,6 +363,7 @@ function drawChart(principal, interest, lang, animate = true) {
             if (cl) cl.textContent = pLabel;
             if (cv) cv.textContent = pAmt;
             if (cs) cs.textContent = pPct;
+            fitCenterValue();
             lp?.classList.add('bg-blue-50', 'dark:bg-blue-900/20');
             li?.classList.remove('bg-red-50', 'dark:bg-red-900/20');
         } else if (target === 'i' && si) {
@@ -379,6 +382,7 @@ function drawChart(principal, interest, lang, animate = true) {
             if (cl) cl.textContent = iLabel;
             if (cv) cv.textContent = iAmt;
             if (cs) cs.textContent = iPct;
+            fitCenterValue();
             li?.classList.add('bg-red-50', 'dark:bg-red-900/20');
             lp?.classList.remove('bg-blue-50', 'dark:bg-blue-900/20');
         }
@@ -400,6 +404,7 @@ function drawChart(principal, interest, lang, animate = true) {
         if (cl) cl.textContent = tLabel;
         if (cv) cv.textContent = tAmt;
         if (cs) cs.textContent = '';
+        fitCenterValue();
         lp?.classList.remove('bg-blue-50', 'dark:bg-blue-900/20');
         li?.classList.remove('bg-red-50', 'dark:bg-red-900/20');
     }
@@ -439,11 +444,43 @@ function drawChart(principal, interest, lang, animate = true) {
     }
     container.addEventListener('mouseleave', clearHover);
 
+    // Round 3: the centre value must stay inside the donut hole. The hole
+    // is 112/200 of the visual, but the old two-step --long size still let
+    // a 12-char amount (e.g. 1,356,302.36) overlap the ring, so measure
+    // the rendered value and shrink it stepwise until it fits (floor 10px).
+    // Called after every centre-value change and on visual resize.
+    function fitCenterValue() {
+        var visual = container.querySelector('.donut-visual');
+        if (!cv || !visual || !visual.clientWidth) return;
+        var hole = visual.clientWidth * (112 / 200) - 4;
+        cv.style.fontSize = '';
+        var size = parseFloat(window.getComputedStyle(cv).fontSize) || 16;
+        var guard = 0;
+        while (cv.getBoundingClientRect().width > hole && size > 10 && guard < 12) {
+            size -= 1;
+            cv.style.fontSize = size + 'px';
+            guard += 1;
+        }
+    }
+
+    // Round 3: keep the centre fitted when the visual resizes (phone
+    // rotation across the 640px breakpoint changes the hole size).
+    var centerObserver = null;
+    if (window.ResizeObserver) {
+        centerObserver = new ResizeObserver(function () { fitCenterValue(); });
+        var donutVisual = container.querySelector('.donut-visual');
+        if (donutVisual) centerObserver.observe(donutVisual);
+    }
+
     chartInst = {
         destroy() {
             if (observer) {
                 observer.disconnect();
                 observer = null;
+            }
+            if (centerObserver) {
+                centerObserver.disconnect();
+                centerObserver = null;
             }
                 if (safetyTimer) {
                 clearTimeout(safetyTimer);
