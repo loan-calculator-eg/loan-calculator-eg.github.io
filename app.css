@@ -4059,9 +4059,17 @@ html.dark .float-label { color: #9ca3af; }
     transform: none;
     font-size: 0.6875rem;
     color: #4f46e5;
+    /* Round 4: the floated label cuts the top border like the Flutter APK.
+       The input itself is transparent, so the surface behind the whole
+       label is the card (white / gray-900) — paint it that colour and the
+       border is interrupted with no visible box. The idle label stays
+       transparent (see .float-label above). */
+    background: #ffffff;
+    padding-inline: 0.25rem;
+    border-radius: 0;
 }
 html.dark .input-group.float-field:focus-within .float-label,
-html.dark .input-group.float-field input:not(:placeholder-shown) ~ .float-label { color: #818cf8; }
+html.dark .input-group.float-field input:not(:placeholder-shown) ~ .float-label { color: #818cf8; background: #111827; }
 .input-group.float-field input::placeholder { color: transparent; transition: color 150ms ease; }
 /* Round 2 (#5): a readonly auto-calculated target is a display, not an
    editable field — never show a blinking caret inside it. */
