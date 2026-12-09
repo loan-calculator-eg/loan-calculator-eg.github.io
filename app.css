@@ -156,6 +156,7 @@ a {
    without breaking position:sticky context on body child elements */
 html.scroll-lock {
     overflow: hidden;
+    scrollbar-gutter: stable;
 }
 
 body.scroll-lock {
@@ -1265,7 +1266,7 @@ html.dark #message-box.toast-warning {
     }
 
     #summary-column {
-        top: calc(var(--nav-height, 4rem) + 1rem); /* 64px fixed navbar + 16px clearance */
+        top: calc(var(--nav-height, 4rem) + 3.125rem + 1rem); /* fixed navbar + 50px tab bar + 16px clearance */
     }
 }
 
@@ -3313,7 +3314,7 @@ html.dark .donut-legend-item:hover {
 
 /* Smart Scroll Alignment (Mobile & Desktop) */
 #summary-section {
-    scroll-margin-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+    scroll-margin-top: calc(7.625rem + env(safe-area-inset-top, 0px));
 }
 
 /* v2.9.23 (#50): the calc(4rem + 1rem) rule is deleted — the
@@ -3893,8 +3894,8 @@ html.dark .back-to-top {
     background: var(--card-bg);
     border-bottom: 1px solid var(--card-border);
     position: sticky;
-    top: 0;
-    z-index: 40;
+    top: calc(var(--nav-height, 4rem) + env(safe-area-inset-top, 0px));
+    z-index: 30;
 }
 .app-tab-bar-inner {
     max-width: 48rem;
@@ -3934,8 +3935,8 @@ html.dark .app-tab-btn:hover { color: #e5e7eb; background: rgba(129, 140, 248, 0
 .app-tab-btn.is-active { color: #4f46e5; background: rgba(79, 70, 229, 0.08); }
 html.dark .app-tab-btn.is-active { color: #818cf8; background: rgba(129, 140, 248, 0.12); }
 .app-tab-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-.app-tab-beta {
-    display: none;
+.app-beta-chip {
+    display: inline-flex;
     align-self: center;
     font-size: 0.6875rem;
     font-weight: 800;
@@ -3947,16 +3948,46 @@ html.dark .app-tab-btn.is-active { color: #818cf8; background: rgba(129, 140, 24
     padding: 0.125rem 0.5rem;
     border-radius: 9999px;
     flex-shrink: 0;
+    white-space: nowrap;
 }
-html.dark .app-tab-beta {
+html.dark .app-beta-chip {
     color: #fcd34d;
     background: rgba(146, 64, 14, 0.35);
     border-color: rgba(252, 211, 77, 0.4);
 }
 @media (min-width: 1024px) {
-    .app-tab-beta { display: inline-flex; }
     .app-tab-btn { flex-direction: row; gap: 0.5rem; font-size: 0.875rem; padding: 0.5rem 1rem; }
 }
+/* Round 2 (plain CSS): the static tailwind.css build lacks sm:w-80,
+   sm:grid-cols-2, sm:col-span-2, gap-x-6, gap-y-3, pb-4 and pb-6, so
+   those layouts are done here instead of in Tailwind classes. */
+@media (min-width: 640px) {
+    /* #13: the ES/SS Calculate buttons are 320px, centred, on desktop
+       (full width on phones). The wrapper is flex justify-center. */
+    #early-settlement-calc-btn, #self-sufficient-calc-btn { width: 20rem; }
+    /* #20: the client-offer sections use two columns on desktop. */
+    .ss-offer-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+    .ss-offer-span-2 { grid-column: span 2 / span 2; }
+}
+/* #15: row gap inside the ES results grid. */
+.es-results-grid { row-gap: 0.75rem; }
+/* #22: clearance under the developer name / legal links in About. */
+.about-dev-footer { padding-bottom: 1.5rem; }
+.about-legal-links { padding-bottom: 1rem; }
+
+/* Round 2 (#17): the tab slots are capped in plain CSS — the
+   max-w-2xl Tailwind class they carry is not in the static build. */
+#tab-es-slot, #tab-ss-slot {
+    width: 100%;
+    max-width: 42rem;
+    margin-inline: auto;
+}
+/* Round 2 (#8): the donut row is capped so it no longer spans the whole
+   desktop card and leaves empty space on both sides. */
+@media (min-width: 1024px) {
+    .donut-chart-container { max-width: 34rem; margin-inline: auto; }
+}
+
 /* Mobile: the bar docks to the bottom — the tabs replace the old mobile
    bottom bar (hidden below). The back-to-top pill already sits at 9rem,
    clear of the bar. */
@@ -3982,38 +4013,72 @@ html.dark .app-tab-beta {
    text is centered): empty+unfocused it reads as the field's name inside
    the box; on focus or when filled it floats to the top border. The
    placeholder is transparent until focus, when "أدخل القيمة" shows. */
-.input-group.float-field { position: relative; }
+.input-group.float-field { position: relative; margin-top: 0.5rem; }
 .float-label {
     position: absolute;
     inset-inline-start: 0.75rem;
     top: 50%;
     transform: translateY(-50%);
     max-width: calc(100% - 1.5rem);
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
     font-size: 0.875rem;
     font-weight: 500;
     color: #6b7280;
     pointer-events: none;
-    background: var(--input-bg);
-    padding: 0 0.25rem;
-    border-radius: 0.25rem;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
     transition: top 150ms ease, transform 150ms ease, font-size 150ms ease, color 150ms ease;
     z-index: 2;
+}
+.float-label > span:first-child {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    min-width: 0;
 }
 html.dark .float-label { color: #9ca3af; }
 .input-group.float-field:focus-within .float-label,
 .input-group.float-field input:not(:placeholder-shown) ~ .float-label {
-    top: 0;
-    transform: translateY(-50%);
+    top: -0.6rem;
+    transform: none;
     font-size: 0.6875rem;
     color: #4f46e5;
 }
 html.dark .input-group.float-field:focus-within .float-label,
 html.dark .input-group.float-field input:not(:placeholder-shown) ~ .float-label { color: #818cf8; }
 .input-group.float-field input::placeholder { color: transparent; transition: color 150ms ease; }
+/* Round 2 (#5): a readonly auto-calculated target is a display, not an
+   editable field — never show a blinking caret inside it. */
+.input-group.active-target input[readonly] { caret-color: transparent; }
 .input-group.float-field:focus-within input::placeholder { color: #9ca3af; }
+
+/* --- Section Reset buttons (round 2 #9): red outline so they read as
+   actions, not grey text — lighter than the global Reset All. --- */
+.section-reset-btn {
+    color: #dc2626;
+    background: transparent;
+    border: 1px solid #fca5a5;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
+    transition: color 150ms, background-color 150ms, border-color 150ms;
+}
+.section-reset-btn:hover {
+    color: #b91c1c;
+    background: #fef2f2;
+    border-color: #f87171;
+}
+html.dark .section-reset-btn {
+    color: #f87171;
+    border-color: #7f1d1d;
+}
+html.dark .section-reset-btn:hover {
+    color: #fca5a5;
+    background: rgba(127, 29, 29, 0.35);
+    border-color: #991b1b;
+}
 
 /* --- ES month stepper: − left, month+date centre, + right, both languages.
    The order rules mirror the app's stepper rule (RTL flips flex direction,

@@ -358,6 +358,26 @@ work (v2.9.52, warn-only, decided 2026-12-04).
 
 ## 12. Beta Tabs + Floating Labels (v2.10.14-beta, beta branch only)
 
+**Round 2 (2026-12-09, user feedback, 22 items):** the tab bar is sticky
+under the header (`top: nav-height + safe-area`, `z-index: 30`) and the
+pinned summary clears nav + tab bar; the beta chip lives in the header
+next to the app name ("نسخة بيتا" / "beta version", one `betaBadge`); the
+floating label has no background — the word moves above the box
+(`top: -0.6rem`, transparent); the installment field is a static-label
+display and `td2-rate` matches the date field next to it; the ES/SS
+toggles are deleted — sections are always open, `moveToolCards()` anchors
+on the sections, and `updateSelfSufficient` / `updateEarlySettlement`
+treat tab mode as always-on; the ES date field is back (display + picker,
+native `change` drives `syncEsMonthFromSchedule`, so a mid-month date
+keeps its month and accrues interest); the ES/SS results panels size to
+`scrollHeight` (no more 384px cap); the SS write-back stays on the SS tab
+and toasts `ssWriteBackDone`, with a "View in calculator" button
+(`ssGoToCalculator`) as the only tab jump; the modal scroll-lock relies on
+`scrollbar-gutter: stable` alone (no manual padding); the ES/SS slots are
+capped at 42rem in plain CSS because `max-w-2xl` is not in the static
+Tailwind build; the client offer carries the loan rate on screen, in copy
+and in print.
+
 **Tabs (`js/tabs.js`, `#app-tab-bar`):** one bar, three tabs — calculator /
 early settlement / self-sufficient — repositioned by CSS: fixed bottom bar
 on mobile (<1024px), sticky top bar under the header on desktop. One

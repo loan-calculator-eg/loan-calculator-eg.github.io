@@ -428,8 +428,8 @@ function updateLangUI(lang) {
             // it (19.0 / 21.0 / 36 / 1 / 0.2) instead of the generic text.
             if (!isReadOnly && el.hasAttribute('data-example-placeholder')) return;
             // Beta 2.10.14 (floating labels): the readonly installment
-            // field keeps the calcPlaceholder so :placeholder-shown still
-            // tracks it; other readonly inputs keep ''.
+            // field keeps the calcPlaceholder ("Result"/"النتيجة") as its
+            // empty-state text; other readonly inputs keep ''.
             el.placeholder = isReadOnly
                 ? (id === 'monthly-installment' ? t(lang, 'calcPlaceholder') : '')
                 : t(lang, 'inputPlaceholder');
@@ -533,20 +533,11 @@ function showToast(message, type = 'normal') {
     msgBox.className = `${baseClasses} ${colorClasses} opacity-0 -translate-y-3`;
     msgBox.classList.remove('hidden');
 
-    // Inherit scrollbar padding if a modal is currently open
-    const isRTL = document.documentElement.dir === 'rtl' || document.documentElement.getAttribute('dir') === 'rtl';
-    const paddingProp = isRTL ? 'paddingLeft' : 'paddingRight';
-    if (document.body.classList.contains('scroll-lock')) {
-        // v2.9.22 (Stage 7): one shared scrollbar-width computation
-        // (defined in modals.js); the inline copy had already drifted.
-        const scrollbarWidth = window.getScrollbarWidth();
-        if (scrollbarWidth > 0) {
-            msgBox.style[paddingProp] = `${scrollbarWidth}px`;
-        }
-    } else {
-        msgBox.style.paddingRight = '';
-        msgBox.style.paddingLeft = '';
-    }
+    // Round 2 (#7): no padding compensation — the toast is fixed and
+    // viewport-centred, and scrollbar-gutter: stable keeps the gutter
+    // reserved while a modal locks the scroll, so it cannot shift.
+    msgBox.style.paddingRight = '';
+    msgBox.style.paddingLeft = '';
 
     void msgBox.offsetWidth; // Force reflow
 
@@ -587,12 +578,14 @@ function hideToast() {
 /**
  * v2.9.28 (§8b): the one way to show/hide a results panel (early
  * settlement + self-sufficient). Two modes, because the panels were built
- * differently: 'classes' (default) toggles opacity-0/max-h-0 vs
- * opacity-100/max-h-96; 'inline' toggles the opacity classes + inline
- * style.maxHeight ('0' vs opts.showHeight, default '1000px'). The
- * hide-side remove('hidden') is a no-op in practice (nothing ever adds
- * 'hidden' to these panels) but keeps the classes mode byte-faithful to
- * the old earlysettlement.js hide sites.
+ * differently: 'classes' toggles opacity-0/max-h-0 vs opacity-100 +
+ * measured maxHeight; 'inline' toggles the opacity classes + inline
+ * style.maxHeight (measured, default '1000px' fallback). Round 2 (#15):
+ * both modes size to the content's scrollHeight — the old classes cap of
+ * max-h-96 (384px) clipped the tall ES results, and the inline 1000px
+ * was a guess. When the panel is hidden inside a closed tab its
+ * scrollHeight reads 0, so the fixed fallback is used and the caller
+ * re-fits on tab switch (refreshEsTab re-runs the ES update).
  */
 function setPanelVisible(el, visible, opts = {}) {
     if (!el) return;
@@ -600,7 +593,7 @@ function setPanelVisible(el, visible, opts = {}) {
         if (visible) {
             el.classList.remove('opacity-0');
             el.classList.add('opacity-100');
-            el.style.maxHeight = opts.showHeight || '1000px';
+            el.style.maxHeight = (el.scrollHeight > 0 ? el.scrollHeight + 'px' : (opts.showHeight || '1000px'));
         } else {
             el.classList.add('opacity-0');
             el.classList.remove('opacity-100');
@@ -609,11 +602,13 @@ function setPanelVisible(el, visible, opts = {}) {
         return;
     }
     if (visible) {
-        el.classList.remove('opacity-0', 'max-h-0', 'hidden');
-        el.classList.add('opacity-100', 'max-h-96');
+        el.classList.remove('opacity-0', 'max-h-0', 'hidden', 'max-h-96');
+        el.classList.add('opacity-100');
+        el.style.maxHeight = el.scrollHeight > 0 ? el.scrollHeight + 'px' : '1000px';
     } else {
         el.classList.add('opacity-0', 'max-h-0');
         el.classList.remove('opacity-100', 'max-h-96', 'hidden');
+        el.style.maxHeight = '0';
     }
 }
 

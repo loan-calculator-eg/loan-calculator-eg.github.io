@@ -206,10 +206,10 @@ function updateInputState(inputGroups, inputs, errors, activeKey, lang) {
             if (inputs[key]) {
                 inputs[key].readOnly = true;
                 // Beta 2.10.14 (floating labels): the target keeps the
-                // calcPlaceholder ("Result") — a non-empty placeholder is
-                // what lets :placeholder-shown track the field, and the
-                // placeholder only shows on focus anyway. The "Calculated"
-                // badge on its floating label says what it is.
+                // calcPlaceholder ("Result") as its empty-state text.
+                // Round 2 (#5): the installment field has a static label
+                // above it now — the "Calculated" badge sits next to that
+                // label, not inside a floating one.
                 inputs[key].placeholder = t(lang, 'calcPlaceholder');
             }
         } else {

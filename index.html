@@ -279,6 +279,7 @@
                 <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                     <img src="./icon.png" alt="Logo" class="w-8 h-8 rounded-lg shadow-sm flex-shrink-0">
                     <span class="font-bold text-gray-900 dark:text-white whitespace-nowrap truncate text-base sm:text-lg md:text-2xl" data-lang-key="appTitle">Loan Calculator</span>
+                    <span class="app-beta-chip flex-shrink-0" data-lang-key="betaBadge">Beta</span>
 
                 </div>
                 <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
@@ -409,7 +410,6 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                 <span data-lang-key="tabSelfSufficient">Self-Sufficient</span>
             </button>
-            <span class="app-tab-beta" data-lang-key="betaBadge">Beta</span>
         </div>
     </nav>
     <!-- v2.10.7: offline badge is a FIXED pill below the nav, not a flex
@@ -434,11 +434,8 @@
     </div>
 
     <main class="flex-grow max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-6 sm:py-8 w-full pb-24">
-        <section id="tab-calculator" data-app-tab-panel="calculator">
-        <form id="loan-form" onsubmit="return false;" class="lg:grid lg:grid-cols-12 lg:gap-8 items-start">
-            <div id="input-section" class="lg:col-span-5 space-y-6">
                 <!-- Global Session Toolbar (Save, History, Reset All) -->
-                <div class="global-session-toolbar">
+                <div class="global-session-toolbar mb-6">
                     <button type="button" id="save-button"
                         class="global-toolbar-btn"
                         disabled title="Save to History" data-lang-title="saveBtn" aria-label="Save to History" data-lang-aria-label="saveBtn">
@@ -476,13 +473,17 @@
                     </button>
                 </div>
 
+        <section id="tab-calculator" data-app-tab-panel="calculator">
+        <form id="loan-form" onsubmit="return false;" class="lg:grid lg:grid-cols-12 lg:gap-8 items-start">
+            <div id="input-section" class="lg:col-span-5 space-y-6">
+
                 <div
                     class="bg-white dark:bg-gray-900 p-3.5 sm:p-6 rounded-xl shadow-lg hover-card border border-gray-100 dark:border-gray-800 transition-colors">
                     <div class="flex items-center justify-between mb-4 border-b border-gray-100 dark:border-gray-800 pb-2 gap-2">
                         <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-100"
                             data-lang-key="inputSectionTitle">Loan Details</h2>
                         <button type="button" id="reset-button"
-                            class="flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 py-1 px-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors whitespace-nowrap"
+                            class="section-reset-btn flex items-center gap-1 text-xs font-semibold whitespace-nowrap"
                             title="Reset Loan Details" data-lang-title="resetLoanDetailsBtn" aria-label="Reset Loan Details" data-lang-aria-label="resetLoanDetailsBtn">
                             <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v5h5" /></svg>
                             <span data-lang-key="resetSectionBtn">Reset</span>
@@ -759,10 +760,13 @@
 
                         <div>
                             
-                            <div class="input-group float-field active-target" id="group-installment">
+                            <div class="flex items-center gap-2 mb-1">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-400" for="monthly-installment" data-lang-key="monthlyInstallmentLabel">Monthly Installment</label>
+                                <span class="calc-badge" data-badge-for="installment" data-lang-key="calculatedBadge">Calculated</span>
+                            </div>
+                            <div class="input-group active-target" id="group-installment">
                                 <input type="text" inputmode="decimal" id="monthly-installment" data-key="installment"
                                     class="text-input select-text" readonly placeholder="Result" autocomplete="off">
-                                <label class="float-label" for="monthly-installment"><span data-lang-key="monthlyInstallmentLabel">Monthly Installment</span><span class="calc-badge" data-badge-for="installment" data-lang-key="calculatedBadge">Calculated</span></label>
                                 <button type="button" class="stepper-btn" data-step-for="installment" data-step="-100" data-lang-aria-label="stepDecInstallment" aria-label="Decrease monthly installment">−</button>
                                 <button type="button" class="stepper-btn" data-step-for="installment" data-step="100" data-lang-aria-label="stepIncInstallment" aria-label="Increase monthly installment">+</button>
                             </div>
@@ -918,20 +922,13 @@
                         </div>
                         <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
                             <button type="button" id="early-settlement-reset-btn"
-                                class="flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 py-1 px-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors whitespace-nowrap"
+                                class="section-reset-btn flex items-center gap-1 text-xs font-semibold whitespace-nowrap"
                                 title="Reset Early Settlement" data-lang-title="resetEarlySettlementBtn" aria-label="Reset Early Settlement" data-lang-aria-label="resetEarlySettlementBtn">
                                 <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v5h5" /></svg>
                                 <span data-lang-key="resetSectionBtn">Reset</span>
                             </button>
-                            <label for="early-settlement-toggle" class="m3-switch-wrapper cursor-pointer hidden" dir="ltr">
-                                <input type="checkbox" id="early-settlement-toggle" class="sr-only m3-switch-input" checked>
-                                <div class="m3-switch-track m3-switch-amber">
-                                    <div class="m3-switch-thumb"></div>
-                                </div>
-                            </label>
                         </div>
                     </div>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 px-1" data-lang-key="esSubtitle">Settle the loan on an installment date and see what you save.</p>
 
                     <div id="early-settlement-section"
                         class="overflow-hidden transition-all duration-300 max-h-0 opacity-0">
@@ -939,7 +936,7 @@
                             <!-- Beta 2.10.14: shown when no loan is calculated; the controls below are disabled then. -->
                             <div id="es-no-loan" class="hidden mb-4 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-center">
                                 <p class="text-sm text-amber-800 dark:text-amber-200 font-medium" data-lang-key="errorLoanNotCalculated">Please calculate loan details first.</p>
-                                <button type="button" id="es-go-to-calculator" class="mt-2.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg shadow-sm transition-all active:scale-95 cursor-pointer" data-lang-key="esGoToCalculator">Calculate the loan</button>
+                                <button type="button" id="es-go-to-calculator" class="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg shadow-sm transition-all active:scale-95 cursor-pointer" data-lang-key="esGoToCalculator">Calculate the loan</button>
                             </div>
                             <div id="es-controls">
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -952,8 +949,6 @@
                                         </div>
                                         <button type="button" class="stepper-btn es-month-inc" id="es-month-inc" data-lang-aria-label="esIncreaseMonth" aria-label="Later settlement month">+</button>
                                     </div>
-                                    <!-- Hidden settlement-date store: the month stepper writes the installment date here; the engine reads it. -->
-                                    <input type="date" id="settlement-date-native" class="hidden" tabindex="-1" aria-hidden="true" data-min-error-key="errorSettlementDateOutOfRange" data-max-error-key="errorSettlementDateOutOfRange">
                                 </div>
 
                                 <div>
@@ -967,7 +962,28 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="mt-4 px-2 py-0.5">
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-1" for="settlement-date-display" data-lang-key="settlementDateLabel">Settlement Date</label>
+                                <div class="input-group relative">
+                                    <input type="text" inputmode="numeric" id="settlement-date-display" dir="ltr"
+                                        class="text-input select-text z-10 autofit-input tracking-tight" data-autofit="true" data-autofit-max="14" data-autofit-min="10" placeholder="DD/MM/YYYY" maxlength="10"
+                                        autocomplete="off">
+                                    <button type="button" id="settlement-date-picker-btn"
+                                        class="absolute end-1 top-1 bottom-1 w-8 flex items-center justify-center cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md z-20 transition-colors"
+                                        aria-label="Open date picker" data-lang-aria-label="openDatePicker">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor"
+                                            class="text-gray-400 pointer-events-none" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                        <input type="date" id="settlement-date-native"
+                                            class="absolute inset-0 opacity-0 w-full h-full pointer-events-none"
+                                            tabindex="-1" aria-hidden="true" aria-label="Native settlement date picker" data-min-error-key="errorSettlementDateOutOfRange" data-max-error-key="errorSettlementDateOutOfRange">
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex justify-center px-2">
                                 <button type="button" id="early-settlement-calc-btn"
                                     class="w-full flex items-center justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-bold text-white bg-amber-600 hover:bg-amber-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-amber-500 transition-all active:scale-95 cursor-pointer"
                                     data-lang-key="computeButton">
@@ -991,32 +1007,32 @@
                                         <p id="settlement-principal" class="text-3xl font-extrabold tracking-tight text-indigo-600 dark:text-indigo-400 select-text">-</p>
                                     </div>
 
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                                        <div class="flex justify-between sm:flex-col">
+                                    <div class="grid grid-cols-2 gap-x-4 es-results-grid text-sm">
+                                        <div class="flex flex-col">
                                             <span class="text-gray-600 dark:text-gray-400"
                                                 data-lang-key="esInterestSaved">Interest saved</span>
                                             <span id="settlement-interest-saved"
                                                 class="font-bold text-green-600 dark:text-green-400">-</span>
                                         </div>
-                                        <div class="flex justify-between sm:flex-col">
+                                        <div class="flex flex-col">
                                             <span class="text-gray-600 dark:text-gray-400"
                                                 data-lang-key="esTotalPaid">Total paid so far</span>
                                             <span id="settlement-total-paid"
                                                 class="font-medium text-gray-900 dark:text-gray-100">-</span>
                                         </div>
-                                        <div class="flex justify-between sm:flex-col">
+                                        <div class="flex flex-col">
                                             <span class="text-gray-600 dark:text-gray-400"
                                                 data-lang-key="settlementFeeLabel">Early Settlement Fee:</span>
                                             <span id="settlement-fee"
                                                 class="font-medium text-gray-900 dark:text-gray-100">-</span>
                                         </div>
-                                        <div class="flex justify-between sm:flex-col">
+                                        <div class="flex flex-col">
                                             <span class="text-gray-600 dark:text-gray-400"
                                                 data-lang-key="esRemainingInst">Remaining installments</span>
                                             <span id="settlement-remaining-inst"
                                                 class="font-medium text-gray-900 dark:text-gray-100">-</span>
                                         </div>
-                                        <div class="flex justify-between sm:flex-col">
+                                        <div class="flex flex-col">
                                             <span class="text-gray-600 dark:text-gray-400">
                                                 <span data-lang-key="accruedInterestLabel">Accrued Interest</span>
                                                 <span id="settlement-days" class="text-xs text-gray-400">(0
@@ -1025,7 +1041,7 @@
                                             <span id="settlement-interest"
                                                 class="font-medium text-gray-900 dark:text-gray-100">-</span>
                                         </div>
-                                        <div class="flex justify-between sm:flex-col">
+                                        <div class="flex flex-col">
                                             <span class="text-gray-600 dark:text-gray-400"
                                                 data-lang-key="lastPaidInstLabel">Last Paid Installment:</span>
                                             <span id="settlement-last-paid"
@@ -1034,7 +1050,7 @@
 
                                         <!-- Settlement Before Stamp subtotal -->
                                         <div
-                                            class="col-span-1 sm:col-span-2 border-t border-amber-200 dark:border-amber-700 pt-2 mt-2">
+                                            class="col-span-2 border-t border-amber-200 dark:border-amber-700 pt-2 mt-2">
                                             <div class="flex justify-between">
                                                 <span class="font-bold text-amber-800 dark:text-amber-300"
                                                     data-lang-key="settlementBeforeStampLabel">Settlement (before
@@ -1045,7 +1061,7 @@
                                         </div>
 
                                         <!-- Stamp on settlement -->
-                                        <div id="settlement-stamp-total-row" class="col-span-1 sm:col-span-2 hidden">
+                                        <div id="settlement-stamp-total-row" class="col-span-2 hidden">
                                             <div class="flex justify-between">
                                                 <span class="text-gray-600 dark:text-gray-400"
                                                     data-lang-key="settlementStampOnTotalLabel">Stamp on
@@ -1057,7 +1073,7 @@
 
                                         <!-- Total with stamp -->
                                         <div
-                                            class="col-span-1 sm:col-span-2 border-t border-amber-200 dark:border-amber-700 pt-2 mt-1">
+                                            class="col-span-2 border-t border-amber-200 dark:border-amber-700 pt-2 mt-1">
                                             <div class="flex justify-between">
                                                 <span class="font-bold text-amber-800 dark:text-amber-300"
                                                     data-lang-key="totalSettlementLabel">Total Settlement:</span>
@@ -1085,17 +1101,11 @@
                         </div>
                         <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
                             <button type="button" id="self-sufficient-reset-btn"
-                                class="flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-red-500 dark:text-gray-400 dark:hover:text-red-400 py-1 px-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors whitespace-nowrap"
+                                class="section-reset-btn flex items-center gap-1 text-xs font-semibold whitespace-nowrap"
                                 title="Reset Self-Sufficient" data-lang-title="resetSelfSufficientBtn" aria-label="Reset Self-Sufficient" data-lang-aria-label="resetSelfSufficientBtn">
                                 <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v5h5" /></svg>
                                 <span data-lang-key="resetSectionBtn">Reset</span>
                             </button>
-                            <label for="self-sufficient-toggle" class="m3-switch-wrapper cursor-pointer hidden" dir="ltr">
-                                <input type="checkbox" id="self-sufficient-toggle" class="sr-only m3-switch-input" checked>
-                                <div class="m3-switch-track m3-switch-green">
-                                    <div class="m3-switch-thumb"></div>
-                                </div>
-                            </label>
                         </div>
                     </div>
 
@@ -1143,9 +1153,9 @@
                                 <div class="grid grid-cols-2 gap-2 sm:gap-3">
                                     <div>
                                         
-                                        <div class="input-group float-field h-10 px-2 flex items-center" id="group-td2-rate">
+                                        <label class="block text-[11px] sm:text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 whitespace-nowrap truncate" for="td2-rate" data-lang-key="td2RateLabel">New Certificate Rate (%):</label>
+                                        <div class="input-group h-10 px-2 flex items-center" id="group-td2-rate">
                                             <input type="text" inputmode="decimal" id="td2-rate" placeholder="Enter value" class="text-input text-xs sm:text-sm select-text p-0 w-full" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-                                            <label class="float-label" for="td2-rate"><span data-lang-key="td2RateLabel">New Certificate Rate (%):</span></label>
                                         </div>
                                     </div>
                                     <div>
@@ -1247,7 +1257,7 @@
                                 </div>
                             </div>
 
-                            <div class="mt-4 px-2 py-0.5">
+                            <div class="mt-4 flex justify-center px-2">
                                 <button type="button" id="self-sufficient-calc-btn"
                                     class="w-full flex items-center justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-bold text-white bg-green-600 hover:bg-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-green-500 transition-all active:scale-95 cursor-pointer"
                                     data-lang-key="computeButton">
@@ -1265,14 +1275,21 @@
                                     class="mt-3 bg-green-50 dark:bg-green-900/30 p-4 rounded-lg border border-green-100 dark:border-green-800 space-y-2">
 
                                     <!-- [1] Investment Plan -->
-                                    <div>
-                                        <div class="text-sm font-extrabold text-green-900 dark:text-white pb-1"
+                                    <div class="grid grid-cols-1 ss-offer-grid-2">
+                                        <div class="text-sm font-extrabold text-green-900 dark:text-white pb-1 ss-offer-span-2"
                                             data-lang-key="ssCardPlanTitle">[1] Investment Plan</div>
 
                                         <div class="flex justify-between items-center">
                                             <span class="text-xs text-green-800 dark:text-green-300"
                                                 data-lang-key="ssGrossLoanLabel">Gross Loan Amount:</span>
                                             <span id="ss-gross-loan-display"
+                                                class="font-bold text-green-900 dark:text-white select-text">-</span>
+                                        </div>
+
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-xs text-green-800 dark:text-green-300"
+                                                data-lang-key="ssLoanRateLabel">Loan Rate (%):</span>
+                                            <span id="ss-loan-rate-display"
                                                 class="font-bold text-green-900 dark:text-white select-text">-</span>
                                         </div>
 
@@ -1309,7 +1326,7 @@
                                         </div>
 
                                         <!-- One-time costs -->
-                                        <div class="border border-green-200 dark:border-green-700 rounded-lg px-3 py-2 mt-2 space-y-2">
+                                        <div class="border border-green-200 dark:border-green-700 rounded-lg px-3 py-2 mt-2 space-y-2 ss-offer-span-2">
                                             <div class="flex justify-between items-center">
                                                 <span class="text-xs text-green-800 dark:text-green-300"
                                                     data-lang-key="ssAdminFeesLabel">Admin Fees (deducted):</span>
@@ -1334,8 +1351,8 @@
                                     </div>
 
                                     <!-- [2] Monthly Position -->
-                                    <div class="border-t border-green-200 dark:border-green-700 pt-3 mt-3">
-                                        <div class="text-sm font-extrabold text-green-900 dark:text-white pb-1"
+                                    <div class="border-t border-green-200 dark:border-green-700 pt-3 mt-3 grid grid-cols-1 ss-offer-grid-2">
+                                        <div class="text-sm font-extrabold text-green-900 dark:text-white pb-1 ss-offer-span-2"
                                             data-lang-key="ssCardMonthlyTitle">[2] Monthly Position</div>
 
                                         <div class="flex justify-between items-center">
@@ -1352,7 +1369,7 @@
                                                 class="font-bold text-green-900 dark:text-white select-text">-</span>
                                         </div>
 
-                                        <div class="text-center py-2">
+                                        <div class="text-center py-2 ss-offer-span-2">
                                             <div class="text-xs font-semibold text-green-800 dark:text-green-300"
                                                 data-lang-key="ssMonthlySurplusLabel">Monthly Surplus:</div>
                                             <div id="ss-monthly-surplus-display"
@@ -1417,6 +1434,10 @@
                                             <span class="ss-print-text" data-lang-key="ssPrintOfferBtn">Print Client Offer</span>
                                         </button>
                                     </div>
+                                    <button type="button" id="ss-go-to-calculator"
+                                        class="mt-2 w-full py-2.5 px-3 bg-white dark:bg-gray-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-semibold text-xs rounded-lg shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1 dark:focus-visible:ring-offset-gray-900 transition-all active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer">
+                                        <span data-lang-key="ssGoToCalculator">View in calculator</span>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -1800,7 +1821,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                             </svg>
                         </button>
-                        <div class="absolute top-full end-0 mt-2 min-w-[230px] max-w-[320px] bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-100 dark:border-gray-800 z-50 transform origin-top duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] opacity-0 invisible scale-95 -translate-y-2 pointer-events-none p-1 flex flex-col max-h-[320px] overflow-y-auto" id="iscore-cat-menu" role="listbox" tabindex="-1"></div>
+                        <div class="absolute top-full start-0 mt-2 min-w-[230px] max-w-[320px] bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-100 dark:border-gray-800 z-50 transform origin-top duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] opacity-0 invisible scale-95 -translate-y-2 pointer-events-none p-1 flex flex-col max-h-[320px] overflow-y-auto" id="iscore-cat-menu" role="listbox" tabindex="-1"></div>
                     </div>
 
                     <!-- Sort Custom Dropdown -->
@@ -1812,7 +1833,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                             </svg>
                         </button>
-                        <div class="absolute top-full end-0 mt-2 min-w-[190px] bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-100 dark:border-gray-800 z-50 transform origin-top duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] opacity-0 invisible scale-95 -translate-y-2 pointer-events-none p-1 flex flex-col" id="iscore-sort-menu" role="listbox" tabindex="-1">
+                        <div class="absolute top-full start-0 mt-2 min-w-[190px] bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-100 dark:border-gray-800 z-50 transform origin-top duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] opacity-0 invisible scale-95 -translate-y-2 pointer-events-none p-1 flex flex-col" id="iscore-sort-menu" role="listbox" tabindex="-1">
                             <button type="button" class="dropdown-option selected" data-sort="code" role="option" aria-selected="true" tabindex="-1">
                                 <span data-lang-key="iscoreSortCode">الكود الائتماني (DPID)</span>
                                 <svg class="check-icon w-4 h-4 ml-auto text-teal-600 dark:text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><use href="#icon-check"/></svg>
@@ -1914,7 +1935,6 @@
                     <h3 class="text-lg font-bold text-gray-900 dark:text-white" data-lang-key="appTitle">Loan Calculator
                     </h3>
                     <p id="app-version-display" class="text-xs text-gray-400 mt-0.5">&nbsp;</p>
-                    <p class="mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300" data-lang-key="betaBadge">Beta</span></p>
                     <p class="text-center text-gray-500 dark:text-gray-400 text-xs sm:text-sm mt-1 px-2" data-lang-key="aboutDesc">
                         A professional loan calculator PWA designed for accurate financial planning.
                     </p>
@@ -1981,7 +2001,7 @@
                 </div>
 
                 <div
-                    class="border-t border-gray-100 dark:border-gray-800 pt-3 flex flex-col items-center pb-2">
+                    class="about-dev-footer border-t border-gray-100 dark:border-gray-800 pt-3 flex flex-col items-center">
                     <p class="text-xs font-semibold uppercase text-gray-400 mb-2 tracking-wider" data-lang-key="devContact">
                         Developer Contact</p>
 
@@ -2008,13 +2028,13 @@
                         </a>
                     </div>
 
-                    <div class="text-center">
+                    <div class="text-center mb-2">
                         <p class="text-xs font-medium text-gray-700 dark:text-gray-300">Ayman Alsebaey</p>
                     </div>
                 </div>
 
                 <!-- Legal links (v2.10.13): Privacy Policy + Terms of Use, opened in the legal modal -->
-                <div class="flex items-center justify-center gap-3 pt-1 text-xs">
+                <div class="about-legal-links flex items-center justify-center gap-3 pt-1 text-xs">
                     <button type="button" id="open-privacy-btn"
                         class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">
                         <span data-lang-key="privacyPolicyLink">Privacy Policy</span>

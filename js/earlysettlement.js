@@ -50,9 +50,10 @@ function renderEsMonthLine(m, n, date) {
 
 /**
  * Set the settlement month (1..N-1) and write the corresponding installment
- * date into the hidden native date input the engine reads. The settlement
- * always lands on an installment date, so accrued interest is 0 — the
- * Flutter behaviour.
+ * date into the native date input the engine reads (and the visible display,
+ * round 2 #12). The settlement lands on an installment date, so accrued
+ * interest is 0 — the Flutter behaviour (an arbitrary typed/picked date
+ * keeps its own accrued interest instead).
  */
 function setEsMonth(m) {
     const rows = _esRows();
@@ -63,6 +64,13 @@ function setEsMonth(m) {
     _esMonth = m;
     const d = rows[m - 1].rawDate;
     native.value = formatISODate(d);
+    // Round 2 (#12): the visible date display follows the stepper too.
+    const display = document.getElementById('settlement-date-display');
+    if (display && typeof _esFormatDate === 'function') {
+        display.value = _esFormatDate(d);
+        display.dataset.iso = native.value;
+        display.classList.remove('text-red-500');
+    }
     renderEsMonthLine(m, n, d);
 }
 
@@ -197,54 +205,50 @@ function initEarlySettlement(appState, formInputs, animateToggleBounce, formatDa
     _esFormInputs = formInputs;
     _esFormatDate = formatDateFn;
 
-    const earlySettlementToggle = document.getElementById('early-settlement-toggle');
+    // Round 2 (#11): no toggle any more — the section is always open
+    // (the tab IS the section), with no height cap (the old 800px cap
+    // clipped the results — round 2 #15).
     const earlySettlementSection = document.getElementById('early-settlement-section');
     const settlementDateNative = document.getElementById('settlement-date-native');
     const settlementFeeInput = document.getElementById('early-settlement-fee');
 
-    // --- Toggle expand/collapse ---
-    if (earlySettlementToggle && earlySettlementSection) {
-        earlySettlementToggle.addEventListener('change', (e) => {
-            // Beta tabs: the switch is hidden and stays checked — the tab IS
-            // the section, so an uncheck is refused and the section stays open.
-            if (_esInTabs() && !e.target.checked) {
-                e.target.checked = true;
-                return;
-            }
-            haptic('medium');
-            animateToggleBounce(e.target);
-
-            if (e.target.checked) {
-                earlySettlementSection.classList.remove('max-h-0', 'opacity-0');
-                earlySettlementSection.style.maxHeight = '800px';
-                earlySettlementSection.classList.add('opacity-100');
-
-                // Reset error state
-                const esError = document.getElementById('error-early-settlement');
-                if (esError) esError.classList.add('hidden');
-
-                // Sync loan period constraints and default date
-                syncEarlySettlementConstraints();
-            } else {
-                earlySettlementSection.classList.add('max-h-0', 'opacity-0');
-                earlySettlementSection.style.maxHeight = '0';
-                earlySettlementSection.classList.remove('opacity-100');
-            }
-        });
-        // Beta tabs: the section is always open — expand it at init, with
-        // no scroll and no side effects (the toggle never fires on load).
-        if (_esInTabs() && earlySettlementToggle.checked) {
-            earlySettlementSection.classList.remove('max-h-0', 'opacity-0');
-            earlySettlementSection.style.maxHeight = '800px';
-            earlySettlementSection.classList.add('opacity-100');
-            syncEarlySettlementConstraints();
-            syncEsMonthFromSchedule();
-        }
+    if (earlySettlementSection) {
+        earlySettlementSection.classList.remove('max-h-0', 'opacity-0');
+        earlySettlementSection.style.maxHeight = 'none';
+        earlySettlementSection.classList.add('opacity-100');
+        syncEarlySettlementConstraints();
+        syncEsMonthFromSchedule();
     }
 
-    // --- Settlement date store: the hidden native input holds the date the
-    // month stepper writes; there is no visible date picker in beta tabs. ---
-    if (settlementDateNative) syncEarlySettlementConstraints();
+    // --- Settlement date field (round 2 #12): visible display + picker,
+    // restored. Typed dates validate through initDateInput and dispatch a
+    // native change (dateinput.js), picked dates dispatch one through
+    // openDatePickerFor — both flow into syncEsMonthFromSchedule below. ---
+    const settlementDateDisplay = document.getElementById('settlement-date-display');
+    const settlementDatePickerBtn = document.getElementById('settlement-date-picker-btn');
+    if (settlementDateNative) {
+        syncEarlySettlementConstraints();
+        if (settlementDateDisplay) {
+            initDateInput(settlementDateDisplay, settlementDateNative);
+            settlementDateDisplay.dataset.iso = settlementDateNative.value;
+        }
+        settlementDateNative.addEventListener('change', () => syncEsMonthFromSchedule());
+    }
+    if (settlementDatePickerBtn && settlementDateDisplay && settlementDateNative) {
+        settlementDatePickerBtn.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            haptic('light');
+            const period = getLoanPeriod();
+            const opts = { launcher: settlementDatePickerBtn };
+            if (period && period.firstInstallmentDate) {
+                opts.minDate = period.firstInstallmentDate;
+                const maxD = new Date(period.endDate.getFullYear(), period.endDate.getMonth(), period.endDate.getDate() - 1);
+                opts.maxDate = maxD >= period.firstInstallmentDate ? maxD : period.firstInstallmentDate;
+            }
+            openDatePickerFor(settlementDateDisplay, settlementDateNative, _esAppState?.lang || 'en', opts);
+        });
+    }
 
     // --- Month stepper: - / month+date / + with long-press repeat (mirrors
     // the ux-features stepper timing: one step at once, repeat from 400ms,
@@ -292,7 +296,7 @@ function initEarlySettlement(appState, formInputs, animateToggleBounce, formatDa
     if (esCalcBtn) {
         esCalcBtn.addEventListener('click', () => {
             haptic('light');
-            if (earlySettlementToggle?.checked) updateEarlySettlement(true);
+            updateEarlySettlement(true);
         });
     }
 
@@ -514,6 +518,12 @@ function updateEarlySettlement(showError = false) {
     // Keep the month line aligned with the date this calculation used
     // (matters after a history restore with an arbitrary date).
     syncEsMonthFromSchedule();
+
+    // Round 2 (#15): re-fit after every fill — the stamp row may have
+    // unhidden after setPanelVisible measured the panel's height.
+    if (resultsPanel && !resultsPanel.classList.contains('max-h-0') && resultsPanel.scrollHeight > 0) {
+        resultsPanel.style.maxHeight = resultsPanel.scrollHeight + 'px';
+    }
 }
 
 /**
@@ -528,12 +538,7 @@ function updateEarlySettlement(showError = false) {
  * @param {boolean} [keepExpanded=false] - If true, keeps the toggle open while clearing fields
  */
 function resetEarlySettlement(keepExpanded = false) {
-    const earlySettlementToggle = document.getElementById('early-settlement-toggle');
-    // Beta tabs: never collapse the section (the tab IS the section).
-    if (!keepExpanded && earlySettlementToggle && earlySettlementToggle.checked && !_esInTabs()) {
-        earlySettlementToggle.checked = false;
-        earlySettlementToggle.dispatchEvent(new Event('change'));
-    }
+    // Round 2 (#11): no toggle any more — the section never collapses.
 
     const feeInput = document.getElementById('early-settlement-fee');
     if (feeInput) {
@@ -580,11 +585,11 @@ function resetEarlySettlement(keepExpanded = false) {
 }
 
 function getEarlySettlementState() {
-    const toggle = document.getElementById('early-settlement-toggle');
     const feeInput = document.getElementById('early-settlement-fee');
     const dateNative = document.getElementById('settlement-date-native');
     return {
-        enabled: !!(toggle && toggle.checked),
+        // Round 2 (#11): no toggle — the section is always on in tab mode.
+        enabled: _esInTabs(),
         fee: feeInput ? feeInput.value : '',
         dateISO: dateNative ? dateNative.value : ''
     };
@@ -595,7 +600,6 @@ function setEarlySettlementState(state) {
         resetEarlySettlement(false);
         return;
     }
-    const toggle = document.getElementById('early-settlement-toggle');
     const feeInput = document.getElementById('early-settlement-fee');
     const dateNative = document.getElementById('settlement-date-native');
     const dateDisplay = document.getElementById('settlement-date-display');
@@ -610,15 +614,6 @@ function setEarlySettlementState(state) {
         }
     }
 
-    if (toggle) {
-        // Beta tabs: the section stays open — a restored "disabled" state
-        // must not collapse it (there is no switch to reopen it).
-        const shouldCheck = _esInTabs() ? true : !!state.enabled;
-        if (toggle.checked !== shouldCheck) {
-            toggle.checked = shouldCheck;
-            toggle.dispatchEvent(new Event('change'));
-        }
-    }
     if (state.enabled && (state.fee || state.dateISO)) {
         updateEarlySettlement(false);
     } else if (!state.enabled) {

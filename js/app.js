@@ -1175,12 +1175,16 @@ function setText(id, value) {
      * subsidiary's results and show its error; with the toggle off, hide
      * the error. Uses setPanelVisible (ui.js) for both halves.
      */
+    // Round 2 (#11): the ES/SS toggles are gone; in tab mode the sections
+    // are always on. _esInTabs/_ssInTabs live inside their modules' IIFEs
+    // and are NOT globals — ask the tab bar directly (tabs.js owns it).
+    const betaTabsOn = () => !!(typeof window.__betaTabsActive === 'function' && window.__betaTabsActive());
     function updateSubsidiaryErrors() {
         const esToggle = document.getElementById('early-settlement-toggle');
         const esResults = document.getElementById('settlement-results');
         const esError = document.getElementById('error-early-settlement');
 
-        if (esToggle && esToggle.checked) {
+        if (betaTabsOn() || (esToggle && esToggle.checked)) {
             if (esResults) setPanelVisible(esResults, false);
             if (esError) esError.classList.remove('hidden');
         } else {
@@ -1191,7 +1195,7 @@ function setText(id, value) {
         const ssResults = document.getElementById('self-sufficient-results');
         const ssError = document.getElementById('error-self-sufficient');
 
-        if (ssToggle && ssToggle.checked) {
+        if (betaTabsOn() || (ssToggle && ssToggle.checked)) {
             if (ssResults) setPanelVisible(ssResults, false, { mode: 'inline' });
             if (ssError) ssError.classList.remove('hidden');
         } else {
@@ -1540,9 +1544,8 @@ function setText(id, value) {
             if (ssError) ssError.classList.add('hidden');
 
             syncEarlySettlementConstraints();
-            if (document.getElementById('early-settlement-toggle')?.checked) {
-                updateEarlySettlement(false);
-            }
+            // Round 2 (#11): ES is always on in tab mode — no toggle to ask.
+            updateEarlySettlement(false);
             // Beta tabs: refresh the ES tab's gated state (no-loan notice / month clamp).
             if (typeof window.refreshEsTab === 'function') window.refreshEsTab();
         } else {

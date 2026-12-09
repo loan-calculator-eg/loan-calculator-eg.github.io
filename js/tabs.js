@@ -71,14 +71,15 @@
     function moveToolCards() {
         var esSlot = document.getElementById('tab-es-slot');
         var ssSlot = document.getElementById('tab-ss-slot');
-        var esToggle = document.getElementById('early-settlement-toggle');
-        var ssToggle = document.getElementById('self-sufficient-toggle');
-        if (esSlot && esToggle) {
-            var esCard = esToggle.closest('.rounded-xl');
+        // Round 2 (#11): the toggles are gone — anchor on the sections.
+        var esSection = document.getElementById('early-settlement-section');
+        var ssSection = document.getElementById('self-sufficient-section');
+        if (esSlot && esSection) {
+            var esCard = esSection.closest('.rounded-xl');
             if (esCard && esCard.parentElement !== esSlot) esSlot.appendChild(esCard);
         }
-        if (ssSlot && ssToggle) {
-            var ssCard = ssToggle.closest('.rounded-xl');
+        if (ssSlot && ssSection) {
+            var ssCard = ssSection.closest('.rounded-xl');
             if (ssCard && ssCard.parentElement !== ssSlot) ssSlot.appendChild(ssCard);
         }
     }

@@ -107,6 +107,7 @@ function copySelfSufficientOffer() {
 [1] الخطة الاستثمارية:
 • شهادتك الحالية: ${fmt(cd1Total)} ${curr} (${cd1Rate.toFixed(2)}%)${holdTextAr}
 • الشهادة الجديدة المضافة: ${fmt(td2)} ${curr} (${td2Rate.toFixed(2)}%)
+• القرض: ${fmt(sol.grossLoan)} ${curr} (${inp.loanRate.toFixed(2)}%) — ${months} شهر
 • إجمالي شهاداتك: ${fmt(totalTds)} ${curr}
 • المدة: ${months} شهر
 
@@ -130,6 +131,7 @@ Date: ${dateStr}
 [1] The Investment Plan:
 • Your Existing Certificate: ${fmt(cd1Total)} ${curr} (${cd1Rate.toFixed(2)}%)${holdTextEn}
 • New Certificate Added: ${fmt(td2)} ${curr} (${td2Rate.toFixed(2)}%)
+• The Loan: ${fmt(sol.grossLoan)} ${curr} (${inp.loanRate.toFixed(2)}%) — ${months} months
 • Total Certificates Owned: ${fmt(totalTds)} ${curr}
 • Duration: ${months} Months
 
@@ -229,6 +231,7 @@ function generateSelfSufficientHtml(params) {
         isAr, dateStr, cd1Total, cd1Rate, td2, td2Rate, totalTds,
         months, years, monthlyReturn, installment, surplus,
         simpleAlt, netBenefit, effectiveRate, curr,
+        grossLoan, loanRate,
         stale, staleText
     } = params;
 
@@ -236,6 +239,10 @@ function generateSelfSufficientHtml(params) {
     const existingCdLabel = isAr ? 'شهادتك الحالية:' : 'Your Existing Certificate:';
     const newCdLabel = isAr ? 'الشهادة الجديدة المضافة:' : 'New Certificate Added:';
     const totalCdsLabel = isAr ? 'إجمالي شهاداتك الجديدة:' : 'Total Certificates Owned:';
+    // Round 2 (#20): the loan that buys the new certificate — amount,
+    // rate and term, so the client sees what the program costs.
+    const loanLabel = isAr ? 'القرض:' : 'The Loan:';
+    const loanVal = `${fmt(grossLoan)} ${curr} (${loanRate.toFixed(2)}%) — ${months} ${isAr ? 'شهر' : 'months'}`;
     const durationLabel = isAr ? 'مدة الاستثمار:' : 'Duration:';
     const durationVal = isAr ? `${months} شهر (${years} سنوات)` : `${months} Months (${years} Years)`;
 
@@ -285,6 +292,10 @@ function generateSelfSufficientHtml(params) {
                 <div class="item-row">
                     <span class="item-label">${newCdLabel}</span>
                     <span class="item-value">${fmt(td2)} ${curr} (${td2Rate.toFixed(2)}%)</span>
+                </div>
+                <div class="item-row">
+                    <span class="item-label">${loanLabel}</span>
+                    <span class="item-value">${loanVal}</span>
                 </div>
                 <div class="item-row">
                     <span class="item-label">${durationLabel}</span>
@@ -573,6 +584,7 @@ function printSelfSufficientOffer() {
         isAr, dateStr, cd1Total, cd1Rate, td2, td2Rate, totalTds,
         months, years, monthlyReturn, installment, surplus,
         simpleAlt, netBenefit, effectiveRate, curr,
+        grossLoan: sol.grossLoan, loanRate: inp.loanRate,
         stale, staleText: t(lang, 'staleExportWarning')
     });
 

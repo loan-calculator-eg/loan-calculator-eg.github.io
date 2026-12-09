@@ -652,78 +652,14 @@ function initSelfSufficient(appState, dateInputs, formInputs, animateToggleBounc
     _ssFormInputs = formInputs;
     _ssAppCalculate = appCalculateFn;
 
-    // --- Toggle expand/collapse ---
-    const ssToggle = document.getElementById('self-sufficient-toggle');
-    if (ssToggle) {
-        const ssSection = document.getElementById('self-sufficient-section');
-        ssToggle.addEventListener('change', (e) => {
-            // Beta tabs: the switch is hidden and stays checked — the tab IS
-            // the section, so an uncheck is refused and the section stays open.
-            if (_ssInTabs() && !e.target.checked) {
-                e.target.checked = true;
-                return;
-            }
-            haptic('medium');
-            animateToggleBounce(e.target);
-
-            if (e.target.checked) {
-                // 1. Ensure loan type is secured (as SS mode requires secured collateral)
-                window.setLoanType('secured', { immediate: true });
-
-                // 2. Expand immediately with 300ms animation (identical to early-settlement & advanced-section)
-                ssSection.classList.remove('max-h-0', 'opacity-0');
-                const targetHeight = Math.max(ssSection.scrollHeight, 900);
-                ssSection.style.maxHeight = (targetHeight + 200) + 'px';
-                ssSection.classList.add('opacity-100');
-                requestAnimationFrame(() => {
-                    autoFitAllInputs(ssSection);
-                });
-
-                // Allow dynamic growth after transition completes without setting 'none' (which breaks close transitions)
-                setTimeout(() => {
-                    if (ssToggle.checked) {
-                        ssSection.style.maxHeight = '4000px';
-                    }
-                }, 350);
-
-                // 3. Smoothly scroll directly to the Self-Sufficient mode card & input fields
-                const targetCard = ssSection.closest('.rounded-xl') || ssSection;
-                const doScroll = () => {
-                    const navEl = document.querySelector('nav');
-                    const navH = navEl ? navEl.offsetHeight : 64;
-                    const toastEl = document.getElementById('message-box');
-                    const toastVisible = toastEl && !toastEl.classList.contains('hidden') && toastEl.classList.contains('opacity-100');
-                    const toastBottom = toastVisible ? toastEl.getBoundingClientRect().bottom + 8 : 0;
-                    const clearance = Math.max(navH + 12, toastBottom);
-
-                    const targetTop = targetCard.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop);
-                    const scrollDest = Math.max(0, targetTop - clearance);
-
-                    targetCard.style.scrollMarginTop = clearance + 'px';
-                    window.scrollTo({ top: scrollDest, behavior: 'smooth' });
-                };
-
-                // Trigger scroll immediately and re-anchor as layout finishes rendering
-                requestAnimationFrame(doScroll);
-                setTimeout(doScroll, 100);
-                setTimeout(doScroll, 320);
-            } else {
-                // Smooth Close Animation:
-                // Lock exact scrollHeight in pixels so CSS can interpolate down to 0
-                ssSection.style.maxHeight = ssSection.scrollHeight + 'px';
-                void ssSection.offsetHeight; // Force reflow
-                ssSection.classList.add('max-h-0', 'opacity-0');
-                ssSection.style.maxHeight = '0px';
-                ssSection.classList.remove('opacity-100');
-            }
-        });
-        // Beta tabs: the section is always open — expand it at init, with
-        // no loan-type change and no scroll (those belong to the write-back).
-        if (_ssInTabs() && ssToggle.checked) {
-            ssSection.classList.remove('max-h-0', 'opacity-0');
-            ssSection.style.maxHeight = '4000px';
-            ssSection.classList.add('opacity-100');
-        }
+    // Round 2 (#11): no toggle any more — the section is always open
+    // (the tab IS the section), with no height cap (the old 4000px cap
+    // was a guess that could clip the results — round 2 #15).
+    const ssSection = document.getElementById('self-sufficient-section');
+    if (ssSection) {
+        ssSection.classList.remove('max-h-0', 'opacity-0');
+        ssSection.style.maxHeight = 'none';
+        ssSection.classList.add('opacity-100');
     }
 
     // --- Calc button ---
@@ -732,6 +668,16 @@ function initSelfSufficient(appState, dateInputs, formInputs, animateToggleBounc
         ssCalcBtn.addEventListener('click', () => {
             haptic('light');
             updateSelfSufficient(true);
+        });
+    }
+
+    // --- "View in calculator" button (round 2 #18): the only tab jump
+    // left — SS Calculate itself stays on the SS tab now. ---
+    const ssGoBtn = document.getElementById('ss-go-to-calculator');
+    if (ssGoBtn) {
+        ssGoBtn.addEventListener('click', () => {
+            haptic('light');
+            if (typeof window.switchAppTab === 'function') window.switchAppTab('calculator');
         });
     }
 
@@ -969,9 +915,12 @@ function initSelfSufficient(appState, dateInputs, formInputs, animateToggleBounc
  * Core self-sufficient calculation and UI update.
  */
 function updateSelfSufficient(showError = false) {
-    // v2.9.18 (#31): guard the toggle read — a missing element used to throw.
-    const ssToggleEl = document.getElementById('self-sufficient-toggle');
-    if (!ssToggleEl || !ssToggleEl.checked) return;
+    // Round 2 (#11): in tab mode the section is always on (the toggle
+    // is gone). In main mode a missing toggle used to throw (v2.9.18).
+    if (!_ssInTabs()) {
+        const ssToggleEl = document.getElementById('self-sufficient-toggle');
+        if (!ssToggleEl || !ssToggleEl.checked) return;
+    }
     if (updateSelfSufficient._fromSolver) return;
 
     const ssResults = document.getElementById('self-sufficient-results');
@@ -1145,6 +1094,7 @@ function updateSelfSufficient(showError = false) {
     };
 
     setSsText('ss-gross-loan-display', fmt(solution.grossLoan));
+    setSsText('ss-loan-rate-display', loanRate.toFixed(2) + '%');
 
     // Collateral Hold Amount for single CD1
     const holdRow = document.getElementById('ss-hold-amount-row');
@@ -1204,11 +1154,12 @@ function updateSelfSufficient(showError = false) {
     document.getElementById('ss-effective-rate-display').textContent = solution.effectiveRate.toFixed(2) + '%  (' + vsLabel + ' ' + maxCd1Rate.toFixed(2) + '%)';
 
     // 5. Write the solution back into the main calculator when the user
-    // clicked SS Calculate. Beta tabs: fill the form and jump to the
-    // calculator tab WITHOUT auto-calculating (the Flutter rule) — the user
-    // presses CALCULATE there. The filled fields fire input/change so the
-    // shown summary is marked stale (dim + banner) instead of silently
-    // showing the previous loan's numbers.
+    // clicked SS Calculate. Round 2 (#18): fill the form WITHOUT
+    // auto-calculating (the Flutter rule) and STAY on the SS tab — the
+    // user reads the offer here. The filled fields fire input/change so
+    // the shown summary is marked stale (dim + banner) instead of
+    // silently showing the previous loan's numbers; the "View in
+    // calculator" button below the offer is the only tab jump.
     if (showError) {
         // The SS solution needs a secured loan (the old toggle did this on
         // open; in tab mode the write-back does it).
@@ -1243,16 +1194,17 @@ function updateSelfSufficient(showError = false) {
                 advToggle.checked = true;
                 advToggle.dispatchEvent(new Event('change'));
             }
-            // Beta tabs: NO auto-calculate — mark the shown summary stale
-            // (the filled values no longer match it) and jump to the
-            // calculator tab. Main mode keeps the old auto-calculate.
+            // Round 2 (#18): NO auto-calculate and NO tab jump — mark
+            // the shown summary stale (the filled values no longer match
+            // it) and tell the user where the values went. Main mode
+            // keeps the old auto-calculate.
             if (_ssInTabs()) {
                 [_ssFormInputs.amount, _ssFormInputs.rate, _ssFormInputs.period].forEach((el) => {
                     if (!el) return;
                     el.dispatchEvent(new Event('input', { bubbles: true }));
                     el.dispatchEvent(new Event('change', { bubbles: true }));
                 });
-                if (typeof window.switchAppTab === 'function') window.switchAppTab('calculator');
+                showToast(t(getSsLang(), 'ssWriteBackDone'), 'success');
             } else {
                 _ssAppCalculate();
             }
@@ -1337,7 +1289,7 @@ function resetSelfSufficient(keepExpanded = false) {
         ssToggle.dispatchEvent(new Event('change'));
     }
 
-    ['ss-gross-loan-display', 'ss-td2-display', 'ss-monthly-interest-display',
+    ['ss-gross-loan-display', 'ss-loan-rate-display', 'ss-td2-display', 'ss-monthly-interest-display',
         'ss-installment-display', 'ss-monthly-surplus-display', 'ss-total-stamp-display',
         'ss-admin-fees-display', 'ss-total-tds-display', 'ss-simple-alt-display',
         'ss-net-benefit-display', 'ss-effective-rate-display', 'ss-term-display',
@@ -1361,9 +1313,9 @@ function resetSelfSufficient(keepExpanded = false) {
 
 
 function getSelfSufficientState() {
-    const toggle = document.getElementById('self-sufficient-toggle');
     return {
-        enabled: !!(toggle && toggle.checked),
+        // Round 2 (#11): no toggle — the section is always on in tab mode.
+        enabled: _ssInTabs() ? true : !!(document.getElementById('self-sufficient-toggle')?.checked),
         cd1List: ssCd1List.map(c => ({ ...c })),
         td2Rate: document.getElementById('td2-rate')?.value || '',
         cd2DateISO: document.getElementById('ss-cd2-interest-date-native')?.value || '',
@@ -1380,7 +1332,6 @@ function setSelfSufficientState(state) {
         resetSelfSufficient(false);
         return;
     }
-    const toggle = document.getElementById('self-sufficient-toggle');
     if (Array.isArray(state.cd1List) && state.cd1List.length > 0) {
         ssCd1List = state.cd1List.map((c, idx) => ({
             id: idx + 1,
@@ -1427,15 +1378,6 @@ function setSelfSufficientState(state) {
     renderSsCd1List();
     updateTenorAdvisoryAndMatchButton(parseInt(state.loanPeriod) || 36);
 
-    if (toggle) {
-        // Beta tabs: the section stays open — a restored "disabled" state
-        // must not collapse it (there is no switch to reopen it).
-        const shouldCheck = _ssInTabs() ? true : !!state.enabled;
-        if (toggle.checked !== shouldCheck) {
-            toggle.checked = shouldCheck;
-            toggle.dispatchEvent(new Event('change'));
-        }
-    }
     if (state.enabled) {
         updateSelfSufficient(false);
     } else {
