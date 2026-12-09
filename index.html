@@ -897,6 +897,26 @@
                                 </div>
 
                             </div>
+
+                            <div id="dbr-container" class="mb-4">
+                                <p class="block text-sm font-medium text-gray-700 dark:text-gray-400 mb-1"
+                                    data-lang-key="dbrSectionLabel">Debt Burden (optional)</p>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div class="input-group float-field">
+                                        <input type="text" inputmode="decimal" id="dbr-income"
+                                            class="text-input select-text" placeholder="Enter value" data-placeholder-key="inputPlaceholder"
+                                            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                                        <label class="float-label" for="dbr-income"><span data-lang-key="dbrIncomeLabel">Monthly Net Income</span></label>
+                                    </div>
+                                    <div class="input-group float-field">
+                                        <input type="text" inputmode="decimal" id="dbr-obligations"
+                                            class="text-input select-text" placeholder="Enter value" data-placeholder-key="inputPlaceholder"
+                                            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                                        <label class="float-label" for="dbr-obligations"><span data-lang-key="dbrObligationsLabel">Monthly Obligations</span></label>
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-gray-400 mt-1" data-lang-key="dbrHint">Optional — used only to show the debt burden ratio.</p>
+                            </div>
                         </div>
                     </div>
 
@@ -1526,6 +1546,21 @@
                                 data-lang-key="totalInterestLabel">Total Interest</p>
                             <p class="text-lg font-bold text-white select-text" id="total-interest">-</p>
                         </div>
+                    </div>
+
+                    <!-- DBR row (round 8, optional): shown only when the monthly income is filled; display-only, never changes the math. -->
+                    <div id="dbr-row" class="hidden">
+                        <div class="summary-divider"></div>
+                        <div class="summary-grid mb-2">
+                            <div class="col-span-2">
+                                <p class="text-indigo-100 text-xs uppercase font-medium mb-1 opacity-80"
+                                    data-lang-key="dbrRowLabel">Debt Burden Ratio (DBR)</p>
+                                <span class="text-lg font-bold text-white select-text" id="summary-dbr-value">-</span>
+                                <span class="text-sm font-medium select-text" id="summary-dbr-status">-</span>
+                            </div>
+                        </div>
+                        <p id="summary-dbr-warning" class="hidden text-[11px] mt-0.5 font-medium"
+                            data-lang-key="dbrOverWarning">Exceeds the 50% Central Bank limit — the installment may not be approved.</p>
                     </div>
 
                     <div id="std-installments-view" class="summary-collapse-wrapper expanded">

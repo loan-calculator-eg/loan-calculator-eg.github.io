@@ -579,6 +579,16 @@ function setText(id, value) {
         if (stampRateInput) {
             bindPercentCap(stampRateInput, { useTitle: true, getLang: () => AppState.lang });
         }
+
+        // DBR inputs (round 8): money amounts — comma-format like the loan
+        // amount field, and any edit dims the shown result (same as the
+        // core fields). They are optional and never feed the loan math.
+        ['dbr-income', 'dbr-obligations'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('input', () => { formatCurrencyInput(el); markResultStale(false); });
+            el.addEventListener('change', () => { markResultStale(); });
+        });
     }
 
     function setupDateInputListeners() {
@@ -786,6 +796,9 @@ function setText(id, value) {
                     ? t(AppState.lang, 'quarterlyInstallmentLabel')
                     : t(AppState.lang, 'monthlyInstallmentLabel');
                 text += `${heroLabel}: ${displayFmt(res.M)}\n`;
+                if (res.dbr) {
+                    text += `${t(AppState.lang, 'dbrRowLabel')}: ${res.dbr.pct.toFixed(2)}% (${t(AppState.lang, res.dbr.over ? 'dbrOverLimit' : 'dbrWithinLimit')})\n`;
+                }
                 text += `${t(AppState.lang, 'totalSumLabel')}: ${displayFmt(res.P + res.TI)}\n`;
                 text += `${t(AppState.lang, 'loanAmountLabel')}: ${displayFmt(res.P)}\n`;
                 text += `${t(AppState.lang, 'loanPeriodLabel')}: ${res.N}${periodUnit}\n`;
@@ -849,6 +862,48 @@ function setText(id, value) {
     }
 
     // --- Core Logic Wrappers ---
+
+    // Round 8 (DBR, display-only): the debt burden ratio is (this loan's
+    // monthly installment + the client's existing monthly obligations)
+    // divided by their net monthly income. The row shows only when an
+    // income is filled; it never changes the math and never blocks a
+    // calculation. The cap is 50% (Central Bank instructions for
+    // unsecured loans; 40% is for real-estate finance). For quarterly
+    // frequency the burden is the monthly share (M / 3), not the
+    // quarterly installment the hero shows. The result is stored on
+    // lastRes so Copy can carry it (Print gets it from the summary DOM).
+    const DBR_CAP_PCT = 50;
+    function updateDbrRow() {
+        const row = document.getElementById('dbr-row');
+        if (!row) return;
+        const res = AppState.lastRes;
+        const income = safeParseFloat(document.getElementById('dbr-income')?.value) || 0;
+        if (!res || !res.P || income <= 0) {
+            row.classList.add('hidden');
+            if (res) res.dbr = null;
+            return;
+        }
+        const obligations = safeParseFloat(document.getElementById('dbr-obligations')?.value) || 0;
+        const monthlyM = (res.freq === 3) ? res.M / 3 : res.M;
+        const pct = ((monthlyM + obligations) / income) * 100;
+        const over = pct > DBR_CAP_PCT;
+        res.dbr = { pct, over };
+        const valueEl = document.getElementById('summary-dbr-value');
+        const statusEl = document.getElementById('summary-dbr-status');
+        const warnEl = document.getElementById('summary-dbr-warning');
+        if (valueEl) {
+            valueEl.textContent = pct.toFixed(2) + '%';
+            valueEl.classList.toggle('dbr-ok', !over);
+            valueEl.classList.toggle('dbr-over', over);
+        }
+        if (statusEl) {
+            statusEl.textContent = t(AppState.lang, over ? 'dbrOverLimit' : 'dbrWithinLimit');
+            statusEl.classList.toggle('dbr-ok', !over);
+            statusEl.classList.toggle('dbr-over', over);
+        }
+        if (warnEl) warnEl.classList.toggle('hidden', !over);
+        row.classList.remove('hidden');
+    }
 
     function updateSummaryDynamicTexts(lang) {
         if (!AppState.lastRes || !AppState.lastRes.P) return;
@@ -925,6 +980,8 @@ function setText(id, value) {
                 targetReconcileCard.classList.add('hidden');
             }
         }
+
+        updateDbrRow();
     }
 
     function setLang(l) {
@@ -1582,6 +1639,8 @@ function setText(id, value) {
         }
         const finalContainer = document.getElementById('summary-final-inst-container');
         if (finalContainer) finalContainer.classList.add('hidden');
+        const dbrRow = document.getElementById('dbr-row');
+        if (dbrRow) dbrRow.classList.add('hidden');
         const reconcileCard = document.getElementById('period-reconcile-card');
         if (reconcileCard) reconcileCard.classList.add('hidden');
         const targetReconcile = document.getElementById('target-reconcile-card');
@@ -1670,6 +1729,12 @@ function setText(id, value) {
         // Reset stamp rate
         const stampRateInput = document.getElementById('stamp-rate');
         if (stampRateInput) stampRateInput.value = '0.2';
+
+        // Reset DBR inputs (round 8)
+        ['dbr-income', 'dbr-obligations'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
 
         // Reset radio button state (v2.9.50, F4: through setActiveKey,
         // the single writer of the solve-for radios)
@@ -1762,6 +1827,16 @@ function setText(id, value) {
                         if (stampRateInput && item.values.stampRate) {
                             stampRateInput.value = item.values.stampRate;
                         }
+
+                        // Restore DBR inputs (round 8)
+                        const dbrIncomeInput = document.getElementById('dbr-income');
+                        if (dbrIncomeInput && item.values.dbrIncome) {
+                            dbrIncomeInput.value = item.values.dbrIncome;
+                        }
+                        const dbrObligationsInput = document.getElementById('dbr-obligations');
+                        if (dbrObligationsInput && item.values.dbrObligations) {
+                            dbrObligationsInput.value = item.values.dbrObligations;
+                        }
                     } else if (advancedToggle) {
                         advancedToggle.checked = false;
                         advancedToggle.dispatchEvent(new Event('change'));
@@ -1806,6 +1881,8 @@ function setText(id, value) {
                                 firstInstDate: dateInputs.firstNative?.value || '',
                                 adminFees: document.getElementById('admin-fees')?.value || '',
                                 stampRate: document.getElementById('stamp-rate')?.value || '',
+                                dbrIncome: document.getElementById('dbr-income')?.value || '',
+                                dbrObligations: document.getElementById('dbr-obligations')?.value || '',
                                 earlySettlement: getEarlySettlementState(),
                                 selfSufficient: getSelfSufficientState()},
                             res: AppState.lastRes

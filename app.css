@@ -4196,3 +4196,10 @@ html.dark .es-month-date { color: #9ca3af; }
 
 /* --- ES tab: controls dimmed while no loan is calculated. --- */
 .es-controls-disabled { opacity: 0.45; pointer-events: none; }
+/* Round 8 (DBR): the ratio value + status are green within the 50% cap,
+   red above it; the warning line is always red. Plain CSS — the static
+   Tailwind build carries no emerald-300/red-300 guarantee. */
+#summary-dbr-value.dbr-ok, #summary-dbr-status.dbr-ok { color: #6ee7b7; }
+#summary-dbr-value.dbr-over, #summary-dbr-status.dbr-over { color: #fca5a5; }
+#summary-dbr-status { margin-inline-start: 0.5rem; }
+#summary-dbr-warning { color: #fca5a5; }
