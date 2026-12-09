@@ -3995,6 +3995,46 @@ html.dark .app-beta-chip {
     max-width: 42rem;
     margin-inline: auto;
 }
+/* Round 6: SS desktop two-column layout — the offer used to sit BELOW the
+   form in a 42rem column, wasting the desktop width and pushing the
+   "View in calculator" button below the fold. On desktop, once results
+   exist (opacity-100, toggled by setPanelVisible), the slot widens and
+   the form and offer sit side by side; the results span the form rows.
+   Before Calculate the slot stays 42rem, as before. Mobile is untouched. */
+@media (min-width: 1024px) {
+    #tab-ss-slot:has(#self-sufficient-results.opacity-100) {
+        max-width: 76rem;
+    }
+    #self-sufficient-section > div:has(#self-sufficient-results.opacity-100) {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        column-gap: 1.5rem;
+        align-items: start;
+    }
+    #self-sufficient-section > div:has(#self-sufficient-results.opacity-100) > * {
+        margin-top: 0;
+    }
+    #self-sufficient-section > div:has(#self-sufficient-results.opacity-100) > #self-sufficient-results {
+        grid-column: 2;
+        grid-row: 1 / span 10;
+    }
+    /* The three offer actions share one row on desktop, so the
+       "View in calculator" button is never alone below the fold. */
+    .ss-offer-actions {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .ss-offer-actions #ss-go-to-calculator {
+        grid-column: auto;
+    }
+}
+/* Mobile: the moved "View in calculator" button spans the full row
+   under Copy / Print. (Wrapped in max-width so it cannot beat the
+   desktop auto rule above — same specificity, later in the file.) */
+@media (max-width: 1023px) {
+    .ss-offer-actions #ss-go-to-calculator {
+        grid-column: span 2;
+    }
+}
 /* Round 2 (#8): the donut row is capped so it no longer spans the whole
    desktop card and leaves empty space on both sides. */
 @media (min-width: 1024px) {
