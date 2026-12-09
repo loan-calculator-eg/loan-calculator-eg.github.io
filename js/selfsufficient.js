@@ -1082,9 +1082,9 @@ function updateSelfSufficient(showError = false) {
     };
     clearSsStale();
 
-    if (ssResults) {
-        setPanelVisible(ssResults, true, { mode: 'inline' });
-    }
+    // Round 9: the panel is shown (measured) only AFTER the offer is
+    // filled below — two rows unhide while filling, and measuring here
+    // came out 1-2 rows short, clipping the "View in calculator" button.
     if (ssError) ssError.classList.add('hidden');
 
     // v2.9.18 (#31): set a result display's text only if it exists.
@@ -1152,6 +1152,12 @@ function updateSelfSufficient(showError = false) {
 
     const vsLabel = t(getSsLang(), 'vsLabel');
     document.getElementById('ss-effective-rate-display').textContent = solution.effectiveRate.toFixed(2) + '%  (' + vsLabel + ' ' + maxCd1Rate.toFixed(2) + '%)';
+
+    // Round 9: measure here, once the offer is fully rendered (both
+    // conditional rows have their final state), so maxHeight fits.
+    if (ssResults) {
+        setPanelVisible(ssResults, true, { mode: 'inline' });
+    }
 
     // 5. Write the solution back into the main calculator when the user
     // clicked SS Calculate. Round 2 (#18): fill the form WITHOUT
