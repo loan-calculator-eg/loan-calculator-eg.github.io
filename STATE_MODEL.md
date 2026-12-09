@@ -388,6 +388,8 @@ and in print.
 
 **Proposed, awaiting confirmation (2026-12-09):** optional "monthly income" + "monthly obligations" fields in the main calculator showing DBR = (installment + obligations) ÷ income vs the 50% CBE cap for unsecured loans (40% is the mortgage cap) — display only, shown only when income is filled. Open: cap value, placement (summary row vs separate card), print/copy inclusion.
 
+**Round 7 (2026-12-09, user feedback — "make the scroll split in half like the calculator"):** on desktop the SS offer column is now sticky (`top: 8rem`, just under the tab bar) while the form scrolls with the page, mirroring the calculator's pinned summary; a tall offer is capped at `calc(100vh - 9rem)` with its own pane scroll so the action buttons stay reachable. Caught by the probe: the first sticky attempt stuck relative to the section, not the viewport, because `#self-sufficient-section` carries `overflow-hidden` (a scroll container) — the offer sat at section.top + 8rem (y=371 at rest, y=40 scrolled). Fixed with `overflow: clip`, which clips exactly the same way but creates no scroll container, so the sticky offer is viewport-relative and the section's collapse still hides. Probe (1440×900, golden SS inputs): before scroll the offer sits at its natural y=264; after scrolling the page 331px it sticks at y=128, clearing the tab bar (bottom 114), while the form scrolls up; "View in calculator" stays visible.
+
 **Tabs (`js/tabs.js`, `#app-tab-bar`):** one bar, three tabs — calculator /
 early settlement / self-sufficient — repositioned by CSS: fixed bottom bar
 on mobile (<1024px), sticky top bar under the header on desktop. One

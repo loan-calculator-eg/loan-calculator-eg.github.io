@@ -4001,6 +4001,14 @@ html.dark .app-beta-chip {
    exist (opacity-100, toggled by setPanelVisible), the slot widens and
    the form and offer sit side by side; the results span the form rows.
    Before Calculate the slot stays 42rem, as before. Mobile is untouched. */
+/* Round 7 (fix): #self-sufficient-section carries overflow-hidden for
+   its expand/collapse, but overflow:hidden makes it a scroll container,
+   and a sticky descendant then sticks relative to the section instead
+   of the viewport (the probe showed the offer at section.top + 8rem
+   instead of pinned). overflow:clip clips exactly the same way but
+   creates no scroll container, so the sticky offer works and the
+   collapse still hides. */
+#self-sufficient-section { overflow: clip; }
 @media (min-width: 1024px) {
     #tab-ss-slot:has(#self-sufficient-results.opacity-100) {
         max-width: 76rem;
@@ -4017,6 +4025,18 @@ html.dark .app-beta-chip {
     #self-sufficient-section > div:has(#self-sufficient-results.opacity-100) > #self-sufficient-results {
         grid-column: 2;
         grid-row: 1 / span 10;
+        /* Round 7: the scroll is split like the calculator tab — the
+           summary there stays pinned while the form scrolls, so the
+           offer stays pinned here (top 8rem, just under the tab bar)
+           while the form scrolls with the page. A tall offer is capped
+           at viewport height and scrolls inside its own pane, so the
+           action buttons stay reachable (a sticky element taller than
+           the viewport would trap them below the fold). The cap needs
+           !important to beat the inline maxHeight setPanelVisible sets. */
+        position: sticky;
+        top: 8rem;
+        max-height: calc(100vh - 9rem) !important;
+        overflow-y: auto;
     }
     /* The three offer actions share one row on desktop, so the
        "View in calculator" button is never alone below the fold. */
