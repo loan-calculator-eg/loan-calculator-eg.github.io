@@ -4069,7 +4069,15 @@ html.dark .float-label { color: #9ca3af; }
     border-radius: 0;
 }
 html.dark .input-group.float-field:focus-within .float-label,
-html.dark .input-group.float-field input:not(:placeholder-shown) ~ .float-label { color: #818cf8; background: #111827; }
+html.dark .input-group.float-field input:not(:placeholder-shown) ~ .float-label { color: #818cf8;
+    /* Round 5: the floated label straddles TWO surfaces — the card above
+       the border (#111827) and the field's own background below it
+       (var(--input-bg), #1f2937) — so one flat colour read as a dark tab
+       on the lighter field (pixel-proved on the dark clip). The hard
+       gradient split sits exactly on the border line (the label's top is
+       -0.6rem above the group edge), so each half matches its own surface
+       and no background shows at all. */
+    background: linear-gradient(to bottom, #111827 0.6rem, var(--input-bg) 0.6rem); }
 .input-group.float-field input::placeholder { color: transparent; transition: color 150ms ease; }
 /* Round 2 (#5): a readonly auto-calculated target is a display, not an
    editable field — never show a blinking caret inside it. */
