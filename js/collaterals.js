@@ -121,21 +121,21 @@
                 <!-- Inputs Row: 3 Columns with Dedicated Field Labels -->
                 <div class="grid grid-cols-12 gap-2 items-end">
                     <div class="col-span-5 min-w-0">
-                        <label class="block text-[10.5px] sm:text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1 whitespace-nowrap truncate" data-lang-key="colHeaderNominal" data-lang-title="collateralNominalLabel" title="${t(lang, 'collateralNominalLabel')}">${t(lang, 'colHeaderNominal')}</label>
-                        <div class="input-group py-1 px-1.5">
+                        <div class="input-group float-field py-1 px-1.5">
                             <input type="text" dir="ltr" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text col-amount-input autofit-input p-0 text-center tracking-tight" data-id="${col.id}" data-col-index="${colIndex}" data-autofit="true" data-autofit-max="14" data-autofit-min="10" data-lang-aria-label="collateralNominalLabel" data-lang-title="collateralNominalLabel" placeholder="100,000" aria-label="${t(lang, 'collateralNominalLabel')} (${colItemName})" title="${t(lang, 'collateralNominalLabel')} (${colItemName})">
+                            <label class="float-label"><span data-lang-key="colHeaderNominal">${t(lang, 'colHeaderNominal')}</span></label>
                         </div>
                     </div>
                     <div class="col-span-4 min-w-0">
-                        <label class="block text-[10.5px] sm:text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1 whitespace-nowrap truncate" data-lang-key="colHeaderRedemption" data-lang-title="collateralRedemptionLabel" title="${t(lang, 'collateralRedemptionLabel')}">${t(lang, 'colHeaderRedemption')}</label>
-                        <div class="input-group py-1 px-1.5">
+                        <div class="input-group float-field py-1 px-1.5">
                             <input type="text" dir="ltr" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text col-redemption-input autofit-input p-0 text-center tracking-tight" data-id="${col.id}" data-col-index="${colIndex}" data-autofit="true" data-autofit-max="14" data-autofit-min="10" data-lang-aria-label="collateralRedemptionLabel" data-lang-title="collateralRedemptionLabel" placeholder="90,000" aria-label="${t(lang, 'collateralRedemptionLabel')} (${colItemName})" title="${t(lang, 'collateralRedemptionLabel')} (${colItemName})">
+                            <label class="float-label"><span data-lang-key="colHeaderRedemption">${t(lang, 'colHeaderRedemption')}</span></label>
                         </div>
                     </div>
                     <div class="col-span-3 min-w-0">
-                        <label class="block text-[10.5px] sm:text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1 whitespace-nowrap truncate" data-lang-key="colHeaderRate" data-lang-title="collateralRateLabel" title="${t(lang, 'collateralRateLabel')}">${t(lang, 'colHeaderRate')}</label>
-                        <div class="input-group py-1 px-1.5">
+                        <div class="input-group float-field py-1 px-1.5">
                             <input type="text" dir="ltr" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text col-rate-input autofit-input p-0 text-center tracking-tight" data-id="${col.id}" data-col-index="${colIndex}" data-autofit="true" data-autofit-max="14" data-autofit-min="10" data-lang-aria-label="collateralRateLabel" data-lang-title="collateralRateLabel" placeholder="19.0" aria-label="${t(lang, 'collateralRateLabel')} (${colItemName})" title="${t(lang, 'collateralRateLabel')} (${colItemName})">
+                            <label class="float-label"><span data-lang-key="colHeaderRate">${t(lang, 'colHeaderRate')}</span></label>
                         </div>
                     </div>
                 </div>

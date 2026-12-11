@@ -193,6 +193,7 @@ function drawChart(principal, interest, lang, animate = true) {
                         </path>` : ''}
                     </g>
                 </svg>
+                <div id="${uid}_tip" class="donut-tip" role="tooltip"></div>
                 <!-- Center Metric HUD -->
                 <div id="${uid}_center" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
                     <span id="${uid}_clabel" class="text-[10px] sm:text-xs uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400">${tLabel}</span>
@@ -356,7 +357,31 @@ function drawChart(principal, interest, lang, animate = true) {
     }
 
     // Interactive Two-Way Hover Wiring
+    // Round 14 (#15): hover intent — the centre used to flicker as the
+    // cursor crossed slice edges (enter/leave churn). State changes
+    // only on a real target change, clearing is debounced, and the
+    // centre crossfades instead of snapping.
+    let _hoverTarget = null;
+    let _clearTimer = null;
+    const tip = document.getElementById(`${uid}_tip`);
+    function setCenter(label, amt, pct) {
+        // Text swaps at once; the CSS opacity transition on the
+        // centre softens it (a delayed swap read as lag).
+        if (cl) cl.textContent = label;
+        if (cv) cv.textContent = amt;
+        if (cs) cs.textContent = pct;
+        fitCenterValue();
+    }
+    function showTip(text) {
+        if (!tip) return;
+        tip.textContent = text;
+        tip.classList.add('visible');
+    }
+    function hideTip() { if (tip) tip.classList.remove('visible'); }
     function setHover(target) {
+        if (_clearTimer) { clearTimeout(_clearTimer); _clearTimer = null; }
+        if (_hoverTarget === target) return;
+        _hoverTarget = target;
         const isDark = document.documentElement.classList.contains('dark');
         const elevationShadow = isDark ? 'drop-shadow(0 3px 6px rgba(0,0,0,0.5))' : 'drop-shadow(0 3px 6px rgba(0,0,0,0.12))';
 
@@ -373,10 +398,8 @@ function drawChart(principal, interest, lang, animate = true) {
                 si.style.filter = 'none';
                 si.style.opacity = '0.35';
             }
-            if (cl) cl.textContent = pLabel;
-            if (cv) cv.textContent = pAmt;
-            if (cs) cs.textContent = pPct;
-            fitCenterValue();
+            setCenter(pLabel, pAmt, pPct);
+            showTip(pLabel + ': ' + pPct + ' (' + pAmt + ')');
             lp?.classList.add('bg-blue-50', 'dark:bg-blue-900/20');
             li?.classList.remove('bg-red-50', 'dark:bg-red-900/20');
         } else if (target === 'i' && si) {
@@ -392,16 +415,16 @@ function drawChart(principal, interest, lang, animate = true) {
                 sp.style.filter = 'none';
                 sp.style.opacity = '0.35';
             }
-            if (cl) cl.textContent = iLabel;
-            if (cv) cv.textContent = iAmt;
-            if (cs) cs.textContent = iPct;
-            fitCenterValue();
+            setCenter(iLabel, iAmt, iPct);
+            showTip(iLabel + ': ' + iPct + ' (' + iAmt + ')');
             li?.classList.add('bg-red-50', 'dark:bg-red-900/20');
             lp?.classList.remove('bg-blue-50', 'dark:bg-blue-900/20');
         }
     }
 
-    function clearHover() {
+    function clearHoverNow() {
+        _hoverTarget = null;
+        hideTip();
         if (sp) {
             sp.classList.remove('hovered', 'dimmed');
             sp.style.transform = '';
@@ -414,12 +437,14 @@ function drawChart(principal, interest, lang, animate = true) {
             si.style.filter = '';
             si.style.opacity = '1';
         }
-        if (cl) cl.textContent = tLabel;
-        if (cv) cv.textContent = tAmt;
-        if (cs) cs.textContent = '';
-        fitCenterValue();
+        setCenter(tLabel, tAmt, '');
         lp?.classList.remove('bg-blue-50', 'dark:bg-blue-900/20');
         li?.classList.remove('bg-red-50', 'dark:bg-red-900/20');
+    }
+
+    function clearHover() {
+        if (_clearTimer) clearTimeout(_clearTimer);
+        _clearTimer = setTimeout(clearHoverNow, 120);
     }
 
     const hitP = document.getElementById(`${uid}_hit_p`);
@@ -447,6 +472,15 @@ function drawChart(principal, interest, lang, animate = true) {
     if (li) {
         li.onmouseenter = () => setHover('i');
         li.onmouseleave = clearHover;
+    }
+
+    const visualEl = container.querySelector('.donut-visual');
+    if (visualEl && tip) {
+        visualEl.addEventListener('mousemove', (e) => {
+            const r = visualEl.getBoundingClientRect();
+            tip.style.left = (e.clientX - r.left) + 'px';
+            tip.style.top = (e.clientY - r.top) + 'px';
+        });
     }
 
     // Safety fallbacks: guarantee hover state never sticks when cursor exits chart area

@@ -427,12 +427,9 @@ function updateLangUI(lang) {
             // v2.9.21 (#39): inputs carrying an example placeholder keep
             // it (19.0 / 21.0 / 36 / 1 / 0.2) instead of the generic text.
             if (!isReadOnly && el.hasAttribute('data-example-placeholder')) return;
-            // Beta 2.10.14 (floating labels): the readonly installment
-            // field keeps the calcPlaceholder ("Result"/"النتيجة") as its
-            // empty-state text; other readonly inputs keep ''.
-            el.placeholder = isReadOnly
-                ? (id === 'monthly-installment' ? t(lang, 'calcPlaceholder') : '')
-                : t(lang, 'inputPlaceholder');
+            // Round 14 (#1): readonly fields keep '' — the floating
+            // label names the installment field, no "Result" text inside.
+            el.placeholder = isReadOnly ? ' ' : t(lang, 'inputPlaceholder');
         }
     });
 

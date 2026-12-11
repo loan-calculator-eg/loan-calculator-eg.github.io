@@ -422,6 +422,14 @@ function printSelfSufficientOffer() {
     meta.charset = 'UTF-8';
     head.appendChild(meta);
 
+    // Round 14 (#13): one font in print — the app's embedded
+    // Noto Sans Arabic + Roboto, same as on screen (the system stack
+    // mixed Segoe UI Latin with a different Arabic face).
+    const fontLink = doc.createElement('link');
+    fontLink.rel = 'stylesheet';
+    fontLink.href = new URL('fonts.css', window.location.href).href;
+    head.appendChild(fontLink);
+
     const title = doc.createElement('title');
     title.textContent = isAr ? 'عرض تمويل استثماري' : 'Investment Loan Proposal';
     head.appendChild(title);
@@ -440,7 +448,7 @@ function printSelfSufficientOffer() {
             padding: 0;
         }
         body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Cairo", "Segoe UI Arabic", sans-serif;
+            font-family: 'Noto Sans Arabic', Roboto, system-ui, -apple-system, 'Segoe UI', Arial, Tahoma, sans-serif;
             color: #111827;
             background: #fff;
             padding: 10px;

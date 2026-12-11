@@ -205,12 +205,10 @@ function updateInputState(inputGroups, inputs, errors, activeKey, lang) {
             inputGroups[key].classList.add('active-target');
             if (inputs[key]) {
                 inputs[key].readOnly = true;
-                // Beta 2.10.14 (floating labels): the target keeps the
-                // calcPlaceholder ("Result") as its empty-state text.
-                // Round 2 (#5): the installment field has a static label
-                // above it now — the "Calculated" badge sits next to that
-                // label, not inside a floating one.
-                inputs[key].placeholder = t(lang, 'calcPlaceholder');
+                // Round 14 (#1): no "Result" text inside the target
+                // field — a single space keeps :placeholder-shown
+                // tracking for the floating label.
+                inputs[key].placeholder = ' ';
             }
         } else {
             inputGroups[key].classList.remove('active-target');

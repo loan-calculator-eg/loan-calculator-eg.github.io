@@ -378,21 +378,21 @@ function renderSsCd1List(newIdToAnimate = null) {
             <!-- Row 1: Core Financial Values with Dedicated Field Labels -->
             <div class="grid grid-cols-12 gap-2 items-end">
                 <div class="col-span-5 min-w-0">
-                    <label class="block text-[10.5px] sm:text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1 whitespace-nowrap truncate" data-lang-key="colHeaderNominal" data-lang-title="collateralNominalLabel" title="${t(lang, 'collateralNominalLabel')}">${t(lang, 'colHeaderNominal')}</label>
-                    <div class="input-group h-10 px-2 flex items-center">
+                    <div class="input-group float-field h-10 px-2 flex items-center">
                         <input type="text" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text ss-cd-amount autofit-input p-0 text-center tracking-tight" data-id="${cd.id}" data-autofit="true" data-autofit-max="14" data-autofit-min="10.5" placeholder="100,000" aria-label="${t(lang, 'collateralNominalLabel')}" title="${t(lang, 'collateralNominalLabel')}">
+                        <label class="float-label"><span data-lang-key="colHeaderNominal">${t(lang, 'colHeaderNominal')}</span></label>
                     </div>
                 </div>
                 <div class="col-span-4 min-w-0">
-                    <label class="block text-[10.5px] sm:text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1 whitespace-nowrap truncate" data-lang-key="colHeaderRedemption" data-lang-title="collateralRedemptionLabel" title="${t(lang, 'collateralRedemptionLabel')}">${t(lang, 'colHeaderRedemption')}</label>
-                    <div class="input-group h-10 px-2 flex items-center">
+                    <div class="input-group float-field h-10 px-2 flex items-center">
                         <input type="text" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text ss-cd-redemption autofit-input p-0 text-center tracking-tight" data-id="${cd.id}" data-autofit="true" data-autofit-max="14" data-autofit-min="10.5" placeholder="90,000" aria-label="${t(lang, 'collateralRedemptionLabel')}" title="${t(lang, 'collateralRedemptionLabel')}">
+                        <label class="float-label"><span data-lang-key="colHeaderRedemption">${t(lang, 'colHeaderRedemption')}</span></label>
                     </div>
                 </div>
                 <div class="col-span-3 min-w-0">
-                    <label class="block text-[10.5px] sm:text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1 whitespace-nowrap truncate" data-lang-key="colHeaderRate" data-lang-title="collateralRateLabel" title="${t(lang, 'collateralRateLabel')}">${t(lang, 'colHeaderRate')}</label>
-                    <div class="input-group h-10 px-2 flex items-center">
+                    <div class="input-group float-field h-10 px-2 flex items-center">
                         <input type="text" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text ss-cd-rate autofit-input p-0 text-center tracking-tight" data-id="${cd.id}" data-autofit="true" data-autofit-max="14" data-autofit-min="10.5" placeholder="19.0" aria-label="${t(lang, 'colHeaderRate')}" title="${t(lang, 'colHeaderRate')}">
+                        <label class="float-label"><span data-lang-key="colHeaderRate">${t(lang, 'colHeaderRate')}</span></label>
                     </div>
                 </div>
             </div>
@@ -401,9 +401,9 @@ function renderSsCd1List(newIdToAnimate = null) {
             <!-- Row 2: Date Fields with Dedicated Field Labels -->
             <div class="pt-2 border-t border-green-100/80 dark:border-green-900/40 grid grid-cols-12 gap-2 items-end">
                 <div class="col-span-6">
-                    <label class="block text-[10.5px] sm:text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1 whitespace-nowrap truncate" data-lang-key="maturityDateLabel">${t(lang, 'maturityDateLabel')}</label>
-                    <div class="input-group relative h-10 px-2 flex items-center" title="${t(lang, 'maturityDateLabel')}">
+                    <div class="input-group relative float-field h-10 px-2 flex items-center" title="${t(lang, 'maturityDateLabel')}">
                         <input type="text" inputmode="numeric" dir="ltr" class="text-input text-xs sm:text-sm font-medium flex-1 min-w-0 select-text z-10 ss-cd-maturity-display autofit-input p-0 w-full tracking-tight" data-id="${cd.id}" data-autofit="true" data-autofit-max="13" data-autofit-min="10" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off" aria-label="${t(lang, 'maturityDateLabel')}" title="${t(lang, 'maturityDateLabel')}">
+                        <label class="float-label"><span data-lang-key="maturityDateLabel">${t(lang, 'maturityDateLabel')}</span></label>
                         <button type="button" class="ss-cd-maturity-picker-btn absolute end-1 top-1 bottom-1 w-8 flex items-center justify-center cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md z-20 transition-colors" data-id="${cd.id}" aria-label="Open maturity date picker">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="text-gray-400 pointer-events-none" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -413,9 +413,9 @@ function renderSsCd1List(newIdToAnimate = null) {
                     </div>
                 </div>
                 <div class="col-span-6">
-                    <label class="block text-[10.5px] sm:text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1 whitespace-nowrap truncate" data-lang-key="nextCouponDateLabel">${t(lang, 'nextCouponDateLabel')}</label>
-                    <div class="input-group relative h-10 px-2 flex items-center" title="${t(lang, 'nextCouponDateLabel')}">
+                    <div class="input-group relative float-field h-10 px-2 flex items-center" title="${t(lang, 'nextCouponDateLabel')}">
                         <input type="text" inputmode="numeric" dir="ltr" class="text-input text-xs sm:text-sm font-medium flex-1 min-w-0 select-text z-10 ss-cd-date-display autofit-input p-0 w-full tracking-tight" data-id="${cd.id}" data-autofit="true" data-autofit-max="13" data-autofit-min="10" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off" aria-label="${t(lang, 'nextCouponDateLabel')}" title="${t(lang, 'nextCouponDateLabel')}">
+                        <label class="float-label"><span data-lang-key="nextCouponDateLabel">${t(lang, 'nextCouponDateLabel')}</span></label>
                         <button type="button" class="ss-cd-picker-btn absolute end-1 top-1 bottom-1 w-8 flex items-center justify-center cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md z-20 transition-colors" data-id="${cd.id}" aria-label="Open date picker">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="text-gray-400 pointer-events-none" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -1128,7 +1128,8 @@ function updateSelfSufficient(showError = false) {
         }
     }
 
-    setSsText('ss-td2-display', fmt(solution.td2));
+    setSsText('ss-cd1-display', fmt(validCd1s.reduce((sum, c) => sum + (c.amount || 0), 0)) + ' (' + maxCd1Rate.toFixed(2) + '%)');
+    setSsText('ss-td2-display', fmt(solution.td2) + ' (' + td2R.toFixed(2) + '%)');
     setSsText('ss-term-display', loanPeriod + t(getSsLang(), 'monthsUnitWord'));
     setSsText('ss-admin-fees-display', fmt(solution.adminFeesAmount));
 

@@ -38,14 +38,10 @@ function _esDefaultMonth(n) {
 }
 
 function renderEsMonthLine(m, n, date) {
-    const line = document.getElementById('es-month-line');
-    if (line) line.textContent = t(_esAppState.lang, 'esMonthOf').replace('{m}', String(m)).replace('{n}', String(n));
-    const dateEl = document.getElementById('es-month-date');
-    if (dateEl && date) dateEl.textContent = typeof _esFormatDate === 'function' ? _esFormatDate(date) : formatDisplayDate(date);
-    const dec = document.getElementById('es-month-dec');
-    const inc = document.getElementById('es-month-inc');
-    if (dec) dec.disabled = (m <= 1);
-    if (inc) inc.disabled = (m >= n - 1);
+    // Round 14 (#7): no month stepper — the date field drives the
+    // month, and this hint under it says where in the loan life it is.
+    const hint = document.getElementById('es-month-hint');
+    if (hint) hint.textContent = t(_esAppState.lang, 'esMonthOf').replace('{m}', String(m)).replace('{n}', String(n));
 }
 
 /**
@@ -249,47 +245,6 @@ function initEarlySettlement(appState, formInputs, animateToggleBounce, formatDa
             openDatePickerFor(settlementDateDisplay, settlementDateNative, _esAppState?.lang || 'en', opts);
         });
     }
-
-    // --- Month stepper: - / month+date / + with long-press repeat (mirrors
-    // the ux-features stepper timing: one step at once, repeat from 400ms,
-    // interval 160ms -> 40ms accelerating x0.88). The pointerdown is
-    // stopped so the generic stepper delegation never starts its own
-    // no-op repeat on these buttons; the click after a press is skipped
-    // because the press already stepped. ---
-    const esMonthDecBtn = document.getElementById('es-month-dec');
-    const esMonthIncBtn = document.getElementById('es-month-inc');
-    const stepEsMonth = (delta) => {
-        setEsMonth(_esMonth + delta);
-        haptic('light');
-    };
-    const bindEsMonthBtn = (btn, delta) => {
-        if (!btn || btn.__es_bound) return;
-        btn.__es_bound = true;
-        let timer = null;
-        let interval = 160;
-        const stop = () => { if (timer) { clearTimeout(timer); timer = null; } };
-        btn.addEventListener('pointerdown', (e) => {
-            e.stopPropagation();
-            stepEsMonth(delta);
-            btn._ptrDownAt = Date.now();
-            interval = 160;
-            const tick = () => {
-                stepEsMonth(delta);
-                btn._ptrDownAt = Date.now();
-                interval = Math.max(40, interval * 0.88);
-                timer = setTimeout(tick, interval);
-            };
-            timer = setTimeout(tick, 400);
-        });
-        ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => btn.addEventListener(ev, stop));
-        btn.addEventListener('contextmenu', (e) => e.preventDefault());
-        btn.addEventListener('click', () => {
-            if (btn._ptrDownAt && Date.now() - btn._ptrDownAt < 300) return;
-            stepEsMonth(delta);
-        });
-    };
-    bindEsMonthBtn(esMonthDecBtn, -1);
-    bindEsMonthBtn(esMonthIncBtn, 1);
 
     // --- Calculate Button ---
     const esCalcBtn = document.getElementById('early-settlement-calc-btn');
@@ -521,6 +476,16 @@ function updateEarlySettlement(showError = false) {
     const totalEl = document.getElementById('settlement-total');
     if (totalEl) {
         totalEl.textContent = fmt(result.totalSettlement);
+    }
+
+    // Round 14 (#9): net benefit of settling now — interest saved
+    // minus the settlement fee and stamp (what the client actually
+    // gains, not just the gross interest avoided).
+    const netEl = document.getElementById('settlement-net-benefit');
+    if (netEl) {
+        const net = interestSaved - result.fee - result.settlementStamp;
+        netEl.textContent = fmt(net);
+        netEl.className = 'font-extrabold text-lg ' + (net >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400');
     }
 
     // Keep the month line aligned with the date this calculation used
