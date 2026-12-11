@@ -131,7 +131,7 @@ function drawChart(principal, interest, lang, animate = true) {
     // 10+ char amount needs the smaller size to fit without touching the ring.
     const valLong = Math.max(tAmt.length, pAmt.length, iAmt.length) > 9;
 
-    const ratioPct = P > 0 ? (Math.round((I / P) * 1000) / 10).toFixed(1) + '%' : '0.0%';
+    const ratioPct = P > 0 ? (Math.round((I / P) * 1000) / 10).toFixed(1) + '%' : '—';
     const ratioText = (t(lang, 'chartInterestRatio') || '') + ' ' + ratioPct + ' ' + (t(lang, 'chartOfPrincipal') || '');
     const pLabel = t(lang, 'chartLabelPrincipal') || (lang === 'ar' ? 'أصل القرض' : 'Principal');
     const iLabel = t(lang, 'chartLabelInterest') || (lang === 'ar' ? 'الفوائد الإجمالية' : 'Interest');
