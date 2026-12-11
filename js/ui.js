@@ -405,7 +405,7 @@ function updateLangUI(lang) {
         else if (e.dataset.langKey === 'scheduleButton') {
             // Use correct key based on whether schedule is currently visible
             const schedCont = document.getElementById('schedule-container');
-            const isShowing = schedCont && !schedCont.classList.contains('hidden');
+            const isShowing = schedCont && schedCont.dataset.open === '1';
             e.textContent = t(lang, isShowing ? 'scheduleButtonHide' : 'scheduleButton');
         }
         else {
@@ -642,6 +642,12 @@ function escapeHtml(str) {
 
 // Note: renderHistoryList and HistoryManager are maintained in js/history.js
 
+// Round 10 (#7): schedule open/close timers, so a state change can
+// cancel the previous animation's leftovers instead of letting a
+// stale timeout undo the new state.
+let _schedShowTimer = null;
+let _schedCloseTimer = null;
+
 function showScheduleUI(scheduleData, language, autoOpen, isAdvanced = false) {
     const schedBody = document.getElementById('schedule-body');
     const schedCont = document.getElementById('schedule-container');
@@ -843,6 +849,12 @@ function showScheduleUI(scheduleData, language, autoOpen, isAdvanced = false) {
     }
 
     if (autoOpen) {
+        // Round 10 (#7): explicit synchronous open state — the toggle
+        // and the button label read dataset.open, never the hidden
+        // class (which only lands at the end of the close animation,
+        // so the label used to lie mid-collapse).
+        schedCont.dataset.open = '1';
+        if (_schedCloseTimer) { clearTimeout(_schedCloseTimer); _schedCloseTimer = null; }
         schedCont.classList.remove('hidden');
         // Initial state before animation
         schedCont.style.maxHeight = '0px';
@@ -861,7 +873,8 @@ function showScheduleUI(scheduleData, language, autoOpen, isAdvanced = false) {
             schedCont.classList.add('opacity-100');
         });
         
-        setTimeout(() => {
+        _schedShowTimer = setTimeout(() => {
+            _schedShowTimer = null;
             schedCont.style.maxHeight = 'none'; // Allow dynamic resizing
             schedCont.style.transition = ''; // Clean up inline transition
         }, 420);
@@ -889,7 +902,11 @@ function showScheduleUI(scheduleData, language, autoOpen, isAdvanced = false) {
 
 function closeScheduleUI() {
     const schedCont = document.getElementById('schedule-container');
-    if (!schedCont || schedCont.classList.contains('hidden')) return;
+    // Round 10 (#7): see showScheduleUI — state is explicit and
+    // synchronous; a second close during the collapse is a no-op.
+    if (!schedCont || schedCont.dataset.open !== '1') return;
+    schedCont.dataset.open = '0';
+    if (_schedShowTimer) { clearTimeout(_schedShowTimer); _schedShowTimer = null; }
 
     if (document.activeElement && document.activeElement.tagName === 'INPUT') {
         document.activeElement.blur();
@@ -903,7 +920,11 @@ function closeScheduleUI() {
     void schedCont.offsetHeight; // Force reflow
 
     // Clean up after animation completes
-    const onEnd = () => {
+    const onEnd = (e) => {
+        // A child's transitionend bubbles up — only the container's
+        // own collapse ends the close.
+        if (e && e.target !== schedCont) return;
+        if (_schedCloseTimer) { clearTimeout(_schedCloseTimer); _schedCloseTimer = null; }
         schedCont.removeEventListener('transitionend', onEnd);
         schedCont.classList.add('hidden');
         schedCont.style.maxHeight = '';
@@ -911,10 +932,11 @@ function closeScheduleUI() {
         schedCont.style.transform = '';
         schedCont.style.transition = '';
     };
-    schedCont.addEventListener('transitionend', onEnd, { once: true });
+    schedCont.addEventListener('transitionend', onEnd);
 
     // Fallback timeout in case transitionend doesn't fire
-    setTimeout(() => {
+    _schedCloseTimer = setTimeout(() => {
+        _schedCloseTimer = null;
         if (!schedCont.classList.contains('hidden')) {
             onEnd();
         }

@@ -672,11 +672,14 @@ function initSelfSufficient(appState, dateInputs, formInputs, animateToggleBounc
     }
 
     // --- "View in calculator" button (round 2 #18): the only tab jump
-    // left — SS Calculate itself stays on the SS tab now. ---
+    // left — SS Calculate itself stays on the SS tab now. Round 10:
+    // the write-back into the main calculator happens HERE, on the
+    // user's explicit press, not on SS Calculate. ---
     const ssGoBtn = document.getElementById('ss-go-to-calculator');
     if (ssGoBtn) {
         ssGoBtn.addEventListener('click', () => {
             haptic('light');
+            writeSsSolutionToCalculator();
             if (typeof window.switchAppTab === 'function') window.switchAppTab('calculator');
         });
     }
@@ -1159,78 +1162,85 @@ function updateSelfSufficient(showError = false) {
         setPanelVisible(ssResults, true, { mode: 'inline' });
     }
 
-    // 5. Write the solution back into the main calculator when the user
-    // clicked SS Calculate. Round 2 (#18): fill the form WITHOUT
-    // auto-calculating (the Flutter rule) and STAY on the SS tab — the
-    // user reads the offer here. The filled fields fire input/change so
-    // the shown summary is marked stale (dim + banner) instead of
-    // silently showing the previous loan's numbers; the "View in
-    // calculator" button below the offer is the only tab jump.
-    if (showError) {
-        // The SS solution needs a secured loan (the old toggle did this on
-        // open; in tab mode the write-back does it).
-        if (typeof window.setLoanType === 'function') {
-            window.setLoanType('secured', { immediate: true });
-        }
-        _ssFormInputs.rate.value = String(loanRate);
-        _ssFormInputs.period.value = String(loanPeriod);
+    // 5. Round 10: SS Calculate does NOT write back into the main
+    // calculator any more — the calculator takes the SS data only
+    // when the user presses "View in calculator"
+    // (writeSsSolutionToCalculator below, wired to that button). The
+    // old write-back also marked the main summary stale on every SS
+    // Calculate, which made the fresh offer's copy/print carry the
+    // stale warning (#15). Non-tab mode keeps its scroll-to-offer.
+    if (showError && ssResults && !_ssInTabs()) {
+        const doScroll = () => {
+            const navEl = document.querySelector('nav');
+            const navH  = navEl ? navEl.offsetHeight : 0;
+            const toastEl = document.getElementById('message-box');
+            const toastVisible = toastEl && !toastEl.classList.contains('hidden') && toastEl.classList.contains('opacity-100');
+            const toastBottom = toastVisible ? toastEl.getBoundingClientRect().bottom + 8 : 0;
+            const clearance = Math.max(navH + 8, toastBottom);
+            const top = ssResults.getBoundingClientRect().top + window.scrollY - clearance;
+            window.scrollTo({ top, behavior: 'smooth' });
+        };
+        setTimeout(doScroll, 300);
+    }
+}
 
-        const ssBDNativeSync = document.getElementById('ss-booking-date-native');
-        if (ssBDNativeSync && ssBDNativeSync.value && _ssDateInputs.startNative) {
-            _ssDateInputs.startNative.value = ssBDNativeSync.value;
-            _ssDateInputs.startNative.dispatchEvent(new Event('change'));
-        }
-        const currentAmount = safeParseFloat(_ssFormInputs.amount.value);
-        if (currentAmount !== solution.grossLoan) {
-            _ssFormInputs.amount.value = String(solution.grossLoan);
-            formatCurrencyInput(_ssFormInputs.amount);
-        }
+/**
+ * Round 10: write the last SS solution into the main calculator.
+ * Called ONLY from the "View in calculator" button — SS Calculate
+ * itself just renders the offer, so no data moves until the user
+ * asks for it. Fills the form WITHOUT auto-calculating (the Flutter
+ * rule); the dispatched input/change mark the shown summary stale
+ * until Calculate is pressed there.
+ */
+function writeSsSolutionToCalculator() {
+    if (!_ssLastSolution || !_ssLastInputs || !_ssFormInputs) return;
+    const solution = _ssLastSolution;
+    const loanRate = _ssLastInputs.loanRate;
+    const loanPeriod = _ssLastInputs.loanPeriod;
+    const validCd1s = _ssLastInputs.validCd1s;
+    const adminFees = safeParseFloat(document.getElementById('ss-admin-fees')?.value) || 0;
+    const stampRate = safeParseFloat(document.getElementById('ss-stamp-rate')?.value) || 0;
 
-        // Auto-fill CD1 into main collaterals table
-        window.setMainCollateralsFromCd1(validCd1s);
+    // The SS solution needs a secured loan.
+    if (typeof window.setLoanType === 'function') {
+        window.setLoanType('secured', { immediate: true });
+    }
+    _ssFormInputs.rate.value = String(loanRate);
+    _ssFormInputs.period.value = String(loanPeriod);
 
-        updateSelfSufficient._fromSolver = true;
-        try {
-            const mainAdminFees = document.getElementById('admin-fees');
-            const mainStampRate = document.getElementById('stamp-rate');
-            if (mainAdminFees) mainAdminFees.value = adminFees > 0 ? String(adminFees) : '';
-            if (mainStampRate) mainStampRate.value = stampRate > 0 ? String(stampRate) : '';
-            const advToggle = document.getElementById('advanced-toggle');
-            if (advToggle && !advToggle.checked) {
-                advToggle.checked = true;
-                advToggle.dispatchEvent(new Event('change'));
-            }
-            // Round 2 (#18): NO auto-calculate and NO tab jump — mark
-            // the shown summary stale (the filled values no longer match
-            // it) and tell the user where the values went. Main mode
-            // keeps the old auto-calculate.
-            if (_ssInTabs()) {
-                [_ssFormInputs.amount, _ssFormInputs.rate, _ssFormInputs.period].forEach((el) => {
-                    if (!el) return;
-                    el.dispatchEvent(new Event('input', { bubbles: true }));
-                    el.dispatchEvent(new Event('change', { bubbles: true }));
-                });
-                showToast(t(getSsLang(), 'ssWriteBackDone'), 'success');
-            } else {
-                _ssAppCalculate();
-            }
-        } finally {
-            updateSelfSufficient._fromSolver = false;
-        }
+    const ssBDNativeSync = document.getElementById('ss-booking-date-native');
+    if (ssBDNativeSync && ssBDNativeSync.value && _ssDateInputs && _ssDateInputs.startNative) {
+        _ssDateInputs.startNative.value = ssBDNativeSync.value;
+        _ssDateInputs.startNative.dispatchEvent(new Event('change'));
+    }
+    const currentAmount = safeParseFloat(_ssFormInputs.amount.value);
+    if (currentAmount !== solution.grossLoan) {
+        _ssFormInputs.amount.value = String(solution.grossLoan);
+        formatCurrencyInput(_ssFormInputs.amount);
+    }
 
-        if (ssResults && !_ssInTabs()) {
-            const doScroll = () => {
-                const navEl = document.querySelector('nav');
-                const navH  = navEl ? navEl.offsetHeight : 0;
-                const toastEl = document.getElementById('message-box');
-                const toastVisible = toastEl && !toastEl.classList.contains('hidden') && toastEl.classList.contains('opacity-100');
-                const toastBottom = toastVisible ? toastEl.getBoundingClientRect().bottom + 8 : 0;
-                const clearance = Math.max(navH + 8, toastBottom);
-                const top = ssResults.getBoundingClientRect().top + window.scrollY - clearance;
-                window.scrollTo({ top, behavior: 'smooth' });
-            };
-            setTimeout(doScroll, 300);
+    // Auto-fill CD1 into main collaterals table
+    window.setMainCollateralsFromCd1(validCd1s);
+
+    updateSelfSufficient._fromSolver = true;
+    try {
+        const mainAdminFees = document.getElementById('admin-fees');
+        const mainStampRate = document.getElementById('stamp-rate');
+        if (mainAdminFees) mainAdminFees.value = adminFees > 0 ? String(adminFees) : '';
+        if (mainStampRate) mainStampRate.value = stampRate > 0 ? String(stampRate) : '';
+        const advToggle = document.getElementById('advanced-toggle');
+        if (advToggle && !advToggle.checked) {
+            advToggle.checked = true;
+            advToggle.dispatchEvent(new Event('change'));
         }
+        [_ssFormInputs.amount, _ssFormInputs.rate, _ssFormInputs.period].forEach((el) => {
+            if (!el) return;
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        showToast(t(getSsLang(), 'ssWriteBackDone'), 'success');
+    } finally {
+        updateSelfSufficient._fromSolver = false;
     }
 }
 

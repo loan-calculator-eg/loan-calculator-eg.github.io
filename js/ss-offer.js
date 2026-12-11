@@ -28,19 +28,13 @@
     // --- SS-offer seam (Phase 5, v2.9.47) ---
     const { getLastSolution, getLastInputs, getLang } = window.SelfSufficientOfferContext;
 
-    // v2.9.52 (F3, warn-only): the offer copies the last SS solution,
-    // computed at the last Calculate — if the loan inputs changed since,
-    // the offer is stale. Read through the LoanCalcApp seam (app.js IIFE);
-    // the guard covers the load order (this file loads before app.js), and
-    // the read happens at click time, when app.js is loaded.
-    function isLoanResultStale() {
-        const app = window.LoanCalcApp;
-        return !!(app && app.getState && app.getState().isStale);
-    }
-
-    // v2.9.53 (SS-stale, warn-only): the same seam read for the SS flag.
-    // The offer is stale when EITHER flag is set — a loan-input edit
-    // (loan flag) or an SS-input edit (SS flag) after the SS calculation.
+    // v2.9.53 (SS-stale, warn-only): the offer copies the last SS
+    // solution, computed at the last Calculate — it is stale only when
+    // an SS input changed since (the SS flag, read through the
+    // LoanCalcApp seam at click time). Round 10 (#15): the main-loan
+    // stale flag no longer counts — the old write-back marked the loan
+    // stale on every SS Calculate, so a fresh offer's copy/print
+    // always carried the warning.
     function isSsStale() {
         const app = window.LoanCalcApp;
         return !!(app && app.getState && app.getState().ssStale);
@@ -60,10 +54,9 @@ function copySelfSufficientOffer() {
     const lang = getLang();
     const isAr = lang === 'ar';
     const curr = isAr ? 'ج.م' : 'EGP';
-    // v2.9.52 (F3, warn-only) + v2.9.53 (SS-stale): stale if the loan
-    // inputs changed since the last Calculate, or an SS input changed
-    // since the SS calculation — the copied offer and its toast say so.
-    const stale = isLoanResultStale() || isSsStale();
+    // Stale only if an SS input changed since the SS calculation —
+    // the copied offer and its toast say so (round 10, #15).
+    const stale = isSsStale();
 
     const cd1Total = inp.validCd1s.reduce((sum, c) => sum + (c.amount || 0), 0);
     const cd1Rate = inp.maxCd1Rate || 0;
@@ -368,8 +361,8 @@ function printSelfSufficientOffer() {
     const isAr = lang === 'ar';
     const curr = isAr ? 'ج.م' : 'EGP';
 
-    // v2.9.52 (F3, warn-only): the printed offer carries the marker too.
-    const stale = isLoanResultStale() || isSsStale();
+    // The printed offer carries the marker too (round 10, #15).
+    const stale = isSsStale();
 
     const setSsPrintLoading = (loading) => {
         if (!printBtn) return;

@@ -570,10 +570,17 @@
         const isQuarterly = accrualBasis === 'quarterly';
         const periodicInstallment = lastM; // Installment is already per-period (monthly or quarterly)
 
-        if (!hasCollateral || periodicInstallment <= 0) {
+        // Round 10 (#2): the card (and its covered-by-interest amount)
+        // shows as soon as the inputs complete — collaterals + rate +
+        // period — without waiting for the first Calculate, so the
+        // user can read/use that amount while filling the form. Before
+        // an installment exists, the installment/net boxes dash out.
+        const selfP = calculateSelfCoveringLoanAmount();
+        if (!hasCollateral || (periodicInstallment <= 0 && selfP <= 0)) {
             card.classList.add('hidden');
             return;
         }
+        const hasInstallment = periodicInstallment > 0;
 
         let netDiff = totalPeriodicCdReturn - periodicInstallment;
         if (Math.abs(netDiff) < 0.005) {
@@ -604,16 +611,20 @@
         }
 
         if (cdReturnEl) cdReturnEl.textContent = '+' + displayFmt(totalPeriodicCdReturn);
-        if (loanInstEl) loanInstEl.textContent = '-' + displayFmt(periodicInstallment);
+        if (loanInstEl) loanInstEl.textContent = hasInstallment ? '-' + displayFmt(periodicInstallment) : '—';
         if (netDiffEl) {
-            netDiffEl.textContent = (isSurplus ? '+' : '') + displayFmt(netDiff);
-            netDiffEl.className = isSurplus
+            netDiffEl.textContent = hasInstallment ? (isSurplus ? '+' : '') + displayFmt(netDiff) : '—';
+            netDiffEl.className = !hasInstallment
+                ? 'font-black text-gray-400 dark:text-gray-500 text-xs sm:text-sm select-text'
+                : isSurplus
                 ? 'font-black text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm select-text'
                 : 'font-black text-red-600 dark:text-red-400 text-xs sm:text-sm select-text';
         }
 
         if (diffBoxEl) {
-            diffBoxEl.className = isSurplus
+            diffBoxEl.className = !hasInstallment
+                ? 'border border-gray-200 dark:border-gray-700 p-1.5 rounded-lg flex flex-col justify-between min-h-[44px]'
+                : isSurplus
                 ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 p-1.5 rounded-lg flex flex-col justify-between min-h-[44px]'
                 : 'cashflow-diff-deficit border p-1.5 rounded-lg flex flex-col justify-between min-h-[44px]';
         }
@@ -623,18 +634,19 @@
             badgeEl.className = isSurplus
                 ? 'text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
                 : 'cashflow-badge-deficit text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap';
+            badgeEl.classList.toggle('hidden', !hasInstallment);
         }
 
         if (explainEl) {
             explainEl.textContent = isSurplus
                 ? t(lang, 'cashflowSurplusExplain')
                 : t(lang, 'cashflowDeficitExplain');
+            explainEl.classList.toggle('hidden', !hasInstallment);
         }
 
-        // Self-covering reference loan amount
+        // Self-covering reference loan amount (selfP computed above)
         const selfRow = document.getElementById('cashflow-self-covering-row');
         const selfAmtEl = document.getElementById('cashflow-self-covering-amount');
-        const selfP = calculateSelfCoveringLoanAmount();
         if (selfRow && selfAmtEl && selfP > 0) {
             selfAmtEl.textContent = selfP.toLocaleString('en-US') + ' EGP';
             selfRow.classList.remove('hidden');

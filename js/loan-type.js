@@ -58,6 +58,24 @@
     function setLoanType(type, options = {}) {
         const prevType = appState().loanType;
         appState().loanType = type;
+
+        // Round 10 (#3/#4): admin fees follow the loan type on a USER
+        // switch — secured is typically 1%, unsecured varies by product
+        // (0 / 1.5 / 3 ...), so the field is set to 1% for secured and
+        // cleared for unsecured, never leaving the secured 1% sitting
+        // on an unsecured loan; the toast asks the user to review the
+        // fees. Programmatic switches (SS write-back, history restore,
+        // reset) carry immediate/skipRecalc and must not override the
+        // value they are about to restore. The DBR block is
+        // unsecured-only, so its visibility follows the type on every
+        // switch. Supersedes the v2.10.13 no-default rule in beta.
+        const dbrContainer = document.getElementById('dbr-container');
+        if (dbrContainer) dbrContainer.classList.toggle('hidden', type === 'secured');
+        if (prevType !== type && !options.immediate && !options.skipRecalc) {
+            const feeEl = document.getElementById('admin-fees');
+            if (feeEl) feeEl.value = type === 'secured' ? '1' : '';
+            if (window.showToast) window.showToast(t(appState().lang, 'adminFeesReviewToast'), 'info');
+        }
         const unsecuredBtn = document.getElementById('loan-type-unsecured-btn');
         const securedBtn = document.getElementById('loan-type-secured-btn');
         const collateralSection = document.getElementById('collateral-section');
@@ -150,11 +168,10 @@
                 _freqState.skipConversion = false;
             }
 
-            // v2.10.13: no admin-fees default is filled on loan-type switch —
-            // the fee differs by loan type (secured is typically 1%, unsecured
-            // varies by case) and by bank, so no single default is right. The
-            // field stays empty and empty parses as 0 (see app.js safeParseFloat
-            // fallback). Supersedes the v2.9.19 (F19) '1' auto-fill.
+            // v2.10.13: no admin-fees default was filled on loan-type switch.
+            // Round 10 (beta) supersedes that: a user switch sets 1% for
+            // secured and clears the field for unsecured (see the top of
+            // setLoanType); empty still parses as 0.
             renderCollaterals();
 
             // Enforce minimum rate requirement (max CD rate + 2%) when switching to Secured tab

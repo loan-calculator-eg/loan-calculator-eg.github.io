@@ -4017,6 +4017,10 @@ html.dark .app-beta-chip {
         display: grid;
         grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
         column-gap: 1.5rem;
+        /* Round 10 (#13): the margin neutraliser below also killed
+           the Calculate button's mt-4, so it sat flush on the Loan
+           Terms block border. Row-gap restores the rhythm. */
+        row-gap: 1rem;
         align-items: start;
     }
     #self-sufficient-section > div:has(#self-sufficient-results.opacity-100) > * {
@@ -4203,3 +4207,44 @@ html.dark .es-month-date { color: #9ca3af; }
 #summary-dbr-value.dbr-over, #summary-dbr-status.dbr-over { color: #fca5a5; }
 #summary-dbr-status { margin-inline-start: 0.5rem; }
 #summary-dbr-warning { color: #fca5a5; }
+
+/* ===== Round 10 (beta) ===== */
+
+/* #1: the summary column is a flex column with gap — gap ignores
+   display:none children, so the hidden stale card no longer pushes
+   the summary 24px below the details card top (space-y-6 matched
+   the .hidden CLASS, not the [hidden] attribute it tests for). */
+#summary-column { display: flex; flex-direction: column; gap: 1.5rem; }
+
+/* #12: the floated label mask takes the surface it sits on from a
+   variable. Default = the card; tinted blocks (the SS certificate
+   and loan-terms blocks) override it with their blended colour, so
+   no darker box shows behind the word in either theme. */
+:root { --float-surface: #ffffff; }
+html.dark { --float-surface: #111827; }
+.float-surface-green { --float-surface: #f6fefa; }
+html.dark .float-surface-green { --float-surface: #0d1f22; }
+.float-surface-gray { --float-surface: #f9fafb; }
+html.dark .float-surface-gray { --float-surface: #192231; }
+.input-group.float-field:focus-within .float-label,
+.input-group.float-field input:not(:placeholder-shown) ~ .float-label {
+    background: var(--float-surface);
+}
+html.dark .input-group.float-field:focus-within .float-label,
+html.dark .input-group.float-field input:not(:placeholder-shown) ~ .float-label {
+    background: linear-gradient(to bottom, var(--float-surface) 0.6rem, var(--input-bg) 0.6rem);
+}
+
+/* #19: the i-Score scroll area's top padding left a 12px gap above
+   the sticky table header that scrolled rows peeked through. The
+   breathing room moves to the table margin (scrolls away), and the
+   header sticks flush to the container top. */
+.iscore-scroll-area.iscore-scroll-area { padding-top: 0; }
+#iscore-table { margin-top: 0.75rem; }
+
+/* #19 (same family): the schedule header sticks below the fixed nav
+   (and the desktop tab bar) instead of sliding underneath them. */
+#schedule-container th { top: var(--nav-height, 4rem); }
+@media (min-width: 1024px) {
+    #schedule-container th { top: calc(var(--nav-height, 4rem) + 3.125rem); }
+}

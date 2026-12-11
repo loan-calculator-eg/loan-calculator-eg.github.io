@@ -522,6 +522,10 @@ function setText(id, value) {
                 validateInput(key);
                 // Refresh chip when rate or period changes (self-covering formula depends on them)
                 if (key === 'rate' || key === 'period') updateMaxLoanChip();
+                // Round 10 (#2): the cashflow card (incl. the
+                // covered-by-interest amount) refreshes live as the
+                // inputs complete — no Calculate needed to read it.
+                if (key === 'amount' || key === 'installment' || key === 'rate' || key === 'period') updateCollateralCashflow();
                 // v2.9.11: any edit dims the shown result (it no longer
                 // matches the inputs) — but the banner stays hidden
                 // while typing; it appears on change, below.
@@ -728,7 +732,9 @@ function setText(id, value) {
             haptic('light');
             const isAdv = document.getElementById('advanced-toggle')?.checked;
             const schedCont = document.getElementById('schedule-container');
-            if (schedCont.classList.contains('hidden')) {
+            // Round 10 (#7): explicit synchronous state (see ui.js) —
+            // the hidden class only lands after the close animation.
+            if (schedCont.dataset.open !== '1') {
                 showScheduleUI(AppState.schedule.rows, AppState.lang, true, isAdv);
             } else {
                 closeScheduleUI();
@@ -877,6 +883,14 @@ function setText(id, value) {
         const row = document.getElementById('dbr-row');
         if (!row) return;
         const res = AppState.lastRes;
+        // Round 10 (#4): DBR applies to unsecured loans only — the
+        // fields hide with the type (loan-type.js) and the summary
+        // row never shows for a secured loan.
+        if (AppState.loanType === 'secured') {
+            row.classList.add('hidden');
+            if (res) res.dbr = null;
+            return;
+        }
         const income = safeParseFloat(document.getElementById('dbr-income')?.value) || 0;
         if (!res || !res.P || income <= 0) {
             row.classList.add('hidden');
