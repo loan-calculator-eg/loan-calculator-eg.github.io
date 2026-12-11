@@ -131,6 +131,8 @@ function drawChart(principal, interest, lang, animate = true) {
     // 10+ char amount needs the smaller size to fit without touching the ring.
     const valLong = Math.max(tAmt.length, pAmt.length, iAmt.length) > 9;
 
+    const ratioPct = P > 0 ? (Math.round((I / P) * 1000) / 10).toFixed(1) + '%' : '0.0%';
+    const ratioText = (t(lang, 'chartInterestRatio') || '') + ' ' + ratioPct + ' ' + (t(lang, 'chartOfPrincipal') || '');
     const pLabel = t(lang, 'chartLabelPrincipal') || (lang === 'ar' ? 'أصل القرض' : 'Principal');
     const iLabel = t(lang, 'chartLabelInterest') || (lang === 'ar' ? 'الفوائد الإجمالية' : 'Interest');
 
@@ -220,6 +222,17 @@ function drawChart(principal, interest, lang, animate = true) {
                     </div>
                 </div>
                 ` : ''}
+
+                <!-- Round 12 (#6): total row so the desktop card space
+                     carries the full breakdown, not just two slices. -->
+                <div class="donut-legend-item flex items-center gap-2 sm:gap-3 p-2 sm:p-2.5 rounded-xl">
+                    <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-[4px] sm:rounded-[5px] shadow-sm flex-shrink-0" style="background-color: #6366f1;"></span>
+                    <div class="flex flex-col min-w-0 flex-1">
+                        <span class="text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-200 truncate">${tLabel}</span>
+                        <div class="text-xs sm:text-sm font-bold text-gray-900 dark:text-gray-100"><span dir="ltr">100.0% <span class="font-normal text-gray-500 dark:text-gray-400 text-[10px] sm:text-xs truncate">(${tAmt})</span></span></div>
+                    </div>
+                </div>
+                <p class="donut-ratio text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-300 text-center sm:text-start">${ratioText}</p>
             </div>
         </div>
     `;

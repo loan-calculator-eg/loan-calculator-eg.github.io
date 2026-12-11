@@ -4317,3 +4317,51 @@ html.dark .input-group.float-field input:not(:placeholder-shown) ~ .float-label 
 }
 /* #14: mobile auto-scroll target clearance under the header. */
 #settlement-results, #self-sufficient-results { scroll-margin-top: 5rem; }
+
+/* ===== Round 12 (batch C) ===== */
+/* #5: themed scrollbar — track blends with the page in both themes
+   (was white in light, darker-than-surroundings in dark). The
+   scrollbar-gutter: stable rule above is untouched, so modals and
+   toasts do not shift. */
+html { scrollbar-width: thin; scrollbar-color: #cbd5e1 var(--bg-page); }
+html.dark { scrollbar-color: #334155 var(--bg-page); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+html::-webkit-scrollbar-track { background: var(--bg-page); }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+html.dark ::-webkit-scrollbar-thumb { background: #334155; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
+/* #11: calculated badge inside the installment field, beside the
+   value, clear of the end stepper. */
+.calc-badge-inside {
+    position: absolute;
+    inset-inline-end: 2.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: 3;
+}
+#group-installment .text-input { padding-inline-end: 7.5rem; }
+/* #11: compact SS float fields — idle label matches the value size. */
+.input-group.float-field.h-10 .float-label { font-size: 0.75rem; inset-inline-start: 0.5rem; }
+/* #6: donut uses the desktop width; legend carries total + ratio. */
+@media (min-width: 1024px) {
+    .donut-chart-container { max-width: 46rem; }
+    .donut-legend-grid { min-width: 220px; max-width: 300px; }
+}
+.donut-ratio { padding: 0.25rem 0.5rem; }
+/* #10: history kind tags. */
+.history-kind-tag {
+    display: inline-block;
+    margin-inline-start: 0.375rem;
+    padding: 0.0625rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.625rem;
+    font-weight: 700;
+    vertical-align: middle;
+}
+.history-kind-loan { background: #eef2ff; color: #4f46e5; }
+html.dark .history-kind-loan { background: rgba(79, 70, 229, 0.2); color: #c7d2fe; }
+.history-kind-ss { background: #dcfce7; color: #15803d; }
+html.dark .history-kind-ss { background: rgba(22, 163, 74, 0.2); color: #86efac; }

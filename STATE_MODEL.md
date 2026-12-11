@@ -444,3 +444,5 @@ the frequency trigger, the solve-for pills, the SS CD1 card inputs (dense
 the floating label.
 
 Round 11: ES/SS results panels share their desktop grid cell with an empty-state placeholder (`.results-placeholder`, desktop-only, hidden via `:has(...opacity-100)` once results exist) so the outputs column never appears/disappears; on mobile the placeholder is display:none and Calculate auto-scrolls the results into view (scroll-margin-top 5rem).
+
+Round 12: history entries carry `kind: "loan" | "ss"`; SS entries store `ssInputs` (getSelfSufficientState) + `ssSummary` and restore via setSelfSufficientState on the SS tab; legacy entries without kind are loans. Save is tab-aware (SS tab saves the offer, elsewhere the loan) and toasts instead of silently doing nothing when nothing is calculated.

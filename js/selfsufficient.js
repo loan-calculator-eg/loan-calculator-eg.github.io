@@ -1082,6 +1082,10 @@ function updateSelfSufficient(showError = false) {
     // 4. Save state & Display results
     solution.maxCd1Rate = maxCd1Rate;
     _ssLastSolution = solution;
+    // Round 12 (#10): a calculated SS offer can be saved to history
+    // even when no main loan exists yet.
+    const saveBtn = document.getElementById('save-button');
+    if (saveBtn) saveBtn.disabled = false;
     _ssLastInputs = {
         validCd1s,
         maxCd1Rate,

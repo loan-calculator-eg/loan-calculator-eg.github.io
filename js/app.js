@@ -1798,6 +1798,15 @@ function setText(id, value) {
             HistoryManager.init({
                 getLang: () => AppState.lang,
                 onRestore: (item) => {
+                    // Round 12 (#10): an SS entry restores into the SS
+                    // tab and recalculates its offer; a loan entry
+                    // restores into the calculator as before.
+                    if (item.kind === 'ss') {
+                        if (window.switchAppTab) window.switchAppTab('ss');
+                        setSelfSufficientState(item.ssInputs || null);
+                        return;
+                    }
+                    if (window.switchAppTab) window.switchAppTab('calculator');
                     // v2.9.50 (F4): restore the target through setActiveKey,
                     // the single writer of the solve-for radios.
                     setActiveKey(item.activeKey || 'installment');
@@ -1874,12 +1883,46 @@ function setText(id, value) {
                     setEarlySettlementState(item.values ? item.values.earlySettlement : null);
                 },
                 onSave: () => {
-                    if (!AppState.lastRes || !AppState.lastRes.P) return;
+                    // Round 12 (#10): Save saves what the active tab
+                    // shows — the SS offer on the SS tab, the loan
+                    // elsewhere — and says so; never a silent no-op.
+                    const activeTab = window.getActiveAppTab ? window.getActiveAppTab() : 'calculator';
+                    if (activeTab === 'ss') {
+                        const sol = window.SelfSufficientOfferContext ? window.SelfSufficientOfferContext.getLastSolution() : null;
+                        if (!sol || !(sol.grossLoan > 0)) {
+                            showToast(t(AppState.lang, 'saveNeedSsCalc'), 'warning');
+                            return;
+                        }
+                        const inputs = window.SelfSufficientOfferContext.getLastInputs() || {};
+                        HistoryManager.save({
+                            id: 'calc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+                            date: new Date().toISOString(),
+                            kind: 'ss',
+                            ssInputs: getSelfSufficientState(),
+                            ssSummary: {
+                                grossLoan: sol.grossLoan,
+                                td2: sol.td2,
+                                installment: sol.installment,
+                                monthlySurplus: sol.monthlySurplus,
+                                netBenefit: sol.netBenefit,
+                                effectiveRate: sol.effectiveRate,
+                                loanRate: inputs.loanRate,
+                                term: inputs.loanPeriod
+                            }
+                        });
+                        showToast(t(AppState.lang, 'saveSuccessSs'));
+                        return;
+                    }
+                    if (!AppState.lastRes || !AppState.lastRes.P) {
+                        showToast(t(AppState.lang, 'saveNeedLoanCalc'), 'warning');
+                        return;
+                    }
                     try {
                         const isAdvanced = document.getElementById('advanced-toggle')?.checked || false;
                         const entry = {
                             id: 'calc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
                             date: new Date().toISOString(),
+                            kind: 'loan',
                             activeKey: AppState.activeKey,
                             values: {
                                 amount: formInputs.amount.value,

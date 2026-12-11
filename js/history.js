@@ -133,11 +133,40 @@
                 : (lang === 'ar' ? '/شهر' : '/mo');
             const safeIndex = parseInt(index, 10);
             const itemId = item.id || `legacy_${safeIndex}`;
+            // Round 12 (#10): entries are kind-tagged — loan vs
+            // self-sufficient — so the list never mixes them silently.
+            const isSs = item.kind === 'ss';
+            const kindTag = isSs
+                ? `<span class="history-kind-tag history-kind-ss">${escapeFn(transFn(lang, 'historyKindSs'))}</span>`
+                : `<span class="history-kind-tag history-kind-loan">${escapeFn(transFn(lang, 'historyKindLoan'))}</span>`;
+            if (isSs) {
+                const ss = item.ssSummary || {};
+                const ssTerm = parseInt(ss.term, 10) || 0;
+                return `
+            <div class="history-card p-3 rounded-lg cursor-pointer transition-all active:scale-[0.98]" data-id="${escapeFn(itemId)}" data-index="${safeIndex}">
+                <div class="flex justify-between items-start mb-2">
+                    <p class="text-xs text-gray-400">${escapeFn(date)} ${kindTag}</p>
+                    <button type="button" class="delete-btn p-1.5 bg-red-100 text-red-600 rounded hover:bg-red-200 transition-colors" data-id="${escapeFn(itemId)}" data-index="${safeIndex}" title="${escapeFn(transFn(lang, 'deleteBtn'))}">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                </div>
+                <p class="font-bold text-gray-800 dark:text-gray-100 text-lg mb-1">${escapeFn(formatFn(ss.grossLoan || 0))}</p>
+                <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                    <span>${escapeFn(formatFn(ss.installment || 0))}${escapeFn(instUnit)}</span>
+                    <span>${escapeFn(ssTerm)}${escapeFn(periodUnit)}</span>
+                    <span>${escapeFn(Number.isFinite(ss.loanRate) ? ss.loanRate.toFixed(2) : '0.00')}%</span>
+                </div>
+                <div class="mt-2 pt-2 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                    <span class="text-xs text-gray-400">${escapeFn(transFn(lang, 'ssNetBenefitLabel'))}</span>
+                    <span class="font-semibold text-green-600 dark:text-green-400 text-sm">${escapeFn(formatFn(ss.netBenefit || 0))}</span>
+                </div>
+            </div>`;
+            }
 
             return `
             <div class="history-card p-3 rounded-lg cursor-pointer transition-all active:scale-[0.98]" data-id="${escapeFn(itemId)}" data-index="${safeIndex}">
                 <div class="flex justify-between items-start mb-2">
-                    <p class="text-xs text-gray-400">${escapeFn(date)}</p>
+                    <p class="text-xs text-gray-400">${escapeFn(date)} ${kindTag}</p>
                     <button type="button" class="delete-btn p-1.5 bg-red-100 text-red-600 rounded hover:bg-red-200 transition-colors" data-id="${escapeFn(itemId)}" data-index="${safeIndex}" title="${escapeFn(transFn(lang, 'deleteBtn'))}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                     </button>
