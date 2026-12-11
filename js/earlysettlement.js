@@ -297,6 +297,14 @@ function initEarlySettlement(appState, formInputs, animateToggleBounce, formatDa
         esCalcBtn.addEventListener('click', () => {
             haptic('light');
             updateEarlySettlement(true);
+            // Round 11 (#14): on mobile the details sit below the
+            // form — bring them into view after Calculate.
+            if (window.innerWidth < 1024) {
+                const p = document.getElementById('settlement-results');
+                if (p && p.classList.contains('opacity-100')) {
+                    setTimeout(() => p.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+                }
+            }
         });
     }
 

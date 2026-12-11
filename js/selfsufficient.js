@@ -668,6 +668,14 @@ function initSelfSufficient(appState, dateInputs, formInputs, animateToggleBounc
         ssCalcBtn.addEventListener('click', () => {
             haptic('light');
             updateSelfSufficient(true);
+            // Round 11 (#14): on mobile the offer sits below the
+            // form — bring it into view after Calculate.
+            if (window.innerWidth < 1024) {
+                const p = document.getElementById('self-sufficient-results');
+                if (p && p.classList.contains('opacity-100')) {
+                    setTimeout(() => p.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+                }
+            }
         });
     }
 

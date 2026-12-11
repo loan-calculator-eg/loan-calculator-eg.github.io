@@ -4009,11 +4009,14 @@ html.dark .app-beta-chip {
    creates no scroll container, so the sticky offer works and the
    collapse still hides. */
 #self-sufficient-section { overflow: clip; }
+/* Round 11 (#14): the outputs column is ALWAYS present on desktop
+   (empty-state placeholder before Calculate), so appearing results
+   never shove the inputs column sideways. Same for ES below. */
 @media (min-width: 1024px) {
-    #tab-ss-slot:has(#self-sufficient-results.opacity-100) {
+    #tab-ss-slot, #tab-es-slot {
         max-width: 76rem;
     }
-    #self-sufficient-section > div:has(#self-sufficient-results.opacity-100) {
+    #self-sufficient-section > div {
         display: grid;
         grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
         column-gap: 1.5rem;
@@ -4023,10 +4026,11 @@ html.dark .app-beta-chip {
         row-gap: 1rem;
         align-items: start;
     }
-    #self-sufficient-section > div:has(#self-sufficient-results.opacity-100) > * {
+    #self-sufficient-section > div > * {
         margin-top: 0;
     }
-    #self-sufficient-section > div:has(#self-sufficient-results.opacity-100) > #self-sufficient-results {
+    #self-sufficient-section > div > #self-sufficient-results,
+    #self-sufficient-section > div > #ss-results-placeholder {
         grid-column: 2;
         grid-row: 1 / span 10;
         /* Round 7: the scroll is split like the calculator tab — the
@@ -4248,3 +4252,68 @@ html.dark .input-group.float-field input:not(:placeholder-shown) ~ .float-label 
 @media (min-width: 1024px) {
     #schedule-container th { top: calc(var(--nav-height, 4rem) + 3.125rem); }
 }
+
+/* ===== Round 11 (batch B) ===== */
+/* #14: empty-state placeholder — desktop only; hidden once results
+   exist (the results panel takes the same grid cell). */
+.results-placeholder { display: none; }
+@media (min-width: 1024px) {
+    .results-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 14rem;
+        padding: 1.5rem;
+        text-align: center;
+        border: 2px dashed #d1d5db;
+        border-radius: 0.75rem;
+        color: #6b7280;
+        font-size: 0.875rem;
+    }
+    html.dark .results-placeholder { border-color: #374151; color: #9ca3af; }
+    #self-sufficient-section:has(#self-sufficient-results.opacity-100) #ss-results-placeholder,
+    #early-settlement-section:has(#settlement-results.opacity-100) #es-results-placeholder {
+        display: none;
+    }
+    /* #8/#9: ES desktop — inputs column / outputs column like the
+       calculator and SS; details pinned, no scroll to see them. */
+    #early-settlement-section { overflow: clip; }
+    #early-settlement-section > div {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        column-gap: 1.5rem;
+        row-gap: 1rem;
+        align-items: start;
+    }
+    #early-settlement-section > div > * { margin-top: 0; }
+    #early-settlement-section > div > #settlement-results,
+    #early-settlement-section > div > #es-results-placeholder {
+        grid-column: 2;
+        grid-row: 1 / span 10;
+        position: sticky;
+        top: 8rem;
+        max-height: calc(100vh - 9rem) !important;
+        overflow-y: auto;
+    }
+    /* #8: settlement-date field no longer spans the whole card. */
+    .es-date-wrap { max-width: calc(50% - 0.5rem); }
+    /* #7a: schedule/print/excel buttons — fixed-width centred row,
+       not full-width slabs. */
+    .visuals-actions { max-width: 46rem; margin-inline: auto; }
+}
+/* #8: month stepper and fee field the same height. */
+#es-controls .es-month-stepper,
+#es-controls .float-field { min-height: 3.75rem; align-items: center; }
+#es-controls .float-field .text-input { height: 100%; }
+/* #17: offer label+value pairs stacked close together (was
+   justify-between with the value at the far edge). Desktop/tablet
+   two-column grid; phones keep the compact rows. */
+@media (min-width: 640px) {
+    #self-sufficient-results .flex.justify-between {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.125rem;
+    }
+}
+/* #14: mobile auto-scroll target clearance under the header. */
+#settlement-results, #self-sufficient-results { scroll-margin-top: 5rem; }

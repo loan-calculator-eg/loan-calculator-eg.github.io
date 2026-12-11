@@ -442,3 +442,5 @@ the frequency trigger, the solve-for pills, the SS CD1 card inputs (dense
 12-col grid). The target field keeps `calcPlaceholder` ("النتيجة") so
 `:placeholder-shown` still tracks it; the "Calculated" badge moved inside
 the floating label.
+
+Round 11: ES/SS results panels share their desktop grid cell with an empty-state placeholder (`.results-placeholder`, desktop-only, hidden via `:has(...opacity-100)` once results exist) so the outputs column never appears/disappears; on mobile the placeholder is display:none and Calculate auto-scrolls the results into view (scroll-margin-top 5rem).
