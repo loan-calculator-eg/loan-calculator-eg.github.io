@@ -1060,12 +1060,11 @@ html.dark #iscore-table {
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 30px rgba(0, 0, 0, 0.31);
 }
 
+/* Round 15: no background on the row itself — the th cells carry
+   it; the extra layer showed as a second band moving under the
+   header while scrolling. */
 .iscore-thead-tr {
-    background: #eaf0f7;
-}
-
-html.dark .iscore-thead-tr {
-    background: #16273d;
+    background: transparent;
 }
 
 #iscore-table th {
@@ -1310,4 +1309,14 @@ html.dark .iscore-disclaimer-icon {
     line-height: 1.15;
     font-weight: 800;
 }
+}
+
+/* Round 15: rows must not peek behind the header's rounded top
+   corners while the list scrolls — an upward shadow in the modal
+   colour fills the corner triangles (the header stays curved). */
+#iscore-table th {
+    box-shadow: 0 -16px 0 0 #ffffff;
+}
+html.dark #iscore-table th {
+    box-shadow: 0 -16px 0 0 #1f2937;
 }
