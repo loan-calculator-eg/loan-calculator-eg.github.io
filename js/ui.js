@@ -1017,3 +1017,44 @@ window.AppUpdate = {
     getRegistration: () => swRegistration
 };
 
+
+/* Round 17: fieldset/legend notch for floating labels. The fieldset
+   overlays the field and draws its outline; the legend (same text as
+   the label, invisible) opens a real gap in the top border where
+   the floated label sits — no background patch, no gradient split.
+   Dynamic rows (collaterals, SS certificates) are picked up by the
+   observer; legend text follows the label across language switches. */
+function applyFloatNotch(group) {
+    if (!group || group.querySelector(':scope > .float-notch')) return;
+    const label = group.querySelector(':scope > .float-label');
+    if (!label) return;
+    const fs = document.createElement('fieldset');
+    fs.className = 'float-notch';
+    fs.setAttribute('aria-hidden', 'true');
+    const legend = document.createElement('legend');
+    const span = document.createElement('span');
+    span.textContent = (label.querySelector(':scope > span') || label).textContent.trim();
+    legend.appendChild(span);
+    fs.appendChild(legend);
+    group.insertBefore(fs, group.firstChild);
+    new MutationObserver(() => { span.textContent = (label.querySelector(':scope > span') || label).textContent.trim(); })
+        .observe(label, { characterData: true, childList: true, subtree: true });
+}
+function applyFloatNotches(root) {
+    (root || document).querySelectorAll('.input-group.float-field').forEach(applyFloatNotch);
+}
+window.applyFloatNotches = applyFloatNotches;
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => applyFloatNotches());
+} else {
+    applyFloatNotches();
+}
+new MutationObserver((mutations) => {
+    for (const m of mutations) {
+        for (const node of m.addedNodes) {
+            if (node.nodeType !== 1) continue;
+            if (node.classList && node.classList.contains('float-field')) applyFloatNotch(node);
+            else if (node.querySelectorAll) applyFloatNotches(node);
+        }
+    }
+}).observe(document.documentElement, { childList: true, subtree: true });

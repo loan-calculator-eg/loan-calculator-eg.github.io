@@ -37,13 +37,13 @@
             return window.innerWidth < 768 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
         }
 
-        // Round 2 (#7): scrollbar-gutter: stable (CSS) reserves the
-        // gutter, so hiding the scrollbar while a modal is open shifts
-        // nothing — the manual padding compensation is gone (it painted
-        // a light strip in light mode and never covered the tab bar).
-        // Kept as a stub returning 0 for any older caller.
+        // Round 17: classic scrollbar compensation. The width is
+        // measured BEFORE locking and published as --sbw; CSS pads
+        // body, header, toast and back-to-top by that width so the
+        // layout (toasts included) does not shift when the scrollbar
+        // disappears, and the modal backdrop covers the full width.
         function getScrollbarWidth() {
-            return 0;
+            return Math.max(0, window.innerWidth - document.documentElement.clientWidth);
         }
         window.getScrollbarWidth = getScrollbarWidth;
         window.isTouchOrMobile = isMobileOrTouch;
@@ -51,6 +51,7 @@
         function release() {
             const wasMobile = document.body.style.position === 'fixed';
             lockCount = 0;
+            document.documentElement.style.removeProperty('--sbw');
             document.documentElement.classList.remove('scroll-lock');
             document.body.classList.remove('scroll-lock');
 
@@ -92,9 +93,10 @@
                 document.body.style.right = '0';
                 document.body.style.width = '100%';
             }
-            // Round 2 (#7): desktop needs nothing here — scrollbar-gutter:
-            // stable keeps the gutter reserved while scroll-lock hides the
-            // scrollbar, so nothing shifts and no padding is painted.
+            if (!isMobileOrTouch()) {
+                const sbw = getScrollbarWidth();
+                if (sbw > 0) docEl.style.setProperty('--sbw', sbw + 'px');
+            }
             docEl.classList.add('scroll-lock');
             document.body.classList.add('scroll-lock');
         }

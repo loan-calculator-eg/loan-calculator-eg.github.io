@@ -272,7 +272,7 @@
     </div>
 
     <div id="nav-placeholder" class="h-16 flex-shrink-0" style="height: calc(4rem + env(safe-area-inset-top));"></div>
-    <nav class="bg-white dark:bg-gray-900 shadow-md border-b border-gray-200 dark:border-gray-800 fixed top-0 left-0 right-0 z-40 transition-colors"
+    <nav id="app-header" class="bg-white dark:bg-gray-900 shadow-md border-b border-gray-200 dark:border-gray-800 fixed top-0 left-0 right-0 z-40 transition-colors"
         dir="ltr">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div class="flex justify-between min-h-16 h-16 items-center">
@@ -435,7 +435,8 @@
 
     <main class="flex-grow max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-6 sm:py-8 w-full pb-24">
                 <!-- Global Session Toolbar (Save, History, Reset All) -->
-                <div class="global-session-toolbar mb-6">
+                <div class="global-session-toolbar-wrap mb-6">
+                <div class="global-session-toolbar">
                     <button type="button" id="save-button"
                         class="global-toolbar-btn"
                         disabled title="Save to History" data-lang-title="saveBtn" aria-label="Save to History" data-lang-aria-label="saveBtn">
@@ -471,6 +472,7 @@
                         </svg>
                         <span data-lang-key="resetAllBtn">Reset All</span>
                     </button>
+                </div>
                 </div>
 
         <section id="tab-calculator" data-app-tab-panel="calculator">

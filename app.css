@@ -81,14 +81,11 @@ html {
     overscroll-behavior: none;
 }
 
-/* Only reserve scrollbar gutter on devices with classic (non-overlay) scrollbars.
-   Mobile/touch devices use overlay scrollbars with zero width, so scrollbar-gutter
-   is unnecessary and causes layout shifts when overflow toggles for modals/pickers. */
-@media (hover: hover) and (pointer: fine) {
-    html {
-        scrollbar-gutter: stable;
-    }
-}
+/* Round 17: no reserved scrollbar gutter. While a modal locks the
+   scroll, js/modals.js measures the scrollbar width into --sbw and
+   the fixed/sticky layers below compensate by exactly that width,
+   so nothing shifts and the modal backdrop covers the full width
+   (the reserved gutter strip could never be covered). */
 
 /* Update banner animation */
 @keyframes slide-up {
@@ -156,8 +153,11 @@ a {
    without breaking position:sticky context on body child elements */
 html.scroll-lock {
     overflow: hidden;
-    scrollbar-gutter: stable;
 }
+body { padding-inline-end: var(--sbw, 0px); }
+#app-header { padding-inline-end: var(--sbw, 0px); }
+#message-box { inset-inline-end: var(--sbw, 0px); }
+.back-to-top { inset-inline-end: calc(1rem + var(--sbw, 0px)); }
 
 body.scroll-lock {
     overflow: visible;
@@ -3438,21 +3438,29 @@ html.dark .history-card .delete-btn:hover {
     justify-content: center;
     gap: 0.375rem;
     width: 100%;
-    /* Round 15: sticky under the header (desktop: under the tab bar
-       too) so the buttons never scroll away — their disappearance
-       made the sticky summary jump twice. Full-bleed page-colour
-       backdrop via the shadow/clip trick; the bar itself stays
-       capped + centred on desktop. */
+}
+/* Round 17: the sticky layer is a plain full-width wrapper with the
+   page background; the button row inside stays capped + centred.
+   (Round 15 faked the full-bleed backdrop with a 100vmax shadow +
+   clip — replaced by ordinary structure.) */
+.global-session-toolbar-wrap {
     position: sticky;
     top: var(--nav-height, 4rem);
     z-index: 30;
     padding-block: 0.5rem;
+    margin-inline: -0.625rem;
+    padding-inline: 0.625rem;
     background-color: var(--bg-page);
-    box-shadow: 0 0 0 100vmax var(--bg-page);
-    clip-path: inset(0 -100vmax);
+}
+@media (min-width: 640px) {
+    .global-session-toolbar-wrap { margin-inline: -1.5rem; padding-inline: 1.5rem; }
 }
 @media (min-width: 1024px) {
-    .global-session-toolbar { top: calc(var(--nav-height, 4rem) + 3.125rem); }
+    .global-session-toolbar-wrap {
+        top: calc(var(--nav-height, 4rem) + 3.125rem);
+        margin-inline: -2rem;
+        padding-inline: 2rem;
+    }
 }
 
 @media (min-width: 640px) {
@@ -4221,13 +4229,51 @@ html.dark { --float-surface: #111827; }
 html.dark .float-surface-green { --float-surface: #0d1f22; }
 .float-surface-gray { --float-surface: #f9fafb; }
 html.dark .float-surface-gray { --float-surface: #192231; }
+/* Round 17: the floated label no longer paints a background patch
+   (flat surface colour in light mode, two-tone gradient split in
+   dark — both fragile). A fieldset/legend overlay (injected by
+   js/ui.js) draws the field outline with a real notch where the
+   label sits; the label itself stays transparent. */
+.input-group.float-field { border-color: transparent; }
+.float-notch {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0 0.5rem;
+    border: 1px solid var(--input-border, #d1d5db);
+    border-radius: 0.5rem;
+    pointer-events: none;
+    min-width: 0;
+}
+.float-notch legend {
+    float: none;
+    width: auto;
+    max-width: 0.01px;
+    padding: 0;
+    visibility: hidden;
+    white-space: nowrap;
+    font-size: 0.6875rem;
+    line-height: 1;
+    transition: max-width 150ms ease, padding 150ms ease;
+}
+.input-group.float-field:focus-within .float-notch legend,
+.input-group.float-field:has(> input:not(:placeholder-shown)) .float-notch legend {
+    max-width: 100%;
+    padding-inline: 0.25rem;
+}
+.input-group.float-field.error-state { box-shadow: none; }
+.input-group.float-field.error-state .float-notch {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 1px #ef4444;
+}
+.input-group.float-field.active-target { box-shadow: none; }
+.input-group.float-field.active-target .float-notch {
+    border-color: var(--active-target-border, #6366f1);
+    box-shadow: 0 0 0 1px var(--active-target-border, #6366f1);
+}
 .input-group.float-field:focus-within .float-label,
 .input-group.float-field input:not(:placeholder-shown) ~ .float-label {
-    background: var(--float-surface);
-}
-html.dark .input-group.float-field:focus-within .float-label,
-html.dark .input-group.float-field input:not(:placeholder-shown) ~ .float-label {
-    background: linear-gradient(to bottom, var(--float-surface) 0.6rem, var(--input-bg) 0.6rem);
+    background: transparent;
 }
 
 /* #19: the i-Score scroll area's top padding left a 12px gap above
@@ -4357,10 +4403,8 @@ html.dark .history-kind-loan { background: rgba(79, 70, 229, 0.2); color: #c7d2f
 html.dark .history-kind-ss { background: rgba(22, 163, 74, 0.2); color: #86efac; }
 
 /* ===== Round 14 (15-note batch) ===== */
-/* #3: while a modal is open the reserved scrollbar gutter is filled
-   with the dimmed-backdrop blend, not the bright page colour. */
-html.scroll-lock { background-color: #858991; }
-html.dark.scroll-lock { background-color: #0a0f1b; }
+/* #3 (round 14 gutter fill) superseded in round 17 by scrollbar
+   compensation — see --sbw above. */
 /* #4: session toolbar capped + centred on desktop, like the
    visuals action row. */
 @media (min-width: 1024px) {
