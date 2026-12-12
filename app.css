@@ -158,6 +158,9 @@ body { padding-inline-end: var(--sbw, 0px); }
 #app-header { padding-inline-end: var(--sbw, 0px); }
 #message-box { inset-inline-end: var(--sbw, 0px); }
 .back-to-top { inset-inline-end: calc(1rem + var(--sbw, 0px)); }
+#app-tab-bar { padding-inline-end: var(--sbw, 0px); }
+#update-banner { margin-inline-end: var(--sbw, 0px); }
+main { padding-top: 0; }
 
 body.scroll-lock {
     overflow: visible;
@@ -1262,7 +1265,7 @@ html.dark #message-box.toast-warning {
 
 @media (min-width: 1024px) {
     main {
-        padding-top: 1rem; /* 16px: perfectly matches sticky top clearance (64px navbar + 16px = 80px) */
+        padding-top: 0; /* round 18: toolbar natural top = its sticky top, no travel */
     }
 
     #summary-column {
@@ -4237,7 +4240,9 @@ html.dark .float-surface-gray { --float-surface: #192231; }
 .input-group.float-field { border-color: transparent; }
 .float-notch {
     position: absolute;
-    inset: 0;
+    top: -6.5px;
+    inset-inline: -1px;
+    bottom: -1px;
     margin: 0;
     padding: 0 0.5rem;
     border: 1px solid var(--input-border, #d1d5db);
@@ -4263,13 +4268,13 @@ html.dark .float-surface-gray { --float-surface: #192231; }
 }
 .input-group.float-field.error-state { box-shadow: none; }
 .input-group.float-field.error-state .float-notch {
-    border-color: #ef4444;
-    box-shadow: 0 0 0 1px #ef4444;
+    border: 2px solid #ef4444;
+    top: -7px;
 }
 .input-group.float-field.active-target { box-shadow: none; }
 .input-group.float-field.active-target .float-notch {
-    border-color: var(--active-target-border, #6366f1);
-    box-shadow: 0 0 0 1px var(--active-target-border, #6366f1);
+    border: 2px solid var(--active-target-border, #6366f1);
+    top: -7px;
 }
 .input-group.float-field:focus-within .float-label,
 .input-group.float-field input:not(:placeholder-shown) ~ .float-label {

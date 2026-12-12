@@ -93,10 +93,8 @@
                 document.body.style.right = '0';
                 document.body.style.width = '100%';
             }
-            if (!isMobileOrTouch()) {
-                const sbw = getScrollbarWidth();
-                if (sbw > 0) docEl.style.setProperty('--sbw', sbw + 'px');
-            }
+            const sbw = getScrollbarWidth();
+            if (sbw > 0) docEl.style.setProperty('--sbw', sbw + 'px');
             docEl.classList.add('scroll-lock');
             document.body.classList.add('scroll-lock');
         }
