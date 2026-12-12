@@ -223,3 +223,4 @@ is re-verified from the packaged zip before delivery (logic 406/406, all UI
 suites 0 FAILs); see `verify_vNNNN.sh` in the same directory.
 
 Round 15 (2026-12-12): iScore modal header corners — upward modal-colour shadow on th so rows never peek behind the rounded corners; redundant thead-tr background removed. Icon glyph currentColor (slate disc read as a dark blob in light mode). Directory name دليل أكواد iScore (no hyphen) everywhere in the calculator. Session toolbar sticky under nav (desktop: under tab bar) with full-bleed page backdrop; summary sticky offset includes it — buttons no longer scroll away and the summary no longer jumps twice. Stamp r15.
+Round 16 (2026-12-12): iScore list radius/border moved to the scrolling wrapper (established pattern, researched); table + sticky header square inside, round-15 upward-shadow corner patch removed (visible seam on phone). Stamp r16.

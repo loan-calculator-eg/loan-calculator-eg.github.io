@@ -1042,22 +1042,30 @@ html.dark .iscore-mark {
     color: #fff4c2;
 }
 
-/* Table Architecture with Rounded Header */
-/* v2.9.8: the original's bordered card table (radius 14px, shadow). */
-#iscore-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
+/* Round 16: the scrolling wrapper is the card — it carries the
+   border + radius and clips its contents to the curve; the table
+   and its sticky header stay square inside it. (Radius on the
+   table/header instead leaves corner triangles the scrolling rows
+   show through; patching them with shadows/gradients leaves seams.) */
+.iscore-scroll-area {
+    margin: 0.75rem 1rem;
     background: #ffffff;
     border: 1px solid #d9e1ec;
     border-radius: 14px;
     box-shadow: 0 1px 2px rgba(27, 47, 80, 0.05), 0 8px 24px rgba(27, 47, 80, 0.06);
 }
-
-html.dark #iscore-table {
+@media (min-width: 640px) {
+    .iscore-scroll-area { margin-inline: 1.5rem; }
+}
+html.dark .iscore-scroll-area {
     background: #0f1b2c;
     border-color: #24354e;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 30px rgba(0, 0, 0, 0.31);
+}
+#iscore-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
 }
 
 /* Round 15: no background on the row itself — the th cells carry
@@ -1084,16 +1092,7 @@ html.dark #iscore-table th {
     color: #a9bbd2;
 }
 
-/* Rounded Header Corners matching Search Bar */
-#iscore-table th:first-child {
-    border-start-start-radius: 13px;
-    border-end-start-radius: 13px;
-}
-
-#iscore-table th:last-child {
-    border-start-end-radius: 13px;
-    border-end-end-radius: 13px;
-}
+/* Header corners stay square — the wrapper's radius clips them. */
 
 /* Column Alignment: Matching between th and td */
 .iscore-th-code,
@@ -1311,12 +1310,3 @@ html.dark .iscore-disclaimer-icon {
 }
 }
 
-/* Round 15: rows must not peek behind the header's rounded top
-   corners while the list scrolls — an upward shadow in the modal
-   colour fills the corner triangles (the header stays curved). */
-#iscore-table th {
-    box-shadow: 0 -16px 0 0 #ffffff;
-}
-html.dark #iscore-table th {
-    box-shadow: 0 -16px 0 0 #1f2937;
-}
