@@ -1058,3 +1058,22 @@ new MutationObserver((mutations) => {
         }
     }
 }).observe(document.documentElement, { childList: true, subtree: true });
+
+/* Round 19: with the on-screen keyboard open the bottom tab bar
+   gets out of the way (it rides up over the field otherwise). */
+document.addEventListener('focusin', (e) => {
+    if (e.target.matches && e.target.matches('input, textarea, select')) {
+        document.documentElement.classList.add('kb-open');
+    }
+});
+document.addEventListener('focusout', () => {
+    setTimeout(() => {
+        const a = document.activeElement;
+        if (!a || !a.matches || !a.matches('input, textarea, select')) {
+            document.documentElement.classList.remove('kb-open');
+        }
+    }, 50);
+});
+new MutationObserver(() => {
+    if (typeof window.updateDbrAllowedHint === 'function') window.updateDbrAllowedHint();
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });

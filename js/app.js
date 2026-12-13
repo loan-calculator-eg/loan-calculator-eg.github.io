@@ -587,12 +587,27 @@ function setText(id, value) {
         // DBR inputs (round 8): money amounts — comma-format like the loan
         // amount field, and any edit dims the shown result (same as the
         // core fields). They are optional and never feed the loan math.
+        const updateDbrAllowedHint = () => {
+            const hint = document.getElementById('dbr-allowed-hint');
+            if (!hint) return;
+            const income = safeParseFloat(document.getElementById('dbr-income')?.value) || 0;
+            const obligations = safeParseFloat(document.getElementById('dbr-obligations')?.value) || 0;
+            if (income <= 0) { hint.classList.add('hidden'); return; }
+            const allowed = income * 0.5 - obligations;
+            hint.textContent = allowed > 0
+                ? t(AppState.lang, 'dbrAllowedHint').replace('{amount}', Math.floor(allowed).toLocaleString('en-US'))
+                : t(AppState.lang, 'dbrAllowedNone');
+            hint.classList.toggle('text-red-500', allowed <= 0);
+            hint.classList.remove('hidden');
+        };
+        window.updateDbrAllowedHint = updateDbrAllowedHint;
         ['dbr-income', 'dbr-obligations'].forEach(id => {
             const el = document.getElementById(id);
             if (!el) return;
-            el.addEventListener('input', () => { formatCurrencyInput(el); markResultStale(false); });
+            el.addEventListener('input', () => { formatCurrencyInput(el); markResultStale(false); updateDbrAllowedHint(); });
             el.addEventListener('change', () => { markResultStale(); });
         });
+        updateDbrAllowedHint();
     }
 
     function setupDateInputListeners() {
@@ -2014,6 +2029,14 @@ function setText(id, value) {
                 if (termsBtn) termsBtn.addEventListener('click', () => openLegal('terms'));
                 const closeLegalBtn = document.getElementById('close-legal');
                 if (closeLegalBtn) closeLegalBtn.addEventListener('click', () => { haptic('light'); toggleModal(legalModal, false); });
+                const backLegalBtn = document.getElementById('back-legal');
+                if (backLegalBtn) backLegalBtn.addEventListener('click', () => {
+                    haptic('light');
+                    toggleModal(legalModal, false);
+                    if (aboutModal) toggleModal(aboutModal, true, { backdropClose: true });
+                });
+                const yearEl = document.getElementById('copyright-year');
+                if (yearEl) yearEl.textContent = new Date().getFullYear();
             }
         }
 

@@ -161,6 +161,17 @@ body { padding-inline-end: var(--sbw, 0px); }
 #app-tab-bar { padding-inline-end: var(--sbw, 0px); }
 #update-banner { margin-inline-end: var(--sbw, 0px); }
 main { padding-top: 0; }
+@media (max-width: 1023px) {
+    #app-tab-bar { transition: transform 200ms ease; }
+    html.kb-open #app-tab-bar { transform: translateY(100%); }
+    .iscore-scroll-area {
+        border: none;
+        background: transparent;
+        box-shadow: none;
+        scrollbar-width: none;
+    }
+    .iscore-scroll-area::-webkit-scrollbar { display: none; }
+}
 
 body.scroll-lock {
     overflow: visible;
@@ -3956,11 +3967,15 @@ html.dark .back-to-top {
     text-overflow: ellipsis;
     max-width: 100%;
 }
-.app-tab-btn:hover { color: #374151; background: rgba(99, 102, 241, 0.06); }
-html.dark .app-tab-btn { color: #9ca3af; }
-html.dark .app-tab-btn:hover { color: #e5e7eb; background: rgba(129, 140, 248, 0.08); }
-.app-tab-btn.is-active { color: #4f46e5; background: rgba(79, 70, 229, 0.08); }
-html.dark .app-tab-btn.is-active { color: #818cf8; background: rgba(129, 140, 248, 0.12); }
+.app-tab-btn:hover { color: #111827; background: rgba(99, 102, 241, 0.08); }
+html.dark .app-tab-btn { color: #cbd5e1; }
+html.dark .app-tab-btn:hover { color: #ffffff; background: rgba(129, 140, 248, 0.1); }
+.app-tab-btn.is-active { color: #4338ca; background: rgba(79, 70, 229, 0.14); }
+html.dark .app-tab-btn.is-active { color: #a5b4fc; background: rgba(129, 140, 248, 0.18); }
+@media (min-width: 1024px) {
+    .app-tab-btn { color: #374151; font-weight: 700; }
+    html.dark .app-tab-btn { color: #e2e8f0; }
+}
 .app-tab-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
 .app-beta-chip {
     display: inline-flex;
@@ -4109,7 +4124,7 @@ html.dark .app-beta-chip {
         border-bottom: none;
         border-top: 1px solid var(--card-border);
         padding-bottom: env(safe-area-inset-bottom);
-        box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.08);
+        box-shadow: none;
         z-index: 50;
     }
     .ux-mobile-bottom-bar { display: none !important; }
@@ -4154,25 +4169,18 @@ html.dark .float-label { color: #9ca3af; }
     transform: none;
     font-size: 0.6875rem;
     color: #4f46e5;
-    /* Round 4: the floated label cuts the top border like the Flutter APK.
-       The input itself is transparent, so the surface behind the whole
-       label is the card (white / gray-900) — paint it that colour and the
-       border is interrupted with no visible box. The idle label stays
-       transparent (see .float-label above). */
-    background: #ffffff;
-    padding-inline: 0.25rem;
+    background: transparent;
+    padding-inline: 0;
     border-radius: 0;
+    max-width: none;
+}
+.input-group.float-field:focus-within .float-label > span:first-child,
+.input-group.float-field input:not(:placeholder-shown) ~ .float-label > span:first-child {
+    overflow: visible;
+    text-overflow: clip;
 }
 html.dark .input-group.float-field:focus-within .float-label,
-html.dark .input-group.float-field input:not(:placeholder-shown) ~ .float-label { color: #818cf8;
-    /* Round 5: the floated label straddles TWO surfaces — the card above
-       the border (#111827) and the field's own background below it
-       (var(--input-bg), #1f2937) — so one flat colour read as a dark tab
-       on the lighter field (pixel-proved on the dark clip). The hard
-       gradient split sits exactly on the border line (the label's top is
-       -0.6rem above the group edge), so each half matches its own surface
-       and no background shows at all. */
-    background: linear-gradient(to bottom, #111827 0.6rem, var(--input-bg) 0.6rem); }
+html.dark .input-group.float-field input:not(:placeholder-shown) ~ .float-label { color: #818cf8; }
 .input-group.float-field input::placeholder { color: transparent; transition: color 150ms ease; }
 /* Round 2 (#5): a readonly auto-calculated target is a display, not an
    editable field — never show a blinking caret inside it. */
@@ -4240,7 +4248,7 @@ html.dark .float-surface-gray { --float-surface: #192231; }
 .input-group.float-field { border-color: transparent; }
 .float-notch {
     position: absolute;
-    top: -6.5px;
+    top: -5px;
     inset-inline: -1px;
     bottom: -1px;
     margin: 0;
@@ -4269,12 +4277,12 @@ html.dark .float-surface-gray { --float-surface: #192231; }
 .input-group.float-field.error-state { box-shadow: none; }
 .input-group.float-field.error-state .float-notch {
     border: 2px solid #ef4444;
-    top: -7px;
+    top: -5.5px;
 }
 .input-group.float-field.active-target { box-shadow: none; }
 .input-group.float-field.active-target .float-notch {
     border: 2px solid var(--active-target-border, #6366f1);
-    top: -7px;
+    top: -5.5px;
 }
 .input-group.float-field:focus-within .float-label,
 .input-group.float-field input:not(:placeholder-shown) ~ .float-label {
