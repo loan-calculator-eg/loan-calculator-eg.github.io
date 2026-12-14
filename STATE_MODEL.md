@@ -2,8 +2,8 @@
 
 This document describes the application state flow and data architecture for the Loan Calculator PWA.
 
-**Version:** 2.10.13  
-**Last Updated:** 2026-12-04
+**Version:** 3.0.0  
+**Last Updated:** 2026-12-08
 
 ---
 
@@ -353,3 +353,96 @@ shim). `freq` is 1 or 3, `principal` is P, `periodMonths` is `N * freq`,
 null except `version`). The metadata lets a reader prove the schedule
 belongs to the current inputs — the data-level basis for the F3 staleness
 work (v2.9.52, warn-only, decided 2026-12-04).
+
+---
+
+## 12. Beta Tabs + Floating Labels (v2.10.14-beta, beta branch only)
+
+**Round 2 (2026-12-09, user feedback, 22 items):** the tab bar is sticky
+under the header (`top: nav-height + safe-area`, `z-index: 30`) and the
+pinned summary clears nav + tab bar; the beta chip lives in the header
+next to the app name ("نسخة بيتا" / "beta version", one `betaBadge`); the
+floating label has no background — the word moves above the box
+(`top: -0.6rem`, transparent); the installment field is a static-label
+display and `td2-rate` matches the date field next to it; the ES/SS
+toggles are deleted — sections are always open, `moveToolCards()` anchors
+on the sections, and `updateSelfSufficient` / `updateEarlySettlement`
+treat tab mode as always-on; the ES date field is back (display + picker,
+native `change` drives `syncEsMonthFromSchedule`, so a mid-month date
+keeps its month and accrues interest); the ES/SS results panels size to
+`scrollHeight` (no more 384px cap); the SS write-back stays on the SS tab
+and toasts `ssWriteBackDone`, with a "View in calculator" button
+(`ssGoToCalculator`) as the only tab jump; the modal scroll-lock relies on
+`scrollbar-gutter: stable` alone (no manual padding); the ES/SS slots are
+capped at 42rem in plain CSS because `max-w-2xl` is not in the static
+Tailwind build; the client offer carries the loan rate on screen, in copy
+and in print.
+
+**Round 3 (2026-12-09, user feedback — his phone still showed the FIRST beta):** round 2 changed no `sw.js` stamp and `version.js` stayed `2.10.14-beta`, so Chrome's update check saw byte-identical `sw.js`, never installed a new worker, and kept serving the first beta's cache-first JS/CSS under the new network-first `index.html` — a mixed stale state (old `tabs.js` anchored its card move on the deleted toggles, so the ES/SS cards never moved and the tabs looked dead; old `translations.js` kept chartTitle "التوزيع"; old `app.css` kept the label background). The stamp now carries a per-build marker (`build 2026-12-09-r3`), the documented per-release mechanism in `sw.js` itself. Two defects were also real in round 2: the donut centre value is now measured against the hole (112/200 of the visual) and shrunk stepwise to fit (floor 10px) via `fitCenterValue()` in `js/chart.js`, called after every centre-value change (sweep end, non-animated render, hover set/clear) and on visual resize through a `ResizeObserver` (disconnected in `destroy()`); and below 480px the header i-Score button is icon-only and the beta chip shrinks, with tighter nav padding/gaps and a smaller logo/title, so the full app name stays visible (it had collapsed to 34px at 360px; in English at 360px the longer "Loan Calculator" + "beta version" still ellipsises to ~75px, readable — the full name + chip + four header buttons cannot fit 360px without dropping a control). The chart-title fallback in `index.html` is now the new English name.
+
+**Round 4 (2026-12-09, user feedback — the floated label must cut the border like the APK):** round 2 removed the label background entirely, so the top border line showed through behind the floated word. The old background was `var(--input-bg)` (#1f2937 dark) — a lighter pill on the darker card, which is what looked cheap. The probe proved the input itself is transparent, so the surface behind the whole label is the card (white / gray-900 #111827, verified for all 10 float fields) — the floated-state rule now paints exactly that colour (`background: #ffffff` / dark `#111827`, `padding-inline: 0.25rem`, `border-radius: 0`), so the border is interrupted behind the label with no visible box, like the Flutter notch. The idle label (inside the box) stays transparent.
+
+**Round 5 (2026-12-09, user feedback — the dark label background read as an obvious black square):** the round-4 flat colour was wrong — the floated label straddles TWO surfaces, the card above the border (#111827) and the field's own background below it (`var(--input-bg)`, #1f2937), so its lower half read as a dark tab on the lighter field (pixel-proved on the dark clip: card (17,24,39) above, group interior (31,41,55) below). The dark floated label is now a hard two-tone gradient, `linear-gradient(to bottom, #111827 0.6rem, var(--input-bg) 0.6rem)`, split exactly on the border line (the label's top is -0.6rem above the group edge, so 0.6rem down is the border). Pixel-verified after the fix: inside the label's padding zone the colour matches the card 6px above the border and the field 6px below it, and no border-coloured pixel passes behind the text. Light mode needs no gradient (card and field are both white).
+
+**Round 6 (2026-12-09, user feedback — SS: "View in calculator" button cut off at the bottom; results below the form despite free desktop width):** on desktop, once SS results exist, `#tab-ss-slot` widens 42rem → 76rem and the section's inner wrapper becomes a `5fr/6fr` grid with `#self-sufficient-results` in column 2 spanning the form rows (`grid-row: 1 / span 10`), hooked on the `opacity-100` class `setPanelVisible` toggles — no JS change, and before Calculate the slot stays 42rem. The three offer actions share one desktop row (`.ss-offer-actions`, 3 columns; the button moved inside the Copy/Print grid in the markup, `mt-2` removed), so no button is ever alone below the fold; on mobile it still spans the full row under Copy/Print (the `span 2` rule is wrapped in `max-width: 1023px` so it cannot beat the desktop `auto` rule at the same specificity — that ordering bug was caught by the probe: the button rendered 387px wide on a second row). Probe (1440×900, golden SS inputs): slot 1216px, offer left of form, all three buttons y=777, "View in calculator" bottom 815px, zero scroll needed; phone 390px unchanged (stacked, results below form). ES tab untouched.
+
+**Proposed, awaiting confirmation (2026-12-09):** optional "monthly income" + "monthly obligations" fields in the main calculator showing DBR = (installment + obligations) ÷ income vs the 50% CBE cap for unsecured loans (40% is the mortgage cap) — display only, shown only when income is filled. **Round 8 (2026-12-09, user-approved proposal):** two optional float-label fields in Advanced — `#dbr-income` (الدخل الشهري الصافي) and `#dbr-obligations` (الالتزامات الشهرية), comma-formatted like the amount field, any edit dims the shown result — and a summary row `#dbr-row` (label "نسبة عبء الدين (DBR)", value + status word, warning line when over) driven by `updateDbrRow()`, called from `updateSummaryDynamicTexts` so it refreshes on Calculate AND on language change. DBR = (this loan's monthly installment + obligations) ÷ income; the cap is 50% (CBE instructions for unsecured loans; 40% is for real-estate finance); quarterly frequency uses the monthly share (`M / 3`), not the quarterly installment the hero shows. Green (`#6ee7b7`) within the cap, red (`#fca5a5`) + warning above it; display-only — never changes the math, never blocks Calculate; the row hides when income is empty or cleared (reset + results-clear both hide it). Included in Copy (from `lastRes.dbr`) and in Print (the summary DOM clone); saved + restored with history (`dbrIncome`/`dbrObligations` in `entry.values`). 8 new translation keys (parity 481/481), 12 float fields. Probe (bank case 150,000 / 23.25% / 66m, installment 4,046.63): income 20,000 + obligations 1,000 → 25.23% green "ضمن الحد"; income 10,000 → 50.47% red "فوق الحد" + warning; income empty → row hidden; obligations empty → 40.47% green; copy carries "نسبة عبء الدين (DBR): 50.47% (فوق الحد)"; phone renders the same. **Round 9 (2026-12-09, user feedback — the 'View in calculator' button was still cut off on his phone):** updateSelfSufficient measured the results panel before filling the offer, while the CD1 hold row + first-installment buffer row were still hidden; the panel is now shown (measured) only after the offer is fully filled, so maxHeight fits and the button is never clipped. **Round 10 (2026-12-11, 19-point brief, first batch):** SS Calculate renders the offer only — the write-back into the main calculator (`writeSsSolutionToCalculator`) runs solely from the "View in calculator" button, and the offer copy/print stale warning reads the SS flag only (the loan flag fired on every fresh offer). Admin fees follow the loan type on a user switch (secured 1%, unsecured cleared + review toast; SS write-back/history/reset exempt); DBR fields + summary row are unsecured-only. The schedule open state is explicit (`dataset.open`, synchronous) — the toggle/label never read the hidden class. The covered-by-interest card refreshes live on amount/installment/rate/period input and shows before the first Calculate (dashes until an installment exists).
+
+**Round 7 (2026-12-09, user feedback — "make the scroll split in half like the calculator"):** on desktop the SS offer column is now sticky (`top: 8rem`, just under the tab bar) while the form scrolls with the page, mirroring the calculator's pinned summary; a tall offer is capped at `calc(100vh - 9rem)` with its own pane scroll so the action buttons stay reachable. Caught by the probe: the first sticky attempt stuck relative to the section, not the viewport, because `#self-sufficient-section` carries `overflow-hidden` (a scroll container) — the offer sat at section.top + 8rem (y=371 at rest, y=40 scrolled). Fixed with `overflow: clip`, which clips exactly the same way but creates no scroll container, so the sticky offer is viewport-relative and the section's collapse still hides. Probe (1440×900, golden SS inputs): before scroll the offer sits at its natural y=264; after scrolling the page 331px it sticks at y=128, clearing the tab bar (bottom 114), while the form scrolls up; "View in calculator" stays visible.
+
+**Tabs (`js/tabs.js`, `#app-tab-bar`):** one bar, three tabs — calculator /
+early settlement / self-sufficient — repositioned by CSS: fixed bottom bar
+on mobile (<1024px), sticky top bar under the header on desktop. One
+`switchAppTab()` drives both sizes; the panels are `#tab-calculator`
+(the untouched main flow: form → summary → donut → export → schedule →
+footer, desktop two columns + pinned summary) and `#tab-es` / `#tab-ss`,
+whose slots receive the ES/SS cards moved at runtime by `moveToolCards()`
+(the cards live in `#input-section` in the markup; the move keeps the
+HTML diff small and every module still finds them by ID). i-Score is NOT
+a tab — it stays in the header as-is (user correction 2026-12-08). The
+mobile hero bottom bar (`#ux-mobile-bottom-bar`) is hidden in beta; the
+tabs replace it.
+
+**Shared loan state:** the calculator tab owns the loan (`AppState`,
+unchanged). The ES tab reads it through `LoanCalcApp.getState()`; with no
+calculated loan it shows the existing "calculate first" message + a jump
+button to the calculator tab, and its controls are dimmed. The SS tab runs
+standalone; its write-back fills the main form, forces secured + advanced
+on, marks the shown summary stale (input/change events on the filled
+fields) and jumps to the calculator tab WITHOUT auto-calculating (the
+Flutter rule). `appCalculate` calls `window.refreshEsTab()` so the ES tab
+re-gates after every main calculation.
+
+**Tab-mode guards:** the ES/SS toggle switches are hidden + checked in
+the markup; their change handlers, `resetEarlySettlement` /
+`resetSelfSufficient` and `setEarlySettlementState` /
+`setSelfSufficientState` refuse an uncheck while `window.__betaTabsActive()`
+is true — the tab IS the section, so a restored "disabled" state must not
+collapse it.
+
+**Early settlement, Flutter look (no slider):** the month control is a
+stepper (− / "الشهر X من N" + date / +, long-press repeat mirroring the
+ux-features timing) writing the installment date into the hidden native
+input, so settlement always lands on an installment date and accrued
+interest is 0. Month defaults to 12 when the term allows, else the middle
+of the term. Derived values (interest saved, total paid) are summed in the
+UI layer from the schedule rows — the engine still returns only
+balance/fee/accrued/stamp/total, untouched.
+
+**Floating labels (`.float-field` / `.float-label`, app.css):** pure-CSS
+`:placeholder-shown` mechanism — empty + unfocused, the label sits inside
+the box at the inline start (where the value is typed; the app's inputs
+are start-aligned, so the label is NOT centered as in the Flutter
+screenshot, whose text is centered); on focus or when filled it floats to
+the top border (indigo, 11px, group background behind it); the placeholder
+is transparent until focus, when "أدخل القيمة" shows. Converted: the four
+main fields, admin-fees, stamp-rate, the ES fee field and the five SS
+fields. Not converted: date display fields (calendar buttons + autofit),
+the frequency trigger, the solve-for pills, the SS CD1 card inputs (dense
+12-col grid). The target field keeps `calcPlaceholder` ("النتيجة") so
+`:placeholder-shown` still tracks it; the "Calculated" badge moved inside
+the floating label.
+
+Round 11: ES/SS results panels share their desktop grid cell with an empty-state placeholder (`.results-placeholder`, desktop-only, hidden via `:has(...opacity-100)` once results exist) so the outputs column never appears/disappears; on mobile the placeholder is display:none and Calculate auto-scrolls the results into view (scroll-margin-top 5rem).
+
+Round 12: history entries carry `kind: "loan" | "ss"`; SS entries store `ssInputs` (getSelfSufficientState) + `ssSummary` and restore via setSelfSufficientState on the SS tab; legacy entries without kind are loans. Save is tab-aware (SS tab saves the offer, elsewhere the loan) and toasts instead of silently doing nothing when nothing is calculated.
