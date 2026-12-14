@@ -4016,12 +4016,12 @@ html.dark .app-beta-chip {
    name fits. */
 @media (max-width: 479px) {
     #iscore-dir-btn span { display: none; }
-    .app-beta-chip { font-size: 0.625rem; padding: 0.125rem 0.375rem; }
-    nav > div > div > div:first-child { gap: 0.375rem; }
+    .app-beta-chip { font-size: 0.5625rem; padding: 0.0625rem 0.3125rem; letter-spacing: 0; }
+    nav > div > div > div:first-child { gap: 0.25rem; }
     nav > div { padding-left: 0.5rem; padding-right: 0.5rem; }
-    nav img[alt="Logo"] { width: 1.75rem; height: 1.75rem; }
-    nav .btn-icon { width: 2rem; height: 2rem; min-width: 2rem; min-height: 2rem; }
-    nav [data-lang-key="appTitle"] { font-size: 0.9375rem; }
+    nav img[alt="Logo"] { width: 1.5rem; height: 1.5rem; }
+    nav .btn-icon { width: 1.875rem; height: 1.875rem; min-width: 1.875rem; min-height: 1.875rem; }
+    nav [data-lang-key="appTitle"] { font-size: 0.875rem; }
 }
 @media (min-width: 1024px) {
     .app-tab-btn { flex-direction: row; gap: 0.5rem; font-size: 0.875rem; padding: 0.5rem 1rem; }
