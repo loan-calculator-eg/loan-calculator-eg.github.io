@@ -177,6 +177,9 @@ main { padding-top: 0; }
     html.kb-open #install-button { display: none !important; }
     html.kb-open .back-to-top { display: none !important; }
     html.kb-open .iscore-disclaimer-card { display: none; }
+    /* Round 35: search-type fields keep the plain field look. */
+    input[type="search"] { appearance: none; -webkit-appearance: none; -moz-appearance: none; }
+    input[type="search"]::-webkit-search-cancel-button { display: none; }
     /* Round 24: fixed field height (no shrink on focus) and the active
        target tint fills the whole field incl. under the notch. */
     .input-group.float-field { height: 3.25rem; min-height: 3.25rem; box-sizing: border-box; }
