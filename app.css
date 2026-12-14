@@ -178,8 +178,6 @@ main { padding-top: 0; }
     /* Round 24: fixed field height (no shrink on focus) and the active
        target tint fills the whole field incl. under the notch. */
     .input-group.float-field { height: 3.25rem; min-height: 3.25rem; box-sizing: border-box; }
-    .input-group.float-field.active-target { background-color: transparent; box-shadow: none; }
-    .input-group.float-field.active-target .float-notch { background-color: var(--active-target-bg); z-index: 0; }
     .input-group.float-field > input, .input-group.float-field > .stepper-btn, .input-group.float-field > .calc-badge { position: relative; z-index: 1; }
     .iscore-scroll-area {
         border: none;
@@ -527,6 +525,10 @@ html.dark .app-tooltip {
     background-color: var(--active-target-bg, #eef2ff);
     box-shadow: 0 0 0 1px var(--active-target-border, #6366f1);
 }
+/* Round 31: tint on the notch box at every size (notch starts 5px
+   above the wrapper; wrapper tint left a white strip on desktop). */
+.input-group.float-field.active-target { background-color: transparent; box-shadow: none; }
+.input-group.float-field.active-target .float-notch { background-color: var(--active-target-bg); z-index: 0; }
 
 .input-group.active-target input[type="text"] {
     font-weight: 700;
@@ -4470,14 +4472,5 @@ html.dark .es-month-hint { color: #9ca3af; }
     #es-results-placeholder { margin-top: 0; }
     #self-sufficient-results .bg-green-50 { margin-top: 0; }
 }
-/* #15: donut tooltip + centre crossfade. */
-.donut-tip {
-    position: absolute; z-index: 20; pointer-events: none;
-    transform: translate(-50%, -130%);
-    background: var(--tip-bg); color: #f8fafc;
-    font-size: 0.72rem; font-weight: 600; white-space: nowrap;
-    padding: 0.3rem 0.55rem; border-radius: 0.5rem;
-    opacity: 0; transition: opacity 150ms ease;
-}
-.donut-tip.visible { opacity: 1; }
+/* #15: donut centre crossfade. */
 [id$="_center"] { transition: opacity 90ms ease; }

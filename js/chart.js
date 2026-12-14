@@ -193,7 +193,6 @@ function drawChart(principal, interest, lang, animate = true) {
                         </path>` : ''}
                     </g>
                 </svg>
-                <div id="${uid}_tip" class="donut-tip" role="tooltip"></div>
                 <!-- Center Metric HUD -->
                 <div id="${uid}_center" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
                     <span id="${uid}_clabel" class="text-[10px] sm:text-xs uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400">${tLabel}</span>
@@ -363,7 +362,6 @@ function drawChart(principal, interest, lang, animate = true) {
     // centre crossfades instead of snapping.
     let _hoverTarget = null;
     let _clearTimer = null;
-    const tip = document.getElementById(`${uid}_tip`);
     function setCenter(label, amt, pct) {
         // Text swaps at once; the CSS opacity transition on the
         // centre softens it (a delayed swap read as lag).
@@ -372,12 +370,6 @@ function drawChart(principal, interest, lang, animate = true) {
         if (cs) cs.textContent = pct;
         fitCenterValue();
     }
-    function showTip(text) {
-        if (!tip) return;
-        tip.textContent = text;
-        tip.classList.add('visible');
-    }
-    function hideTip() { if (tip) tip.classList.remove('visible'); }
     function setHover(target) {
         if (_clearTimer) { clearTimeout(_clearTimer); _clearTimer = null; }
         if (_hoverTarget === target) return;
@@ -418,7 +410,6 @@ function drawChart(principal, interest, lang, animate = true) {
 
     function clearHoverNow() {
         _hoverTarget = null;
-        hideTip();
         if (sp) {
             sp.classList.remove('hovered', 'dimmed');
             sp.style.transform = '';
@@ -468,14 +459,6 @@ function drawChart(principal, interest, lang, animate = true) {
         li.onmouseleave = clearHover;
     }
 
-    const visualEl = container.querySelector('.donut-visual');
-    if (visualEl && tip) {
-        visualEl.addEventListener('mousemove', (e) => {
-            const r = visualEl.getBoundingClientRect();
-            tip.style.left = (e.clientX - r.left) + 'px';
-            tip.style.top = (e.clientY - r.top) + 'px';
-        });
-    }
 
     // Safety fallbacks: guarantee hover state never sticks when cursor exits chart area
     const chartWrapper = container.querySelector('.donut-chart-container');

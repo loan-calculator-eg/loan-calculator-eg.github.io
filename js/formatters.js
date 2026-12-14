@@ -18,7 +18,11 @@ function formatCurrencyInput(input) {
     }
     
     let oldVal = input.value;
-    let raw = oldVal.replace(/[^0-9.]/g, '');
+    // Round 31: normalize Arabic-Indic digits/separators first
+    // (same as safeParseFloat), else ١٠٠٠٠٠ strips to empty.
+    let raw = oldVal.replace(/٬/g, '').replace(/٫/g, '.')
+        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+        .replace(/[^0-9.]/g, '');
 
     const parts = raw.split('.');
     if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
