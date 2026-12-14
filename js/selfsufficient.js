@@ -17,6 +17,11 @@
     let _ssLastSolution = null;
     let _ssLastInputs = null;
 
+    /** Beta tabs: the ES/SS sections live in tabs, not behind toggles. */
+    function _ssInTabs() {
+        return !!(typeof window.__betaTabsActive === 'function' && window.__betaTabsActive());
+    }
+
     function getSsLang() {
         return _ssAppState?.lang || document.documentElement.lang || localStorage.getItem('language') || 'en';
     }
@@ -373,21 +378,21 @@ function renderSsCd1List(newIdToAnimate = null) {
             <!-- Row 1: Core Financial Values with Dedicated Field Labels -->
             <div class="grid grid-cols-12 gap-2 items-end">
                 <div class="col-span-5 min-w-0">
-                    <label class="block text-[10.5px] sm:text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1 whitespace-nowrap truncate" data-lang-key="colHeaderNominal" data-lang-title="collateralNominalLabel" title="${t(lang, 'collateralNominalLabel')}">${t(lang, 'colHeaderNominal')}</label>
-                    <div class="input-group h-10 px-2 flex items-center">
-                        <input type="text" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text ss-cd-amount autofit-input p-0 text-center tracking-tight" data-id="${cd.id}" data-autofit="true" data-autofit-max="14" data-autofit-min="10.5" placeholder="100,000" aria-label="${t(lang, 'collateralNominalLabel')}" title="${t(lang, 'collateralNominalLabel')}">
+                    <div class="input-group float-field h-10 px-2 flex items-center">
+                        <input type="search" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text ss-cd-amount autofit-input p-0 text-center tracking-tight" data-id="${cd.id}" data-autofit="true" data-autofit-max="14" data-autofit-min="10.5" placeholder="100,000" aria-label="${t(lang, 'collateralNominalLabel')}" title="${t(lang, 'collateralNominalLabel')}">
+                        <label class="float-label"><span data-lang-key="colHeaderNominal">${t(lang, 'colHeaderNominal')}</span></label>
                     </div>
                 </div>
                 <div class="col-span-4 min-w-0">
-                    <label class="block text-[10.5px] sm:text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1 whitespace-nowrap truncate" data-lang-key="colHeaderRedemption" data-lang-title="collateralRedemptionLabel" title="${t(lang, 'collateralRedemptionLabel')}">${t(lang, 'colHeaderRedemption')}</label>
-                    <div class="input-group h-10 px-2 flex items-center">
-                        <input type="text" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text ss-cd-redemption autofit-input p-0 text-center tracking-tight" data-id="${cd.id}" data-autofit="true" data-autofit-max="14" data-autofit-min="10.5" placeholder="90,000" aria-label="${t(lang, 'collateralRedemptionLabel')}" title="${t(lang, 'collateralRedemptionLabel')}">
+                    <div class="input-group float-field h-10 px-2 flex items-center">
+                        <input type="search" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text ss-cd-redemption autofit-input p-0 text-center tracking-tight" data-id="${cd.id}" data-autofit="true" data-autofit-max="14" data-autofit-min="10.5" placeholder="90,000" aria-label="${t(lang, 'collateralRedemptionLabel')}" title="${t(lang, 'collateralRedemptionLabel')}">
+                        <label class="float-label"><span data-lang-key="colHeaderRedemption">${t(lang, 'colHeaderRedemption')}</span></label>
                     </div>
                 </div>
                 <div class="col-span-3 min-w-0">
-                    <label class="block text-[10.5px] sm:text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1 whitespace-nowrap truncate" data-lang-key="colHeaderRate" data-lang-title="collateralRateLabel" title="${t(lang, 'collateralRateLabel')}">${t(lang, 'colHeaderRate')}</label>
-                    <div class="input-group h-10 px-2 flex items-center">
-                        <input type="text" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text ss-cd-rate autofit-input p-0 text-center tracking-tight" data-id="${cd.id}" data-autofit="true" data-autofit-max="14" data-autofit-min="10.5" placeholder="19.0" aria-label="${t(lang, 'colHeaderRate')}" title="${t(lang, 'colHeaderRate')}">
+                    <div class="input-group float-field h-10 px-2 flex items-center">
+                        <input type="search" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text ss-cd-rate autofit-input p-0 text-center tracking-tight" data-id="${cd.id}" data-autofit="true" data-autofit-max="14" data-autofit-min="10.5" placeholder="19.0" aria-label="${t(lang, 'colHeaderRate')}" title="${t(lang, 'colHeaderRate')}">
+                        <label class="float-label"><span data-lang-key="colHeaderRate">${t(lang, 'colHeaderRate')}</span></label>
                     </div>
                 </div>
             </div>
@@ -396,9 +401,9 @@ function renderSsCd1List(newIdToAnimate = null) {
             <!-- Row 2: Date Fields with Dedicated Field Labels -->
             <div class="pt-2 border-t border-green-100/80 dark:border-green-900/40 grid grid-cols-12 gap-2 items-end">
                 <div class="col-span-6">
-                    <label class="block text-[10.5px] sm:text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1 whitespace-nowrap truncate" data-lang-key="maturityDateLabel">${t(lang, 'maturityDateLabel')}</label>
-                    <div class="input-group relative h-10 px-2 flex items-center" title="${t(lang, 'maturityDateLabel')}">
-                        <input type="text" inputmode="numeric" dir="ltr" class="text-input text-xs sm:text-sm font-medium flex-1 min-w-0 select-text z-10 ss-cd-maturity-display autofit-input p-0 w-full tracking-tight" data-id="${cd.id}" data-autofit="true" data-autofit-max="13" data-autofit-min="10" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off" aria-label="${t(lang, 'maturityDateLabel')}" title="${t(lang, 'maturityDateLabel')}">
+                    <div class="input-group relative float-field h-10 px-2 flex items-center" title="${t(lang, 'maturityDateLabel')}">
+                        <input type="search" inputmode="numeric" dir="ltr" class="text-input text-xs sm:text-sm font-medium flex-1 min-w-0 select-text z-10 ss-cd-maturity-display autofit-input p-0 w-full tracking-tight" data-id="${cd.id}" data-autofit="true" data-autofit-max="13" data-autofit-min="10" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off" aria-label="${t(lang, 'maturityDateLabel')}" title="${t(lang, 'maturityDateLabel')}">
+                        <label class="float-label"><span data-lang-key="maturityDateLabel">${t(lang, 'maturityDateLabel')}</span></label>
                         <button type="button" class="ss-cd-maturity-picker-btn absolute end-1 top-1 bottom-1 w-8 flex items-center justify-center cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md z-20 transition-colors" data-id="${cd.id}" aria-label="Open maturity date picker">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="text-gray-400 pointer-events-none" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -408,9 +413,9 @@ function renderSsCd1List(newIdToAnimate = null) {
                     </div>
                 </div>
                 <div class="col-span-6">
-                    <label class="block text-[10.5px] sm:text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1 whitespace-nowrap truncate" data-lang-key="nextCouponDateLabel">${t(lang, 'nextCouponDateLabel')}</label>
-                    <div class="input-group relative h-10 px-2 flex items-center" title="${t(lang, 'nextCouponDateLabel')}">
-                        <input type="text" inputmode="numeric" dir="ltr" class="text-input text-xs sm:text-sm font-medium flex-1 min-w-0 select-text z-10 ss-cd-date-display autofit-input p-0 w-full tracking-tight" data-id="${cd.id}" data-autofit="true" data-autofit-max="13" data-autofit-min="10" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off" aria-label="${t(lang, 'nextCouponDateLabel')}" title="${t(lang, 'nextCouponDateLabel')}">
+                    <div class="input-group relative float-field h-10 px-2 flex items-center" title="${t(lang, 'nextCouponDateLabel')}">
+                        <input type="search" inputmode="numeric" dir="ltr" class="text-input text-xs sm:text-sm font-medium flex-1 min-w-0 select-text z-10 ss-cd-date-display autofit-input p-0 w-full tracking-tight" data-id="${cd.id}" data-autofit="true" data-autofit-max="13" data-autofit-min="10" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off" aria-label="${t(lang, 'nextCouponDateLabel')}" title="${t(lang, 'nextCouponDateLabel')}">
+                        <label class="float-label"><span data-lang-key="nextCouponDateLabel">${t(lang, 'nextCouponDateLabel')}</span></label>
                         <button type="button" class="ss-cd-picker-btn absolute end-1 top-1 bottom-1 w-8 flex items-center justify-center cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md z-20 transition-colors" data-id="${cd.id}" aria-label="Open date picker">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="text-gray-400 pointer-events-none" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -647,65 +652,14 @@ function initSelfSufficient(appState, dateInputs, formInputs, animateToggleBounc
     _ssFormInputs = formInputs;
     _ssAppCalculate = appCalculateFn;
 
-    // --- Toggle expand/collapse ---
-    const ssToggle = document.getElementById('self-sufficient-toggle');
-    if (ssToggle) {
-        const ssSection = document.getElementById('self-sufficient-section');
-        ssToggle.addEventListener('change', (e) => {
-            haptic('medium');
-            animateToggleBounce(e.target);
-
-            if (e.target.checked) {
-                // 1. Ensure loan type is secured (as SS mode requires secured collateral)
-                window.setLoanType('secured', { immediate: true });
-
-                // 2. Expand immediately with 300ms animation (identical to early-settlement & advanced-section)
-                ssSection.classList.remove('max-h-0', 'opacity-0');
-                const targetHeight = Math.max(ssSection.scrollHeight, 900);
-                ssSection.style.maxHeight = (targetHeight + 200) + 'px';
-                ssSection.classList.add('opacity-100');
-                requestAnimationFrame(() => {
-                    autoFitAllInputs(ssSection);
-                });
-
-                // Allow dynamic growth after transition completes without setting 'none' (which breaks close transitions)
-                setTimeout(() => {
-                    if (ssToggle.checked) {
-                        ssSection.style.maxHeight = '4000px';
-                    }
-                }, 350);
-
-                // 3. Smoothly scroll directly to the Self-Sufficient mode card & input fields
-                const targetCard = ssSection.closest('.rounded-xl') || ssSection;
-                const doScroll = () => {
-                    const navEl = document.querySelector('nav');
-                    const navH = navEl ? navEl.offsetHeight : 64;
-                    const toastEl = document.getElementById('message-box');
-                    const toastVisible = toastEl && !toastEl.classList.contains('hidden') && toastEl.classList.contains('opacity-100');
-                    const toastBottom = toastVisible ? toastEl.getBoundingClientRect().bottom + 8 : 0;
-                    const clearance = Math.max(navH + 12, toastBottom);
-
-                    const targetTop = targetCard.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop);
-                    const scrollDest = Math.max(0, targetTop - clearance);
-
-                    targetCard.style.scrollMarginTop = clearance + 'px';
-                    window.scrollTo({ top: scrollDest, behavior: 'smooth' });
-                };
-
-                // Trigger scroll immediately and re-anchor as layout finishes rendering
-                requestAnimationFrame(doScroll);
-                setTimeout(doScroll, 100);
-                setTimeout(doScroll, 320);
-            } else {
-                // Smooth Close Animation:
-                // Lock exact scrollHeight in pixels so CSS can interpolate down to 0
-                ssSection.style.maxHeight = ssSection.scrollHeight + 'px';
-                void ssSection.offsetHeight; // Force reflow
-                ssSection.classList.add('max-h-0', 'opacity-0');
-                ssSection.style.maxHeight = '0px';
-                ssSection.classList.remove('opacity-100');
-            }
-        });
+    // Round 2 (#11): no toggle any more — the section is always open
+    // (the tab IS the section), with no height cap (the old 4000px cap
+    // was a guess that could clip the results — round 2 #15).
+    const ssSection = document.getElementById('self-sufficient-section');
+    if (ssSection) {
+        ssSection.classList.remove('max-h-0', 'opacity-0');
+        ssSection.style.maxHeight = 'none';
+        ssSection.classList.add('opacity-100');
     }
 
     // --- Calc button ---
@@ -714,6 +668,27 @@ function initSelfSufficient(appState, dateInputs, formInputs, animateToggleBounc
         ssCalcBtn.addEventListener('click', () => {
             haptic('light');
             updateSelfSufficient(true);
+            // Round 11 (#14): on mobile the offer sits below the
+            // form — bring it into view after Calculate.
+            if (window.innerWidth < 1024) {
+                const p = document.getElementById('self-sufficient-results');
+                if (p && p.classList.contains('opacity-100')) {
+                    setTimeout(() => p.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+                }
+            }
+        });
+    }
+
+    // --- "View in calculator" button (round 2 #18): the only tab jump
+    // left — SS Calculate itself stays on the SS tab now. Round 10:
+    // the write-back into the main calculator happens HERE, on the
+    // user's explicit press, not on SS Calculate. ---
+    const ssGoBtn = document.getElementById('ss-go-to-calculator');
+    if (ssGoBtn) {
+        ssGoBtn.addEventListener('click', () => {
+            haptic('light');
+            writeSsSolutionToCalculator();
+            if (typeof window.switchAppTab === 'function') window.switchAppTab('calculator');
         });
     }
 
@@ -951,9 +926,12 @@ function initSelfSufficient(appState, dateInputs, formInputs, animateToggleBounc
  * Core self-sufficient calculation and UI update.
  */
 function updateSelfSufficient(showError = false) {
-    // v2.9.18 (#31): guard the toggle read — a missing element used to throw.
-    const ssToggleEl = document.getElementById('self-sufficient-toggle');
-    if (!ssToggleEl || !ssToggleEl.checked) return;
+    // Round 2 (#11): in tab mode the section is always on (the toggle
+    // is gone). In main mode a missing toggle used to throw (v2.9.18).
+    if (!_ssInTabs()) {
+        const ssToggleEl = document.getElementById('self-sufficient-toggle');
+        if (!ssToggleEl || !ssToggleEl.checked) return;
+    }
     if (updateSelfSufficient._fromSolver) return;
 
     const ssResults = document.getElementById('self-sufficient-results');
@@ -1104,6 +1082,10 @@ function updateSelfSufficient(showError = false) {
     // 4. Save state & Display results
     solution.maxCd1Rate = maxCd1Rate;
     _ssLastSolution = solution;
+    // Round 12 (#10): a calculated SS offer can be saved to history
+    // even when no main loan exists yet.
+    const saveBtn = document.getElementById('save-button');
+    if (saveBtn) saveBtn.disabled = false;
     _ssLastInputs = {
         validCd1s,
         maxCd1Rate,
@@ -1115,9 +1097,9 @@ function updateSelfSufficient(showError = false) {
     };
     clearSsStale();
 
-    if (ssResults) {
-        setPanelVisible(ssResults, true, { mode: 'inline' });
-    }
+    // Round 9: the panel is shown (measured) only AFTER the offer is
+    // filled below — two rows unhide while filling, and measuring here
+    // came out 1-2 rows short, clipping the "View in calculator" button.
     if (ssError) ssError.classList.add('hidden');
 
     // v2.9.18 (#31): set a result display's text only if it exists.
@@ -1127,6 +1109,7 @@ function updateSelfSufficient(showError = false) {
     };
 
     setSsText('ss-gross-loan-display', fmt(solution.grossLoan));
+    setSsText('ss-loan-rate-display', loanRate.toFixed(2) + '%');
 
     // Collateral Hold Amount for single CD1
     const holdRow = document.getElementById('ss-hold-amount-row');
@@ -1145,7 +1128,8 @@ function updateSelfSufficient(showError = false) {
         }
     }
 
-    setSsText('ss-td2-display', fmt(solution.td2));
+    setSsText('ss-cd1-display', fmt(validCd1s.reduce((sum, c) => sum + (c.amount || 0), 0)) + ' (' + maxCd1Rate.toFixed(2) + '%)');
+    setSsText('ss-td2-display', fmt(solution.td2) + ' (' + td2R.toFixed(2) + '%)');
     setSsText('ss-term-display', loanPeriod + t(getSsLang(), 'monthsUnitWord'));
     setSsText('ss-admin-fees-display', fmt(solution.adminFeesAmount));
 
@@ -1185,54 +1169,91 @@ function updateSelfSufficient(showError = false) {
     const vsLabel = t(getSsLang(), 'vsLabel');
     document.getElementById('ss-effective-rate-display').textContent = solution.effectiveRate.toFixed(2) + '%  (' + vsLabel + ' ' + maxCd1Rate.toFixed(2) + '%)';
 
-    // 5. Auto-fill gross loan into main calculator when user clicked SS Calculate button
-    if (showError) {
-        _ssFormInputs.rate.value = String(loanRate);
-        _ssFormInputs.period.value = String(loanPeriod);
+    // Round 9: measure here, once the offer is fully rendered (both
+    // conditional rows have their final state), so maxHeight fits.
+    if (ssResults) {
+        setPanelVisible(ssResults, true, { mode: 'inline' });
+    }
 
-        const ssBDNativeSync = document.getElementById('ss-booking-date-native');
-        if (ssBDNativeSync && ssBDNativeSync.value && _ssDateInputs.startNative) {
-            _ssDateInputs.startNative.value = ssBDNativeSync.value;
-            _ssDateInputs.startNative.dispatchEvent(new Event('change'));
-        }
-        const currentAmount = safeParseFloat(_ssFormInputs.amount.value);
-        if (currentAmount !== solution.grossLoan) {
-            _ssFormInputs.amount.value = String(solution.grossLoan);
-            formatCurrencyInput(_ssFormInputs.amount);
-        }
+    // 5. Round 10: SS Calculate does NOT write back into the main
+    // calculator any more — the calculator takes the SS data only
+    // when the user presses "View in calculator"
+    // (writeSsSolutionToCalculator below, wired to that button). The
+    // old write-back also marked the main summary stale on every SS
+    // Calculate, which made the fresh offer's copy/print carry the
+    // stale warning (#15). Non-tab mode keeps its scroll-to-offer.
+    if (showError && ssResults && !_ssInTabs()) {
+        const doScroll = () => {
+            const navEl = document.querySelector('nav');
+            const navH  = navEl ? navEl.offsetHeight : 0;
+            const toastEl = document.getElementById('message-box');
+            const toastVisible = toastEl && !toastEl.classList.contains('hidden') && toastEl.classList.contains('opacity-100');
+            const toastBottom = toastVisible ? toastEl.getBoundingClientRect().bottom + 8 : 0;
+            const clearance = Math.max(navH + 8, toastBottom);
+            const top = ssResults.getBoundingClientRect().top + window.scrollY - clearance;
+            window.scrollTo({ top, behavior: 'smooth' });
+        };
+        setTimeout(doScroll, 300);
+    }
+}
 
-        // Auto-fill CD1 into main collaterals table
-        window.setMainCollateralsFromCd1(validCd1s);
+/**
+ * Round 10: write the last SS solution into the main calculator.
+ * Called ONLY from the "View in calculator" button — SS Calculate
+ * itself just renders the offer, so no data moves until the user
+ * asks for it. Fills the form WITHOUT auto-calculating (the Flutter
+ * rule); the dispatched input/change mark the shown summary stale
+ * until Calculate is pressed there.
+ */
+function writeSsSolutionToCalculator() {
+    if (!_ssLastSolution || !_ssLastInputs || !_ssFormInputs) return;
+    const solution = _ssLastSolution;
+    const loanRate = _ssLastInputs.loanRate;
+    const loanPeriod = _ssLastInputs.loanPeriod;
+    const validCd1s = _ssLastInputs.validCd1s;
+    const adminFees = safeParseFloat(document.getElementById('ss-admin-fees')?.value) || 0;
+    const stampRate = safeParseFloat(document.getElementById('ss-stamp-rate')?.value) || 0;
 
-        updateSelfSufficient._fromSolver = true;
-        try {
-            const mainAdminFees = document.getElementById('admin-fees');
-            const mainStampRate = document.getElementById('stamp-rate');
-            if (mainAdminFees) mainAdminFees.value = adminFees > 0 ? String(adminFees) : '';
-            if (mainStampRate) mainStampRate.value = stampRate > 0 ? String(stampRate) : '';
-            const advToggle = document.getElementById('advanced-toggle');
-            if (advToggle && !advToggle.checked) {
-                advToggle.checked = true;
-                advToggle.dispatchEvent(new Event('change'));
-            }
-            _ssAppCalculate();
-        } finally {
-            updateSelfSufficient._fromSolver = false;
-        }
+    // The SS solution needs a secured loan.
+    if (typeof window.setLoanType === 'function') {
+        window.setLoanType('secured', { immediate: true });
+    }
+    _ssFormInputs.rate.value = String(loanRate);
+    _ssFormInputs.period.value = String(loanPeriod);
 
-        if (ssResults) {
-            const doScroll = () => {
-                const navEl = document.querySelector('nav');
-                const navH  = navEl ? navEl.offsetHeight : 0;
-                const toastEl = document.getElementById('message-box');
-                const toastVisible = toastEl && !toastEl.classList.contains('hidden') && toastEl.classList.contains('opacity-100');
-                const toastBottom = toastVisible ? toastEl.getBoundingClientRect().bottom + 8 : 0;
-                const clearance = Math.max(navH + 8, toastBottom);
-                const top = ssResults.getBoundingClientRect().top + window.scrollY - clearance;
-                window.scrollTo({ top, behavior: 'smooth' });
-            };
-            setTimeout(doScroll, 300);
+    const ssBDNativeSync = document.getElementById('ss-booking-date-native');
+    if (ssBDNativeSync && ssBDNativeSync.value && _ssDateInputs && _ssDateInputs.startNative) {
+        _ssDateInputs.startNative.value = ssBDNativeSync.value;
+        _ssDateInputs.startNative.dispatchEvent(new Event('change'));
+    }
+    const currentAmount = safeParseFloat(_ssFormInputs.amount.value);
+    if (currentAmount !== solution.grossLoan) {
+        _ssFormInputs.amount.value = String(solution.grossLoan);
+        formatCurrencyInput(_ssFormInputs.amount);
+    }
+
+    // Auto-fill CD1 into main collaterals table
+    window.setMainCollateralsFromCd1(validCd1s);
+
+    updateSelfSufficient._fromSolver = true;
+    try {
+        const mainAdminFees = document.getElementById('admin-fees');
+        const mainStampRate = document.getElementById('stamp-rate');
+        if (mainAdminFees) mainAdminFees.value = adminFees > 0 ? String(adminFees) : '';
+        if (mainStampRate) mainStampRate.value = stampRate > 0 ? String(stampRate) : '';
+        const advToggle = document.getElementById('advanced-toggle');
+        if (advToggle && !advToggle.checked) {
+            advToggle.checked = true;
+            advToggle.dispatchEvent(new Event('change'));
         }
+        [_ssFormInputs.amount, _ssFormInputs.rate, _ssFormInputs.period].forEach((el) => {
+            if (!el) return;
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        showToast(t(getSsLang(), 'ssWriteBackDone'), 'success');
+    } finally {
+        updateSelfSufficient._fromSolver = false;
     }
 }
 
@@ -1291,12 +1312,13 @@ function resetSelfSufficient(keepExpanded = false) {
     if (holdRow) holdRow.classList.add('hidden');
 
     const ssToggle = document.getElementById('self-sufficient-toggle');
-    if (!keepExpanded && ssToggle && ssToggle.checked) {
+    // Beta tabs: never collapse the section (the tab IS the section).
+    if (!keepExpanded && ssToggle && ssToggle.checked && !_ssInTabs()) {
         ssToggle.checked = false;
         ssToggle.dispatchEvent(new Event('change'));
     }
 
-    ['ss-gross-loan-display', 'ss-td2-display', 'ss-monthly-interest-display',
+    ['ss-gross-loan-display', 'ss-loan-rate-display', 'ss-td2-display', 'ss-monthly-interest-display',
         'ss-installment-display', 'ss-monthly-surplus-display', 'ss-total-stamp-display',
         'ss-admin-fees-display', 'ss-total-tds-display', 'ss-simple-alt-display',
         'ss-net-benefit-display', 'ss-effective-rate-display', 'ss-term-display',
@@ -1320,9 +1342,9 @@ function resetSelfSufficient(keepExpanded = false) {
 
 
 function getSelfSufficientState() {
-    const toggle = document.getElementById('self-sufficient-toggle');
     return {
-        enabled: !!(toggle && toggle.checked),
+        // Round 2 (#11): no toggle — the section is always on in tab mode.
+        enabled: _ssInTabs() ? true : !!(document.getElementById('self-sufficient-toggle')?.checked),
         cd1List: ssCd1List.map(c => ({ ...c })),
         td2Rate: document.getElementById('td2-rate')?.value || '',
         cd2DateISO: document.getElementById('ss-cd2-interest-date-native')?.value || '',
@@ -1339,7 +1361,6 @@ function setSelfSufficientState(state) {
         resetSelfSufficient(false);
         return;
     }
-    const toggle = document.getElementById('self-sufficient-toggle');
     if (Array.isArray(state.cd1List) && state.cd1List.length > 0) {
         ssCd1List = state.cd1List.map((c, idx) => ({
             id: idx + 1,
@@ -1386,13 +1407,6 @@ function setSelfSufficientState(state) {
     renderSsCd1List();
     updateTenorAdvisoryAndMatchButton(parseInt(state.loanPeriod) || 36);
 
-    if (toggle) {
-        const shouldCheck = !!state.enabled;
-        if (toggle.checked !== shouldCheck) {
-            toggle.checked = shouldCheck;
-            toggle.dispatchEvent(new Event('change'));
-        }
-    }
     if (state.enabled) {
         updateSelfSufficient(false);
     } else {
