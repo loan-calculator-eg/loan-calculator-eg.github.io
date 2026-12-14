@@ -121,21 +121,21 @@
                 <!-- Inputs Row: 3 Columns with Dedicated Field Labels -->
                 <div class="grid grid-cols-12 gap-2 items-end">
                     <div class="col-span-5 min-w-0">
-                        <label class="block text-[10.5px] sm:text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1 whitespace-nowrap truncate" data-lang-key="colHeaderNominal" data-lang-title="collateralNominalLabel" title="${t(lang, 'collateralNominalLabel')}">${t(lang, 'colHeaderNominal')}</label>
-                        <div class="input-group py-1 px-1.5">
-                            <input type="text" dir="ltr" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text col-amount-input autofit-input p-0 text-center tracking-tight" data-id="${col.id}" data-col-index="${colIndex}" data-autofit="true" data-autofit-max="14" data-autofit-min="10" data-lang-aria-label="collateralNominalLabel" data-lang-title="collateralNominalLabel" placeholder="100,000" aria-label="${t(lang, 'collateralNominalLabel')} (${colItemName})" title="${t(lang, 'collateralNominalLabel')} (${colItemName})">
+                        <div class="input-group float-field py-1 px-1.5">
+                            <input type="search" dir="ltr" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text col-amount-input autofit-input p-0 text-center tracking-tight" data-id="${col.id}" data-col-index="${colIndex}" data-autofit="true" data-autofit-max="14" data-autofit-min="10" data-lang-aria-label="collateralNominalLabel" data-lang-title="collateralNominalLabel" placeholder="100,000" aria-label="${t(lang, 'collateralNominalLabel')} (${colItemName})" title="${t(lang, 'collateralNominalLabel')} (${colItemName})">
+                            <label class="float-label"><span data-lang-key="colHeaderNominal">${t(lang, 'colHeaderNominal')}</span></label>
                         </div>
                     </div>
                     <div class="col-span-4 min-w-0">
-                        <label class="block text-[10.5px] sm:text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1 whitespace-nowrap truncate" data-lang-key="colHeaderRedemption" data-lang-title="collateralRedemptionLabel" title="${t(lang, 'collateralRedemptionLabel')}">${t(lang, 'colHeaderRedemption')}</label>
-                        <div class="input-group py-1 px-1.5">
-                            <input type="text" dir="ltr" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text col-redemption-input autofit-input p-0 text-center tracking-tight" data-id="${col.id}" data-col-index="${colIndex}" data-autofit="true" data-autofit-max="14" data-autofit-min="10" data-lang-aria-label="collateralRedemptionLabel" data-lang-title="collateralRedemptionLabel" placeholder="90,000" aria-label="${t(lang, 'collateralRedemptionLabel')} (${colItemName})" title="${t(lang, 'collateralRedemptionLabel')} (${colItemName})">
+                        <div class="input-group float-field py-1 px-1.5">
+                            <input type="search" dir="ltr" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text col-redemption-input autofit-input p-0 text-center tracking-tight" data-id="${col.id}" data-col-index="${colIndex}" data-autofit="true" data-autofit-max="14" data-autofit-min="10" data-lang-aria-label="collateralRedemptionLabel" data-lang-title="collateralRedemptionLabel" placeholder="90,000" aria-label="${t(lang, 'collateralRedemptionLabel')} (${colItemName})" title="${t(lang, 'collateralRedemptionLabel')} (${colItemName})">
+                            <label class="float-label"><span data-lang-key="colHeaderRedemption">${t(lang, 'colHeaderRedemption')}</span></label>
                         </div>
                     </div>
                     <div class="col-span-3 min-w-0">
-                        <label class="block text-[10.5px] sm:text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1 whitespace-nowrap truncate" data-lang-key="colHeaderRate" data-lang-title="collateralRateLabel" title="${t(lang, 'collateralRateLabel')}">${t(lang, 'colHeaderRate')}</label>
-                        <div class="input-group py-1 px-1.5">
-                            <input type="text" dir="ltr" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text col-rate-input autofit-input p-0 text-center tracking-tight" data-id="${col.id}" data-col-index="${colIndex}" data-autofit="true" data-autofit-max="14" data-autofit-min="10" data-lang-aria-label="collateralRateLabel" data-lang-title="collateralRateLabel" placeholder="19.0" aria-label="${t(lang, 'collateralRateLabel')} (${colItemName})" title="${t(lang, 'collateralRateLabel')} (${colItemName})">
+                        <div class="input-group float-field py-1 px-1.5">
+                            <input type="search" dir="ltr" inputmode="decimal" class="text-input text-xs sm:text-sm font-semibold select-text col-rate-input autofit-input p-0 text-center tracking-tight" data-id="${col.id}" data-col-index="${colIndex}" data-autofit="true" data-autofit-max="14" data-autofit-min="10" data-lang-aria-label="collateralRateLabel" data-lang-title="collateralRateLabel" placeholder="19.0" aria-label="${t(lang, 'collateralRateLabel')} (${colItemName})" title="${t(lang, 'collateralRateLabel')} (${colItemName})">
+                            <label class="float-label"><span data-lang-key="colHeaderRate">${t(lang, 'colHeaderRate')}</span></label>
                         </div>
                     </div>
                 </div>
@@ -570,10 +570,17 @@
         const isQuarterly = accrualBasis === 'quarterly';
         const periodicInstallment = lastM; // Installment is already per-period (monthly or quarterly)
 
-        if (!hasCollateral || periodicInstallment <= 0) {
+        // Round 10 (#2): the card (and its covered-by-interest amount)
+        // shows as soon as the inputs complete — collaterals + rate +
+        // period — without waiting for the first Calculate, so the
+        // user can read/use that amount while filling the form. Before
+        // an installment exists, the installment/net boxes dash out.
+        const selfP = calculateSelfCoveringLoanAmount();
+        if (!hasCollateral || (periodicInstallment <= 0 && selfP <= 0)) {
             card.classList.add('hidden');
             return;
         }
+        const hasInstallment = periodicInstallment > 0;
 
         let netDiff = totalPeriodicCdReturn - periodicInstallment;
         if (Math.abs(netDiff) < 0.005) {
@@ -604,16 +611,20 @@
         }
 
         if (cdReturnEl) cdReturnEl.textContent = '+' + displayFmt(totalPeriodicCdReturn);
-        if (loanInstEl) loanInstEl.textContent = '-' + displayFmt(periodicInstallment);
+        if (loanInstEl) loanInstEl.textContent = hasInstallment ? '-' + displayFmt(periodicInstallment) : '—';
         if (netDiffEl) {
-            netDiffEl.textContent = (isSurplus ? '+' : '') + displayFmt(netDiff);
-            netDiffEl.className = isSurplus
+            netDiffEl.textContent = hasInstallment ? (isSurplus ? '+' : '') + displayFmt(netDiff) : '—';
+            netDiffEl.className = !hasInstallment
+                ? 'font-black text-gray-400 dark:text-gray-500 text-xs sm:text-sm select-text'
+                : isSurplus
                 ? 'font-black text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm select-text'
                 : 'font-black text-red-600 dark:text-red-400 text-xs sm:text-sm select-text';
         }
 
         if (diffBoxEl) {
-            diffBoxEl.className = isSurplus
+            diffBoxEl.className = !hasInstallment
+                ? 'border border-gray-200 dark:border-gray-700 p-1.5 rounded-lg flex flex-col justify-between min-h-[44px]'
+                : isSurplus
                 ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 p-1.5 rounded-lg flex flex-col justify-between min-h-[44px]'
                 : 'cashflow-diff-deficit border p-1.5 rounded-lg flex flex-col justify-between min-h-[44px]';
         }
@@ -623,18 +634,19 @@
             badgeEl.className = isSurplus
                 ? 'text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
                 : 'cashflow-badge-deficit text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap';
+            badgeEl.classList.toggle('hidden', !hasInstallment);
         }
 
         if (explainEl) {
             explainEl.textContent = isSurplus
                 ? t(lang, 'cashflowSurplusExplain')
                 : t(lang, 'cashflowDeficitExplain');
+            explainEl.classList.toggle('hidden', !hasInstallment);
         }
 
-        // Self-covering reference loan amount
+        // Self-covering reference loan amount (selfP computed above)
         const selfRow = document.getElementById('cashflow-self-covering-row');
         const selfAmtEl = document.getElementById('cashflow-self-covering-amount');
-        const selfP = calculateSelfCoveringLoanAmount();
         if (selfRow && selfAmtEl && selfP > 0) {
             selfAmtEl.textContent = selfP.toLocaleString('en-US') + ' EGP';
             selfRow.classList.remove('hidden');
