@@ -522,6 +522,10 @@ function setText(id, value) {
                 validateInput(key);
                 // Refresh chip when rate or period changes (self-covering formula depends on them)
                 if (key === 'rate' || key === 'period') updateMaxLoanChip();
+                // Round 10 (#2): the cashflow card (incl. the
+                // covered-by-interest amount) refreshes live as the
+                // inputs complete — no Calculate needed to read it.
+                if (key === 'amount' || key === 'installment' || key === 'rate' || key === 'period') updateCollateralCashflow();
                 // v2.9.11: any edit dims the shown result (it no longer
                 // matches the inputs) — but the banner stays hidden
                 // while typing; it appears on change, below.
@@ -579,6 +583,31 @@ function setText(id, value) {
         if (stampRateInput) {
             bindPercentCap(stampRateInput, { useTitle: true, getLang: () => AppState.lang });
         }
+
+        // DBR inputs (round 8): money amounts — comma-format like the loan
+        // amount field, and any edit dims the shown result (same as the
+        // core fields). They are optional and never feed the loan math.
+        const updateDbrAllowedHint = () => {
+            const hint = document.getElementById('dbr-allowed-hint');
+            if (!hint) return;
+            const income = safeParseFloat(document.getElementById('dbr-income')?.value) || 0;
+            const obligations = safeParseFloat(document.getElementById('dbr-obligations')?.value) || 0;
+            if (income <= 0) { hint.classList.add('hidden'); return; }
+            const allowed = income * 0.5 - obligations;
+            hint.textContent = allowed > 0
+                ? t(AppState.lang, 'dbrAllowedHint').replace('{amount}', Math.floor(allowed).toLocaleString('en-US'))
+                : t(AppState.lang, 'dbrAllowedNone');
+            hint.classList.toggle('text-red-500', allowed <= 0);
+            hint.classList.remove('hidden');
+        };
+        window.updateDbrAllowedHint = updateDbrAllowedHint;
+        ['dbr-income', 'dbr-obligations'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('input', () => { formatCurrencyInput(el); markResultStale(false); updateDbrAllowedHint(); });
+            el.addEventListener('change', () => { markResultStale(); });
+        });
+        updateDbrAllowedHint();
     }
 
     function setupDateInputListeners() {
@@ -718,7 +747,9 @@ function setText(id, value) {
             haptic('light');
             const isAdv = document.getElementById('advanced-toggle')?.checked;
             const schedCont = document.getElementById('schedule-container');
-            if (schedCont.classList.contains('hidden')) {
+            // Round 10 (#7): explicit synchronous state (see ui.js) —
+            // the hidden class only lands after the close animation.
+            if (schedCont.dataset.open !== '1') {
                 showScheduleUI(AppState.schedule.rows, AppState.lang, true, isAdv);
             } else {
                 closeScheduleUI();
@@ -786,6 +817,9 @@ function setText(id, value) {
                     ? t(AppState.lang, 'quarterlyInstallmentLabel')
                     : t(AppState.lang, 'monthlyInstallmentLabel');
                 text += `${heroLabel}: ${displayFmt(res.M)}\n`;
+                if (res.dbr) {
+                    text += `${t(AppState.lang, 'dbrRowLabel')}: ${res.dbr.pct.toFixed(2)}% (${t(AppState.lang, res.dbr.over ? 'dbrOverLimit' : 'dbrWithinLimit')})\n`;
+                }
                 text += `${t(AppState.lang, 'totalSumLabel')}: ${displayFmt(res.P + res.TI)}\n`;
                 text += `${t(AppState.lang, 'loanAmountLabel')}: ${displayFmt(res.P)}\n`;
                 text += `${t(AppState.lang, 'loanPeriodLabel')}: ${res.N}${periodUnit}\n`;
@@ -849,6 +883,56 @@ function setText(id, value) {
     }
 
     // --- Core Logic Wrappers ---
+
+    // Round 8 (DBR, display-only): the debt burden ratio is (this loan's
+    // monthly installment + the client's existing monthly obligations)
+    // divided by their net monthly income. The row shows only when an
+    // income is filled; it never changes the math and never blocks a
+    // calculation. The cap is 50% (Central Bank instructions for
+    // unsecured loans; 40% is for real-estate finance). For quarterly
+    // frequency the burden is the monthly share (M / 3), not the
+    // quarterly installment the hero shows. The result is stored on
+    // lastRes so Copy can carry it (Print gets it from the summary DOM).
+    const DBR_CAP_PCT = 50;
+    function updateDbrRow() {
+        const row = document.getElementById('dbr-row');
+        if (!row) return;
+        const res = AppState.lastRes;
+        // Round 10 (#4): DBR applies to unsecured loans only — the
+        // fields hide with the type (loan-type.js) and the summary
+        // row never shows for a secured loan.
+        if (AppState.loanType === 'secured') {
+            row.classList.add('hidden');
+            if (res) res.dbr = null;
+            return;
+        }
+        const income = safeParseFloat(document.getElementById('dbr-income')?.value) || 0;
+        if (!res || !res.P || income <= 0) {
+            row.classList.add('hidden');
+            if (res) res.dbr = null;
+            return;
+        }
+        const obligations = safeParseFloat(document.getElementById('dbr-obligations')?.value) || 0;
+        const monthlyM = (res.freq === 3) ? res.M / 3 : res.M;
+        const pct = ((monthlyM + obligations) / income) * 100;
+        const over = pct > DBR_CAP_PCT;
+        res.dbr = { pct, over };
+        const valueEl = document.getElementById('summary-dbr-value');
+        const statusEl = document.getElementById('summary-dbr-status');
+        const warnEl = document.getElementById('summary-dbr-warning');
+        if (valueEl) {
+            valueEl.textContent = pct.toFixed(2) + '%';
+            valueEl.classList.toggle('dbr-ok', !over);
+            valueEl.classList.toggle('dbr-over', over);
+        }
+        if (statusEl) {
+            statusEl.textContent = t(AppState.lang, over ? 'dbrOverLimit' : 'dbrWithinLimit');
+            statusEl.classList.toggle('dbr-ok', !over);
+            statusEl.classList.toggle('dbr-over', over);
+        }
+        if (warnEl) warnEl.classList.toggle('hidden', !over);
+        row.classList.remove('hidden');
+    }
 
     function updateSummaryDynamicTexts(lang) {
         if (!AppState.lastRes || !AppState.lastRes.P) return;
@@ -925,6 +1009,8 @@ function setText(id, value) {
                 targetReconcileCard.classList.add('hidden');
             }
         }
+
+        updateDbrRow();
     }
 
     function setLang(l) {
@@ -1175,12 +1261,16 @@ function setText(id, value) {
      * subsidiary's results and show its error; with the toggle off, hide
      * the error. Uses setPanelVisible (ui.js) for both halves.
      */
+    // Round 2 (#11): the ES/SS toggles are gone; in tab mode the sections
+    // are always on. _esInTabs/_ssInTabs live inside their modules' IIFEs
+    // and are NOT globals — ask the tab bar directly (tabs.js owns it).
+    const betaTabsOn = () => !!(typeof window.__betaTabsActive === 'function' && window.__betaTabsActive());
     function updateSubsidiaryErrors() {
         const esToggle = document.getElementById('early-settlement-toggle');
         const esResults = document.getElementById('settlement-results');
         const esError = document.getElementById('error-early-settlement');
 
-        if (esToggle && esToggle.checked) {
+        if (betaTabsOn() || (esToggle && esToggle.checked)) {
             if (esResults) setPanelVisible(esResults, false);
             if (esError) esError.classList.remove('hidden');
         } else {
@@ -1191,7 +1281,7 @@ function setText(id, value) {
         const ssResults = document.getElementById('self-sufficient-results');
         const ssError = document.getElementById('error-self-sufficient');
 
-        if (ssToggle && ssToggle.checked) {
+        if (betaTabsOn() || (ssToggle && ssToggle.checked)) {
             if (ssResults) setPanelVisible(ssResults, false, { mode: 'inline' });
             if (ssError) ssError.classList.remove('hidden');
         } else {
@@ -1540,9 +1630,10 @@ function setText(id, value) {
             if (ssError) ssError.classList.add('hidden');
 
             syncEarlySettlementConstraints();
-            if (document.getElementById('early-settlement-toggle')?.checked) {
-                updateEarlySettlement(false);
-            }
+            // Round 2 (#11): ES is always on in tab mode — no toggle to ask.
+            updateEarlySettlement(false);
+            // Beta tabs: refresh the ES tab's gated state (no-loan notice / month clamp).
+            if (typeof window.refreshEsTab === 'function') window.refreshEsTab();
         } else {
             showToast(t(AppState.lang, 'errorCalculationFailed'), 'error');
             updateSubsidiaryErrors();
@@ -1577,6 +1668,8 @@ function setText(id, value) {
         }
         const finalContainer = document.getElementById('summary-final-inst-container');
         if (finalContainer) finalContainer.classList.add('hidden');
+        const dbrRow = document.getElementById('dbr-row');
+        if (dbrRow) dbrRow.classList.add('hidden');
         const reconcileCard = document.getElementById('period-reconcile-card');
         if (reconcileCard) reconcileCard.classList.add('hidden');
         const targetReconcile = document.getElementById('target-reconcile-card');
@@ -1666,6 +1759,12 @@ function setText(id, value) {
         const stampRateInput = document.getElementById('stamp-rate');
         if (stampRateInput) stampRateInput.value = '0.2';
 
+        // Reset DBR inputs (round 8)
+        ['dbr-income', 'dbr-obligations'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+
         // Reset radio button state (v2.9.50, F4: through setActiveKey,
         // the single writer of the solve-for radios)
         setActiveKey('installment');
@@ -1714,6 +1813,15 @@ function setText(id, value) {
             HistoryManager.init({
                 getLang: () => AppState.lang,
                 onRestore: (item) => {
+                    // Round 12 (#10): an SS entry restores into the SS
+                    // tab and recalculates its offer; a loan entry
+                    // restores into the calculator as before.
+                    if (item.kind === 'ss') {
+                        if (window.switchAppTab) window.switchAppTab('ss');
+                        setSelfSufficientState(item.ssInputs || null);
+                        return;
+                    }
+                    if (window.switchAppTab) window.switchAppTab('calculator');
                     // v2.9.50 (F4): restore the target through setActiveKey,
                     // the single writer of the solve-for radios.
                     setActiveKey(item.activeKey || 'installment');
@@ -1757,6 +1865,16 @@ function setText(id, value) {
                         if (stampRateInput && item.values.stampRate) {
                             stampRateInput.value = item.values.stampRate;
                         }
+
+                        // Restore DBR inputs (round 8)
+                        const dbrIncomeInput = document.getElementById('dbr-income');
+                        if (dbrIncomeInput && item.values.dbrIncome) {
+                            dbrIncomeInput.value = item.values.dbrIncome;
+                        }
+                        const dbrObligationsInput = document.getElementById('dbr-obligations');
+                        if (dbrObligationsInput && item.values.dbrObligations) {
+                            dbrObligationsInput.value = item.values.dbrObligations;
+                        }
                     } else if (advancedToggle) {
                         advancedToggle.checked = false;
                         advancedToggle.dispatchEvent(new Event('change'));
@@ -1780,12 +1898,46 @@ function setText(id, value) {
                     setEarlySettlementState(item.values ? item.values.earlySettlement : null);
                 },
                 onSave: () => {
-                    if (!AppState.lastRes || !AppState.lastRes.P) return;
+                    // Round 12 (#10): Save saves what the active tab
+                    // shows — the SS offer on the SS tab, the loan
+                    // elsewhere — and says so; never a silent no-op.
+                    const activeTab = window.getActiveAppTab ? window.getActiveAppTab() : 'calculator';
+                    if (activeTab === 'ss') {
+                        const sol = window.SelfSufficientOfferContext ? window.SelfSufficientOfferContext.getLastSolution() : null;
+                        if (!sol || !(sol.grossLoan > 0)) {
+                            showToast(t(AppState.lang, 'saveNeedSsCalc'), 'warning');
+                            return;
+                        }
+                        const inputs = window.SelfSufficientOfferContext.getLastInputs() || {};
+                        HistoryManager.save({
+                            id: 'calc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+                            date: new Date().toISOString(),
+                            kind: 'ss',
+                            ssInputs: getSelfSufficientState(),
+                            ssSummary: {
+                                grossLoan: sol.grossLoan,
+                                td2: sol.td2,
+                                installment: sol.installment,
+                                monthlySurplus: sol.monthlySurplus,
+                                netBenefit: sol.netBenefit,
+                                effectiveRate: sol.effectiveRate,
+                                loanRate: inputs.loanRate,
+                                term: inputs.loanPeriod
+                            }
+                        });
+                        showToast(t(AppState.lang, 'saveSuccessSs'));
+                        return;
+                    }
+                    if (!AppState.lastRes || !AppState.lastRes.P) {
+                        showToast(t(AppState.lang, 'saveNeedLoanCalc'), 'warning');
+                        return;
+                    }
                     try {
                         const isAdvanced = document.getElementById('advanced-toggle')?.checked || false;
                         const entry = {
                             id: 'calc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
                             date: new Date().toISOString(),
+                            kind: 'loan',
                             activeKey: AppState.activeKey,
                             values: {
                                 amount: formInputs.amount.value,
@@ -1801,6 +1953,8 @@ function setText(id, value) {
                                 firstInstDate: dateInputs.firstNative?.value || '',
                                 adminFees: document.getElementById('admin-fees')?.value || '',
                                 stampRate: document.getElementById('stamp-rate')?.value || '',
+                                dbrIncome: document.getElementById('dbr-income')?.value || '',
+                                dbrObligations: document.getElementById('dbr-obligations')?.value || '',
                                 earlySettlement: getEarlySettlementState(),
                                 selfSufficient: getSelfSufficientState()},
                             res: AppState.lastRes
@@ -1875,6 +2029,14 @@ function setText(id, value) {
                 if (termsBtn) termsBtn.addEventListener('click', () => openLegal('terms'));
                 const closeLegalBtn = document.getElementById('close-legal');
                 if (closeLegalBtn) closeLegalBtn.addEventListener('click', () => { haptic('light'); toggleModal(legalModal, false); });
+                const backLegalBtn = document.getElementById('back-legal');
+                if (backLegalBtn) backLegalBtn.addEventListener('click', () => {
+                    haptic('light');
+                    toggleModal(legalModal, false);
+                    if (aboutModal) toggleModal(aboutModal, true, { backdropClose: true });
+                });
+                const yearEl = document.getElementById('copyright-year');
+                if (yearEl) yearEl.textContent = new Date().getFullYear();
             }
         }
 
