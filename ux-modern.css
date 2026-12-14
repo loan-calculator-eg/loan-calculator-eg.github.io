@@ -1042,30 +1042,42 @@ html.dark .iscore-mark {
     color: #fff4c2;
 }
 
-/* Table Architecture with Rounded Header */
-/* v2.9.8: the original's bordered card table (radius 14px, shadow). */
-#iscore-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
+/* Round 16: the scrolling wrapper is the card — it carries the
+   border + radius and clips its contents to the curve; the table
+   and its sticky header stay square inside it. (Radius on the
+   table/header instead leaves corner triangles the scrolling rows
+   show through; patching them with shadows/gradients leaves seams.) */
+.iscore-scroll-area {
+    margin: 0.75rem 1rem;
     background: #ffffff;
     border: 1px solid #d9e1ec;
     border-radius: 14px;
     box-shadow: 0 1px 2px rgba(27, 47, 80, 0.05), 0 8px 24px rgba(27, 47, 80, 0.06);
 }
-
-html.dark #iscore-table {
+@media (min-width: 640px) {
+    .iscore-scroll-area { margin-inline: 1.5rem; }
+}
+/* Round 34: on mobile each row draws its own frame; the wrapper
+   frame doubled it and its corners poked past the straight lines. */
+html.dark .iscore-scroll-area {
     background: #0f1b2c;
     border-color: #24354e;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 30px rgba(0, 0, 0, 0.31);
 }
-
-.iscore-thead-tr {
-    background: #eaf0f7;
+@media (max-width: 767px) {
+    .iscore-scroll-area, html.dark .iscore-scroll-area { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+}
+#iscore-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
 }
 
-html.dark .iscore-thead-tr {
-    background: #16273d;
+/* Round 15: no background on the row itself — the th cells carry
+   it; the extra layer showed as a second band moving under the
+   header while scrolling. */
+.iscore-thead-tr {
+    background: transparent;
 }
 
 #iscore-table th {
@@ -1085,16 +1097,7 @@ html.dark #iscore-table th {
     color: #a9bbd2;
 }
 
-/* Rounded Header Corners matching Search Bar */
-#iscore-table th:first-child {
-    border-start-start-radius: 13px;
-    border-end-start-radius: 13px;
-}
-
-#iscore-table th:last-child {
-    border-start-end-radius: 13px;
-    border-end-end-radius: 13px;
-}
+/* Header corners stay square — the wrapper's radius clips them. */
 
 /* Column Alignment: Matching between th and td */
 .iscore-th-code,
@@ -1311,3 +1314,4 @@ html.dark .iscore-disclaimer-icon {
     font-weight: 800;
 }
 }
+
