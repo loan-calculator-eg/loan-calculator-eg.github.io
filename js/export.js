@@ -155,6 +155,8 @@ function buildPrintReportHtmlDocument(doc, { summaryClone, scheduleClone, discla
         #summary-section { background: white !important; border: 2px solid #000; border-radius: 12px; color: black !important; box-shadow: none !important; margin-bottom: 1rem; padding: 0.5rem 1rem 0.25rem !important; }
         #summary-section * { color: black !important; text-shadow: none !important; }
         #summary-section .absolute { display: none !important; }
+        /* Beta 2.10.14: the tab bar is navigation chrome, never printed. */
+        #app-tab-bar { display: none !important; }
         
         /* Added Disclaimer Styling */
         #assumptions-panel { 
