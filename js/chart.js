@@ -131,6 +131,8 @@ function drawChart(principal, interest, lang, animate = true) {
     // 10+ char amount needs the smaller size to fit without touching the ring.
     const valLong = Math.max(tAmt.length, pAmt.length, iAmt.length) > 9;
 
+    const ratioPct = P > 0 ? (Math.round((I / P) * 1000) / 10).toFixed(1) + '%' : '—';
+    const ratioText = (t(lang, 'chartInterestRatio') || '') + ' ' + ratioPct + ' ' + (t(lang, 'chartOfPrincipal') || '');
     const pLabel = t(lang, 'chartLabelPrincipal') || (lang === 'ar' ? 'أصل القرض' : 'Principal');
     const iLabel = t(lang, 'chartLabelInterest') || (lang === 'ar' ? 'الفوائد الإجمالية' : 'Interest');
 
@@ -220,6 +222,17 @@ function drawChart(principal, interest, lang, animate = true) {
                     </div>
                 </div>
                 ` : ''}
+
+                <!-- Round 12 (#6): total row so the desktop card space
+                     carries the full breakdown, not just two slices. -->
+                <div class="donut-legend-item flex items-center gap-2 sm:gap-3 p-2 sm:p-2.5 rounded-xl">
+                    <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-[4px] sm:rounded-[5px] shadow-sm flex-shrink-0" style="background-color: #6366f1;"></span>
+                    <div class="flex flex-col min-w-0 flex-1">
+                        <span class="text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-200 truncate">${tLabel}</span>
+                        <div class="text-xs sm:text-sm font-bold text-gray-900 dark:text-gray-100"><span dir="ltr">100.0% <span class="font-normal text-gray-500 dark:text-gray-400 text-[10px] sm:text-xs truncate">(${tAmt})</span></span></div>
+                    </div>
+                </div>
+                <p class="donut-ratio text-xs sm:text-sm font-semibold text-gray-600 dark:text-gray-300 text-center sm:text-start">${ratioText}</p>
             </div>
         </div>
     `;
@@ -263,6 +276,7 @@ function drawChart(principal, interest, lang, animate = true) {
             if (sp) sp.setAttribute('d', pPathFinal);
             if (si && iFrac > 0) si.setAttribute('d', iPathFinal);
             if (cv) cv.textContent = tAmt;
+            fitCenterValue();
             return;
         }
 
@@ -302,6 +316,7 @@ function drawChart(principal, interest, lang, animate = true) {
                 if (sp) sp.setAttribute('d', pPathFinal);
                 if (si && iFrac > 0) si.setAttribute('d', iPathFinal);
                 if (cv) cv.textContent = tAmt;
+                fitCenterValue();
             }
         }
         animFrameId = requestAnimationFrame(step);
@@ -341,15 +356,30 @@ function drawChart(principal, interest, lang, animate = true) {
     }
 
     // Interactive Two-Way Hover Wiring
+    // Round 14 (#15): hover intent — the centre used to flicker as the
+    // cursor crossed slice edges (enter/leave churn). State changes
+    // only on a real target change, clearing is debounced, and the
+    // centre crossfades instead of snapping.
+    let _hoverTarget = null;
+    let _clearTimer = null;
+    function setCenter(label, amt, pct) {
+        // Text swaps at once; the CSS opacity transition on the
+        // centre softens it (a delayed swap read as lag).
+        if (cl) cl.textContent = label;
+        if (cv) cv.textContent = amt;
+        if (cs) cs.textContent = pct;
+        fitCenterValue();
+    }
     function setHover(target) {
+        if (_clearTimer) { clearTimeout(_clearTimer); _clearTimer = null; }
+        if (_hoverTarget === target) return;
+        _hoverTarget = target;
         const isDark = document.documentElement.classList.contains('dark');
         const elevationShadow = isDark ? 'drop-shadow(0 3px 6px rgba(0,0,0,0.5))' : 'drop-shadow(0 3px 6px rgba(0,0,0,0.12))';
 
         if (target === 'p' && sp) {
             sp.classList.add('hovered');
             sp.classList.remove('dimmed');
-            sp.style.transform = `translate(${dxP}px, ${dyP}px)`;
-            sp.style.filter = elevationShadow;
             sp.style.opacity = '1';
             if (si) {
                 si.classList.add('dimmed');
@@ -358,16 +388,12 @@ function drawChart(principal, interest, lang, animate = true) {
                 si.style.filter = 'none';
                 si.style.opacity = '0.35';
             }
-            if (cl) cl.textContent = pLabel;
-            if (cv) cv.textContent = pAmt;
-            if (cs) cs.textContent = pPct;
+            setCenter(pLabel, pAmt, pPct);
             lp?.classList.add('bg-blue-50', 'dark:bg-blue-900/20');
             li?.classList.remove('bg-red-50', 'dark:bg-red-900/20');
         } else if (target === 'i' && si) {
             si.classList.add('hovered');
             si.classList.remove('dimmed');
-            si.style.transform = `translate(${dxI}px, ${dyI}px)`;
-            si.style.filter = elevationShadow;
             si.style.opacity = '1';
             if (sp) {
                 sp.classList.add('dimmed');
@@ -376,15 +402,14 @@ function drawChart(principal, interest, lang, animate = true) {
                 sp.style.filter = 'none';
                 sp.style.opacity = '0.35';
             }
-            if (cl) cl.textContent = iLabel;
-            if (cv) cv.textContent = iAmt;
-            if (cs) cs.textContent = iPct;
+            setCenter(iLabel, iAmt, iPct);
             li?.classList.add('bg-red-50', 'dark:bg-red-900/20');
             lp?.classList.remove('bg-blue-50', 'dark:bg-blue-900/20');
         }
     }
 
-    function clearHover() {
+    function clearHoverNow() {
+        _hoverTarget = null;
         if (sp) {
             sp.classList.remove('hovered', 'dimmed');
             sp.style.transform = '';
@@ -397,11 +422,14 @@ function drawChart(principal, interest, lang, animate = true) {
             si.style.filter = '';
             si.style.opacity = '1';
         }
-        if (cl) cl.textContent = tLabel;
-        if (cv) cv.textContent = tAmt;
-        if (cs) cs.textContent = '';
+        setCenter(tLabel, tAmt, '');
         lp?.classList.remove('bg-blue-50', 'dark:bg-blue-900/20');
         li?.classList.remove('bg-red-50', 'dark:bg-red-900/20');
+    }
+
+    function clearHover() {
+        if (_clearTimer) clearTimeout(_clearTimer);
+        _clearTimer = setTimeout(clearHoverNow, 120);
     }
 
     const hitP = document.getElementById(`${uid}_hit_p`);
@@ -431,6 +459,7 @@ function drawChart(principal, interest, lang, animate = true) {
         li.onmouseleave = clearHover;
     }
 
+
     // Safety fallbacks: guarantee hover state never sticks when cursor exits chart area
     const chartWrapper = container.querySelector('.donut-chart-container');
     if (chartWrapper) {
@@ -439,11 +468,43 @@ function drawChart(principal, interest, lang, animate = true) {
     }
     container.addEventListener('mouseleave', clearHover);
 
+    // Round 3: the centre value must stay inside the donut hole. The hole
+    // is 112/200 of the visual, but the old two-step --long size still let
+    // a 12-char amount (e.g. 1,356,302.36) overlap the ring, so measure
+    // the rendered value and shrink it stepwise until it fits (floor 10px).
+    // Called after every centre-value change and on visual resize.
+    function fitCenterValue() {
+        var visual = container.querySelector('.donut-visual');
+        if (!cv || !visual || !visual.clientWidth) return;
+        var hole = visual.clientWidth * (112 / 200) - 4;
+        cv.style.fontSize = '';
+        var size = parseFloat(window.getComputedStyle(cv).fontSize) || 16;
+        var guard = 0;
+        while (cv.getBoundingClientRect().width > hole && size > 10 && guard < 12) {
+            size -= 1;
+            cv.style.fontSize = size + 'px';
+            guard += 1;
+        }
+    }
+
+    // Round 3: keep the centre fitted when the visual resizes (phone
+    // rotation across the 640px breakpoint changes the hole size).
+    var centerObserver = null;
+    if (window.ResizeObserver) {
+        centerObserver = new ResizeObserver(function () { fitCenterValue(); });
+        var donutVisual = container.querySelector('.donut-visual');
+        if (donutVisual) centerObserver.observe(donutVisual);
+    }
+
     chartInst = {
         destroy() {
             if (observer) {
                 observer.disconnect();
                 observer = null;
+            }
+            if (centerObserver) {
+                centerObserver.disconnect();
+                centerObserver = null;
             }
                 if (safetyTimer) {
                 clearTimeout(safetyTimer);
