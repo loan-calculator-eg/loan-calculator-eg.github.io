@@ -181,7 +181,13 @@ main { padding-top: 0; }
     /* Round 24: fixed field height (no shrink on focus) and the active
        target tint fills the whole field incl. under the notch. */
     .input-group.float-field { height: 3.25rem; min-height: 3.25rem; box-sizing: border-box; }
-    .input-group.float-field.active-target { box-shadow: inset 0 8px 0 0 var(--active-target-bg); }
+    .input-group.float-field.active-target { background-color: transparent; box-shadow: none; }
+    .input-group.float-field.active-target .float-notch { background-color: var(--active-target-bg); z-index: -1; }
+    /* Round 26: when the legend shows, the fieldset border is drawn
+       through its middle, dropping the top edge ~5px (field looks
+       shorter). Lift the notch so the border stays put. */
+    .input-group.float-field:focus-within .float-notch,
+    .input-group.float-field:has(> input:not(:placeholder-shown)) .float-notch { top: -10.5px; }
     .iscore-scroll-area {
         border: none;
         background: transparent;
