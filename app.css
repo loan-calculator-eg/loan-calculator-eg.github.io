@@ -176,7 +176,7 @@ main { padding-top: 0; }
     html.kb-open #app-tab-bar { transform: translateY(100%); }
     html.kb-open #install-button { display: none !important; }
     html.kb-open .back-to-top { display: none !important; }
-    html.kb-open .iscore-disclaimer-card { display: none; }
+    html.kb-open .iscore-disclaimer-card { display: none !important; }
     /* Round 35: search-type fields keep the plain field look. */
     input[type="search"] { appearance: none; -webkit-appearance: none; -moz-appearance: none; }
     input[type="search"]::-webkit-search-cancel-button { display: none; }
@@ -535,7 +535,8 @@ html.dark .app-tooltip {
 .input-group.float-field.active-target { background-color: transparent; box-shadow: none; }
 .input-group.float-field.active-target .float-notch { background-color: var(--active-target-bg); z-index: 0; }
 
-.input-group.active-target input[type="text"] {
+.input-group.active-target input[type="text"],
+.input-group.active-target input[type="search"] {
     font-weight: 700;
 }
 
