@@ -663,7 +663,7 @@
                                 <input type="text" inputmode="decimal" id="loan-amount" data-key="amount"
                                     class="text-input select-text" placeholder="Enter value" autocomplete="off" autocorrect="off"
                                     autocapitalize="off" spellcheck="false">
-                                <label class="float-label" for="loan-amount"><span data-lang-key="loanAmountLabel">Loan Amount</span></label><span class="calc-badge calc-badge-inside hidden" data-badge-for="amount" data-lang-key="calculatedBadge">Calculated</span>
+                                <label class="float-label" for="loan-amount"><span data-lang-key="loanAmountLabel">Loan Amount</span><span class="calc-badge hidden" data-badge-for="amount" data-lang-key="calculatedBadge">Calculated</span></label>
                                 <button type="button" class="stepper-btn" data-step-for="amount" data-step="-100" data-lang-aria-label="stepDecAmount" aria-label="Decrease loan amount">−</button>
                                 <button type="button" class="stepper-btn" data-step-for="amount" data-step="100" data-lang-aria-label="stepIncAmount" aria-label="Increase loan amount">+</button>
                             </div>
@@ -687,7 +687,7 @@
                                 <input type="text" inputmode="decimal" id="interest-rate" data-key="rate"
                                     class="text-input select-text" placeholder="Enter value" autocomplete="off" autocorrect="off"
                                     autocapitalize="off" spellcheck="false">
-                                <label class="float-label" for="interest-rate"><span data-lang-key="interestRateLabel">Interest Rate (%)</span></label><span class="calc-badge calc-badge-inside hidden" data-badge-for="rate" data-lang-key="calculatedBadge">Calculated</span>
+                                <label class="float-label" for="interest-rate"><span data-lang-key="interestRateLabel">Interest Rate (%)</span><span class="calc-badge hidden" data-badge-for="rate" data-lang-key="calculatedBadge">Calculated</span></label>
                                 <button type="button" class="stepper-btn" data-step-for="rate" data-step="-0.25" data-lang-aria-label="stepDecRate" aria-label="Decrease interest rate">−</button>
                                 <button type="button" class="stepper-btn" data-step-for="rate" data-step="0.25" data-lang-aria-label="stepIncRate" aria-label="Increase interest rate">+</button>
                             </div>
@@ -704,7 +704,7 @@
                                 <input type="text" inputmode="numeric" pattern="[0-9]*" id="loan-period"
                                     data-key="period" class="text-input select-text" placeholder="Enter value" autocomplete="off"
                                     autocorrect="off" autocapitalize="off" spellcheck="false">
-                                <label class="float-label" for="loan-period"><span data-lang-key="loanPeriodLabel">Period (months)</span></label><span class="calc-badge calc-badge-inside hidden" data-badge-for="period" data-lang-key="calculatedBadge">Calculated</span>
+                                <label class="float-label" for="loan-period"><span data-lang-key="loanPeriodLabel">Period (months)</span><span class="calc-badge hidden" data-badge-for="period" data-lang-key="calculatedBadge">Calculated</span></label>
                                 <button type="button" class="stepper-btn" data-step-for="period" data-step="-1" data-lang-aria-label="stepDecPeriod" aria-label="Decrease period by one month">−</button>
                                 <button type="button" class="stepper-btn" data-step-for="period" data-step="1" data-lang-aria-label="stepIncPeriod" aria-label="Increase period by one month">+</button>
                             </div>
@@ -767,8 +767,7 @@
                             <div class="input-group active-target float-field" id="group-installment">
                                 <input type="text" inputmode="decimal" id="monthly-installment" data-key="installment"
                                     class="text-input select-text" readonly placeholder=" " autocomplete="off">
-                                <label class="float-label" for="monthly-installment"><span data-lang-key="monthlyInstallmentLabel">Monthly Installment</span></label>
-                                <span class="calc-badge calc-badge-inside" data-badge-for="installment" data-lang-key="calculatedBadge">Calculated</span>
+                                <label class="float-label" for="monthly-installment"><span data-lang-key="monthlyInstallmentLabel">Monthly Installment</span><span class="calc-badge" data-badge-for="installment" data-lang-key="calculatedBadge">Calculated</span></label>
                                 <button type="button" class="stepper-btn" data-step-for="installment" data-step="-100" data-lang-aria-label="stepDecInstallment" aria-label="Decrease monthly installment">−</button>
                                 <button type="button" class="stepper-btn" data-step-for="installment" data-step="100" data-lang-aria-label="stepIncInstallment" aria-label="Increase monthly installment">+</button>
                             </div>
@@ -1947,6 +1946,7 @@
                     <p class="text-xs" data-lang-key="iscoreEmptySub">جرّب جزءاً آخر من الاسم أو الكود، أو أزل فلتر التصنيف.</p>
                 </div>
 
+            </div>
                 <!-- Footer Disclaimer Card -->
                 <div class="iscore-disclaimer-card">
                     <svg class="iscore-disclaimer-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1957,7 +1957,6 @@
                         <p class="text-[11px] text-slate-400 dark:text-slate-500 font-mono mt-1">100% Offline Database · Local PWA</p>
                     </div>
                 </div>
-            </div>
         </div>
     </div>
 

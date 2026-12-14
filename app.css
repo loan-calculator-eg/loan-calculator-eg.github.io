@@ -4401,17 +4401,6 @@ html::-webkit-scrollbar-track { background: var(--bg-page); }
 ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 html.dark ::-webkit-scrollbar-thumb { background: #334155; }
 html.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
-/* #11: calculated badge inside the installment field, beside the
-   value, clear of the end stepper. */
-.calc-badge-inside {
-    position: absolute;
-    inset-inline-end: 2.9rem;
-    top: 50%;
-    transform: translateY(-50%);
-    pointer-events: none;
-    z-index: 3;
-}
-#group-installment .text-input { padding-inline-end: 7.5rem; }
 /* #11: compact SS float fields — idle label matches the value size. */
 .input-group.float-field.h-10 .float-label { font-size: 0.75rem; inset-inline-start: 0.5rem; }
 /* #6: donut uses the desktop width; legend carries total + ratio. */
