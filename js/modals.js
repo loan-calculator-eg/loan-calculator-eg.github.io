@@ -37,13 +37,12 @@
             return window.innerWidth < 768 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
         }
 
-        // v2.9.22 (Stage 7): one scrollbar-width computation, shared with
-        // ui.js (showToast inherits the modal's scrollbar padding). It
-        // was recomputed in three places and had already drifted once.
+        // Round 17: classic scrollbar compensation. The width is
+        // measured BEFORE locking and published as --sbw; CSS pads
+        // body, header, toast and back-to-top by that width so the
+        // layout (toasts included) does not shift when the scrollbar
+        // disappears, and the modal backdrop covers the full width.
         function getScrollbarWidth() {
-            if (isMobileOrTouch()) return 0;
-            const supportsScrollbarGutter = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('scrollbar-gutter', 'stable');
-            if (supportsScrollbarGutter) return 0;
             return Math.max(0, window.innerWidth - document.documentElement.clientWidth);
         }
         window.getScrollbarWidth = getScrollbarWidth;
@@ -52,6 +51,7 @@
         function release() {
             const wasMobile = document.body.style.position === 'fixed';
             lockCount = 0;
+            document.documentElement.style.removeProperty('--sbw');
             document.documentElement.classList.remove('scroll-lock');
             document.body.classList.remove('scroll-lock');
 
@@ -75,17 +75,6 @@
                 });
             }
 
-            ['paddingRight', 'paddingLeft'].forEach(prop => {
-                document.body.style[prop] = '';
-                const nav = document.querySelector('nav');
-                if (nav) nav.style[prop] = '';
-                const updateBanner = document.getElementById('update-banner');
-                if (updateBanner) updateBanner.style[prop] = '';
-                const messageBox = document.getElementById('message-box');
-                if (messageBox) messageBox.style[prop] = '';
-                const mobileBackdrop = document.getElementById('mobile-picker-backdrop');
-                if (mobileBackdrop) mobileBackdrop.style[prop] = '';
-            });
         }
 
         function enable() {
@@ -103,29 +92,9 @@
                 document.body.style.left = '0';
                 document.body.style.right = '0';
                 document.body.style.width = '100%';
-            } else {
-                // Desktop: scrollbar-gutter: stable (via CSS media query) handles gutter preservation.
-                // For older browsers without scrollbar-gutter support, manually compensate padding.
-                const scrollbarWidth = getScrollbarWidth();
-
-                if (scrollbarWidth > 0) {
-                    // v2.9.19 (F8): in RTL the scrollbar is on the LEFT,
-                    // so the compensation goes on paddingLeft — the old
-                    // code always used paddingRight and shifted content
-                    // the wrong way. (release() already clears both sides.)
-                    const padProp = document.documentElement.dir === 'rtl' ? 'paddingLeft' : 'paddingRight';
-                    const pad = `${scrollbarWidth}px`;
-                    document.body.style[padProp] = pad;
-                    const nav = document.querySelector('nav');
-                    if (nav) nav.style[padProp] = pad;
-                    const updateBanner = document.getElementById('update-banner');
-                    if (updateBanner) updateBanner.style[padProp] = pad;
-                    const messageBox = document.getElementById('message-box');
-                    if (messageBox && !messageBox.classList.contains('hidden')) {
-                        messageBox.style[padProp] = pad;
-                    }
-                }
             }
+            const sbw = getScrollbarWidth();
+            if (sbw > 0) docEl.style.setProperty('--sbw', sbw + 'px');
             docEl.classList.add('scroll-lock');
             document.body.classList.add('scroll-lock');
         }
