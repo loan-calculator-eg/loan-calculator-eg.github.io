@@ -1039,6 +1039,18 @@ function applyFloatNotch(group) {
     group.insertBefore(fs, group.firstChild);
     new MutationObserver(() => { span.textContent = (label.querySelector(':scope > span') || label).textContent.trim(); })
         .observe(label, { characterData: true, childList: true, subtree: true });
+    // Round 37: when the calculated badge shows inside the label, the
+    // legend gap must span label + badge, else the border runs behind
+    // the badge. Width only — closed/open max-width still governs.
+    const badge = label.querySelector('.calc-badge');
+    if (badge) {
+        const syncLegendWidth = () => {
+            legend.style.width = badge.classList.contains('hidden') ? '' : (label.offsetWidth + 8) + 'px';
+        };
+        syncLegendWidth();
+        new ResizeObserver(syncLegendWidth).observe(label);
+        new MutationObserver(syncLegendWidth).observe(badge, { attributes: true, attributeFilter: ['class'] });
+    }
 }
 function applyFloatNotches(root) {
     (root || document).querySelectorAll('.input-group.float-field').forEach(applyFloatNotch);

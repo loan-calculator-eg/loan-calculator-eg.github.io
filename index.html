@@ -765,7 +765,7 @@
                             <!-- Round 12 (#11): float label like every field; the
                                  calculated badge sits inside the field beside the value. -->
                             <div class="input-group active-target float-field" id="group-installment">
-                                <input type="text" inputmode="decimal" id="monthly-installment" data-key="installment"
+                                <input type="search" inputmode="decimal" id="monthly-installment" data-key="installment"
                                     class="text-input select-text" readonly placeholder=" " autocomplete="off">
                                 <label class="float-label" for="monthly-installment"><span data-lang-key="monthlyInstallmentLabel">Monthly Installment</span><span class="calc-badge" data-badge-for="installment" data-lang-key="calculatedBadge">Calculated</span></label>
                                 <button type="button" class="stepper-btn" data-step-for="installment" data-step="-100" data-lang-aria-label="stepDecInstallment" aria-label="Decrease monthly installment">−</button>
@@ -830,7 +830,7 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                                 <div>
                                     <div class="input-group relative float-field">
-                                        <input type="text" inputmode="numeric" id="start-date-display" dir="ltr"
+                                        <input type="search" inputmode="numeric" id="start-date-display" dir="ltr"
                                             class="text-input select-text z-10 autofit-input tracking-tight" data-autofit="true" data-autofit-max="14" data-autofit-min="10" placeholder="DD/MM/YYYY" maxlength="10"
                                             autocomplete="off">
                                         <label class="float-label" id="date-label" for="start-date-display"><span data-lang-key="bookingDateLabel">Start Date</span></label>
@@ -853,7 +853,7 @@
 
                                 <div id="first-payment-container">
                                     <div class="input-group relative float-field">
-                                        <input type="text" inputmode="numeric" id="first-inst-date-display" dir="ltr"
+                                        <input type="search" inputmode="numeric" id="first-inst-date-display" dir="ltr"
                                             class="text-input select-text z-10 autofit-input tracking-tight" data-autofit="true" data-autofit-max="14" data-autofit-min="10" placeholder="DD/MM/YYYY" maxlength="10"
                                             autocomplete="off">
                                         <label class="float-label" for="first-inst-date-display"><span data-lang-key="firstInstLabel">First Payment Date</span></label>
@@ -877,7 +877,7 @@
                             <div id="admin-fees-container" class="mb-4">
                                 
                                 <div class="input-group float-field">
-                                    <input type="text" inputmode="decimal" id="admin-fees"
+                                    <input type="search" inputmode="decimal" id="admin-fees"
                                         class="text-input select-text" placeholder="Enter value" data-placeholder-key="inputPlaceholder"
                                         autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
                                     <label class="float-label" for="admin-fees"><span data-lang-key="adminFeesLabel">Admin Fees (%)</span></label>
@@ -887,7 +887,7 @@
                             <div id="stamp-rate-container" class="mb-4">
                                 
                                 <div class="input-group float-field">
-                                    <input type="text" inputmode="decimal" id="stamp-rate" value="0.2"
+                                    <input type="search" inputmode="decimal" id="stamp-rate" value="0.2"
                                         class="text-input select-text" placeholder="Enter value" data-placeholder-key="inputPlaceholder"
                                         autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
                                     <label class="float-label" for="stamp-rate"><span data-lang-key="stampRateLabel">Proportional Stamp (%)</span></label>
@@ -900,13 +900,13 @@
                                     data-lang-key="dbrSectionLabel">Debt Burden (optional)</p>
                                 <div class="grid grid-cols-2 gap-2">
                                     <div class="input-group float-field">
-                                        <input type="text" inputmode="decimal" id="dbr-income"
+                                        <input type="search" inputmode="decimal" id="dbr-income"
                                             class="text-input select-text" placeholder="Enter value" data-placeholder-key="inputPlaceholder"
                                             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
                                         <label class="float-label" for="dbr-income"><span data-lang-key="dbrIncomeLabel">Monthly Net Income</span></label>
                                     </div>
                                     <div class="input-group float-field">
-                                        <input type="text" inputmode="decimal" id="dbr-obligations"
+                                        <input type="search" inputmode="decimal" id="dbr-obligations"
                                             class="text-input select-text" placeholder="Enter value" data-placeholder-key="inputPlaceholder"
                                             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
                                         <label class="float-label" for="dbr-obligations"><span data-lang-key="dbrObligationsLabel">Monthly Obligations</span></label>
@@ -960,7 +960,7 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                                 <div>
                                     <div class="input-group relative float-field">
-                                        <input type="text" inputmode="numeric" id="settlement-date-display" dir="ltr"
+                                        <input type="search" inputmode="numeric" id="settlement-date-display" dir="ltr"
                                             class="text-input select-text z-10 autofit-input tracking-tight" data-autofit="true" data-autofit-max="14" data-autofit-min="10" placeholder="DD/MM/YYYY" maxlength="10"
                                             autocomplete="off">
                                         <label class="float-label" for="settlement-date-display"><span data-lang-key="settlementDateLabel">Settlement Date</span></label>
@@ -984,7 +984,7 @@
                                 <div>
                                     
                                     <div class="input-group float-field">
-                                        <input type="text" inputmode="decimal" id="early-settlement-fee"
+                                        <input type="search" inputmode="decimal" id="early-settlement-fee"
                                             class="text-input select-text"
                                             placeholder="Enter value" autocomplete="off" autocorrect="off"
                                             autocapitalize="off" spellcheck="false">
@@ -1177,13 +1177,13 @@
                                     <div>
                                         
                                         <div class="input-group float-field h-10 px-2 flex items-center" id="group-td2-rate">
-                                            <input type="text" inputmode="decimal" id="td2-rate" placeholder="Enter value" class="text-input text-xs sm:text-sm select-text p-0 w-full" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                                            <input type="search" inputmode="decimal" id="td2-rate" placeholder="Enter value" class="text-input text-xs sm:text-sm select-text p-0 w-full" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
                                             <label class="float-label" for="td2-rate"><span data-lang-key="td2RateLabel">New Certificate Rate (%):</span></label>
                                         </div>
                                     </div>
                                     <div>
                                         <div class="input-group relative float-field h-10 px-2 flex items-center">
-                                            <input type="text" inputmode="numeric" id="ss-cd2-interest-date-display" dir="ltr" class="text-input text-xs sm:text-sm font-medium select-text z-10 p-0 w-full autofit-input tracking-tight" data-autofit="true" data-autofit-max="13" data-autofit-min="10" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off">
+                                            <input type="search" inputmode="numeric" id="ss-cd2-interest-date-display" dir="ltr" class="text-input text-xs sm:text-sm font-medium select-text z-10 p-0 w-full autofit-input tracking-tight" data-autofit="true" data-autofit-max="13" data-autofit-min="10" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off">
                                             <label class="float-label" for="ss-cd2-interest-date-display"><span data-lang-key="ssCd2InterestDateLabel">First Interest Date:</span></label>
                                             <button type="button" id="ss-cd2-interest-date-picker-btn" class="absolute end-1 top-1 bottom-1 w-8 flex items-center justify-center cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md z-20 transition-colors" aria-label="Open date picker" data-lang-aria-label="openDatePicker">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="text-gray-400 pointer-events-none" aria-hidden="true">
@@ -1207,7 +1207,7 @@
                                 <div class="grid grid-cols-2 gap-2 sm:gap-3">
                                     <div class="col-span-2 space-y-1">
                                         <div class="input-group relative float-field h-10 px-2 flex items-center">
-                                            <input type="text" inputmode="numeric" id="ss-booking-date-display" dir="ltr" class="text-input text-xs sm:text-sm font-medium select-text z-10 p-0 w-full autofit-input tracking-tight" data-autofit="true" data-autofit-max="13" data-autofit-min="10" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off">
+                                            <input type="search" inputmode="numeric" id="ss-booking-date-display" dir="ltr" class="text-input text-xs sm:text-sm font-medium select-text z-10 p-0 w-full autofit-input tracking-tight" data-autofit="true" data-autofit-max="13" data-autofit-min="10" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off">
                                             <label class="float-label" for="ss-booking-date-display"><span data-lang-key="ssBookingDateLabel">Booking Date:</span></label>
                                             <button type="button" id="ss-booking-date-picker-btn" class="absolute end-1 top-1 bottom-1 w-8 flex items-center justify-center cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md z-20 transition-colors" aria-label="Open date picker" data-lang-aria-label="openDatePicker">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="text-gray-400 pointer-events-none" aria-hidden="true">
@@ -1239,14 +1239,14 @@
                                     <div>
                                         
                                         <div class="input-group float-field h-10 px-2 flex items-center" id="group-ss-loan-rate">
-                                            <input type="text" inputmode="decimal" id="ss-loan-rate" placeholder="Enter value" class="text-input text-xs sm:text-sm select-text p-0 w-full" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                                            <input type="search" inputmode="decimal" id="ss-loan-rate" placeholder="Enter value" class="text-input text-xs sm:text-sm select-text p-0 w-full" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
                                             <label class="float-label" for="ss-loan-rate"><span data-lang-key="ssLoanRateLabel">Loan Rate (%):</span></label>
                                         </div>
                                     </div>
                                     <div>
                                         
                                         <div class="input-group float-field h-10 px-2 flex items-center" id="group-ss-period">
-                                            <input type="text" inputmode="numeric" pattern="[0-9]*" id="ss-loan-period" value="36" placeholder="Enter value" class="text-input text-xs sm:text-sm select-text p-0 w-full" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                                            <input type="search" inputmode="numeric" pattern="[0-9]*" id="ss-loan-period" value="36" placeholder="Enter value" class="text-input text-xs sm:text-sm select-text p-0 w-full" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
                                             <label class="float-label" for="ss-loan-period"><span data-lang-key="ssPeriodLabel">Period (months):</span></label>
                                         </div>
                                         <div class="mt-1 flex justify-end">
@@ -1258,14 +1258,14 @@
                                     <div>
                                         
                                         <div class="input-group float-field h-10 px-2 flex items-center" id="group-ss-admin-fees">
-                                            <input type="text" inputmode="decimal" id="ss-admin-fees" value="1" placeholder="Enter value" class="text-input text-xs sm:text-sm select-text p-0 w-full" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                                            <input type="search" inputmode="decimal" id="ss-admin-fees" value="1" placeholder="Enter value" class="text-input text-xs sm:text-sm select-text p-0 w-full" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
                                             <label class="float-label" for="ss-admin-fees"><span data-lang-key="ssAdminFeesInputLabel">Admin Fees (%):</span></label>
                                         </div>
                                     </div>
                                     <div>
                                         
                                         <div class="input-group float-field h-10 px-2 flex items-center" id="group-ss-stamp-rate">
-                                            <input type="text" inputmode="decimal" id="ss-stamp-rate" value="0.2" placeholder="Enter value" class="text-input text-xs sm:text-sm select-text p-0 w-full" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                                            <input type="search" inputmode="decimal" id="ss-stamp-rate" value="0.2" placeholder="Enter value" class="text-input text-xs sm:text-sm select-text p-0 w-full" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
                                             <label class="float-label" for="ss-stamp-rate"><span data-lang-key="ssStampRateInputLabel">Stamp Rate (%):</span></label>
                                         </div>
                                     </div>

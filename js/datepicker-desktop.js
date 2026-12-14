@@ -70,7 +70,7 @@
                         aria-label="${getTranslation('cancelDate')}">✕</button>
             </div>
             <div class="desktop-calendar-input-row">
-                <input type="text" 
+                <input type="search" 
                        id="desktop-calendar-input" 
                        class="desktop-calendar-input" 
                        placeholder="DD/MM/YYYY"
