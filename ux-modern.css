@@ -1057,6 +1057,11 @@ html.dark .iscore-mark {
 @media (min-width: 640px) {
     .iscore-scroll-area { margin-inline: 1.5rem; }
 }
+/* Round 34: on mobile each row draws its own frame; the wrapper
+   frame doubled it and its corners poked past the straight lines. */
+@media (max-width: 767px) {
+    .iscore-scroll-area { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+}
 html.dark .iscore-scroll-area {
     background: #0f1b2c;
     border-color: #24354e;

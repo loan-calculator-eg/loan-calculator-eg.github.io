@@ -175,6 +175,8 @@ main { padding-top: 0; }
     html.dark .app-tab-btn { color: #cbd5e1; }
     html.kb-open #app-tab-bar { transform: translateY(100%); }
     html.kb-open #install-button { display: none !important; }
+    html.kb-open .back-to-top { display: none !important; }
+    html.kb-open .iscore-disclaimer-card { display: none; }
     /* Round 24: fixed field height (no shrink on focus) and the active
        target tint fills the whole field incl. under the notch. */
     .input-group.float-field { height: 3.25rem; min-height: 3.25rem; box-sizing: border-box; }
