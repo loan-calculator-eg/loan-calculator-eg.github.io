@@ -1061,19 +1061,19 @@ new MutationObserver((mutations) => {
 
 /* Round 19: with the on-screen keyboard open the bottom tab bar
    gets out of the way (it rides up over the field otherwise). */
-document.addEventListener('focusin', (e) => {
-    if (e.target.matches && e.target.matches('input, textarea, select')) {
-        document.documentElement.classList.add('kb-open');
-    }
-});
-document.addEventListener('focusout', () => {
-    setTimeout(() => {
-        const a = document.activeElement;
-        if (!a || !a.matches || !a.matches('input, textarea, select')) {
-            document.documentElement.classList.remove('kb-open');
-        }
-    }, 50);
-});
+// Round 20: hide bottom tabs only while the keyboard is ACTUALLY
+// open (visual viewport shrunk), not merely while a field has focus —
+// closing the keyboard manually must bring the tabs back.
+function syncKbOpen() {
+    var vv = window.visualViewport;
+    var kb = vv ? (window.innerHeight - vv.height > 150) : false;
+    document.documentElement.classList.toggle('kb-open', kb);
+}
+if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncKbOpen);
+}
+document.addEventListener('focusin', function () { setTimeout(syncKbOpen, 300); });
+document.addEventListener('focusout', function () { setTimeout(syncKbOpen, 300); });
 new MutationObserver(() => {
     if (typeof window.updateDbrAllowedHint === 'function') window.updateDbrAllowedHint();
 }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });

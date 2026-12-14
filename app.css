@@ -161,8 +161,21 @@ body { padding-inline-end: var(--sbw, 0px); }
 #app-tab-bar { padding-inline-end: var(--sbw, 0px); }
 #update-banner { margin-inline-end: var(--sbw, 0px); }
 main { padding-top: 0; }
+@media (min-width: 1024px) {
+    /* Round 20: desktop tab bar is sticky in flow — body padding already
+       compensates it; its own padding double-compensated and shifted it. */
+    #app-tab-bar { padding-inline-end: 0; }
+}
 @media (max-width: 1023px) {
     #app-tab-bar { transition: transform 200ms ease; }
+    /* Round 20: closed bottom-sheet modals sit translated below the
+       viewport but their upward shadow painted a dark gradient over the
+       tab bar and content. No shadow while closed. */
+    .modal-container.translate-y-full { box-shadow: none; }
+    .date-picker-modal { box-shadow: none; }
+    .date-picker-backdrop.visible .date-picker-modal { box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.2); }
+    .app-tab-btn { color: #374151; font-weight: 700; }
+    html.dark .app-tab-btn { color: #cbd5e1; }
     html.kb-open #app-tab-bar { transform: translateY(100%); }
     .iscore-scroll-area {
         border: none;
