@@ -1048,7 +1048,7 @@ function applyFloatNotch(group) {
             legend.style.width = badge.classList.contains('hidden') ? '' : (label.offsetWidth + 8) + 'px';
         };
         syncLegendWidth();
-        new ResizeObserver(syncLegendWidth).observe(label);
+        if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncLegendWidth).observe(label);
         new MutationObserver(syncLegendWidth).observe(badge, { attributes: true, attributeFilter: ['class'] });
     }
 }
