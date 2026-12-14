@@ -1064,7 +1064,7 @@ new MutationObserver((mutations) => {
 // Round 20: hide bottom tabs only while the keyboard is ACTUALLY
 // open (visual viewport shrunk), not merely while a field has focus —
 // closing the keyboard manually must bring the tabs back.
-var maxInnerHeight = window.innerHeight;
+var maxInnerHeight = Math.max(window.innerHeight, window.screen ? window.screen.height : 0);
 function syncKbOpen() {
     // interactive-widget=resizes-content shrinks the layout viewport
     // itself, so compare against the tallest height seen, not the

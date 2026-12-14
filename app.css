@@ -4277,6 +4277,7 @@ html.dark .float-surface-gray { --float-surface: #192231; }
     max-width: 0.01px;
     padding: 0;
     visibility: hidden;
+    display: none;
     white-space: nowrap;
     font-size: 0.6875rem;
     line-height: 1;
@@ -4284,7 +4285,8 @@ html.dark .float-surface-gray { --float-surface: #192231; }
 }
 .input-group.float-field:focus-within .float-notch legend,
 .input-group.float-field:has(> input:not(:placeholder-shown)) .float-notch legend {
-    max-width: 100%;
+    display: block;
+    max-width: calc(100% - 1.5rem);
     padding-inline: 0.25rem;
 }
 .input-group.float-field.error-state { box-shadow: none; }
