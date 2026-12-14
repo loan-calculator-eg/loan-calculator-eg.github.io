@@ -18,7 +18,11 @@ function formatCurrencyInput(input) {
     }
     
     let oldVal = input.value;
-    let raw = oldVal.replace(/[^0-9.]/g, '');
+    // Round 31: normalize Arabic-Indic digits/separators first
+    // (same as safeParseFloat), else ١٠٠٠٠٠ strips to empty.
+    let raw = oldVal.replace(/٬/g, '').replace(/٫/g, '.')
+        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+        .replace(/[^0-9.]/g, '');
 
     const parts = raw.split('.');
     if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
@@ -113,7 +117,7 @@ function validatePeriodInput(input) {
     // v2.9.16 (#5): keep a '.' the user typed instead of deleting it —
     // "12.5" must not silently become 125. A fractional period is
     // rejected by validateInput with a visible error.
-    let val = input.value.replace(/[^0-9.]/g, '');
+    let val = input.value.replace(/٬/g, '').replace(/٫/g, '.').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.]/g, '');
     const parts = val.split('.');
     if (parts.length > 2) val = parts[0] + '.' + parts.slice(1).join('');
     input.value = val;
@@ -121,7 +125,7 @@ function validatePeriodInput(input) {
 
 function validateRateInput(input) {
     if (!input) return;
-    let val = input.value.replace(/[^0-9.]/g, '');
+    let val = input.value.replace(/٬/g, '').replace(/٫/g, '.').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.]/g, '');
     const parts = val.split('.');
     if (parts.length > 2) val = parts[0] + '.' + parts.slice(1).join('');
     val = val.replace(/^0+(?=\d)/, '');
@@ -205,9 +209,10 @@ function updateInputState(inputGroups, inputs, errors, activeKey, lang) {
             inputGroups[key].classList.add('active-target');
             if (inputs[key]) {
                 inputs[key].readOnly = true;
-                // No placeholder: the field keeps its last computed value
-                // and the "Calculated" badge on its label says what it is.
-                inputs[key].placeholder = '';
+                // Round 14 (#1): no "Result" text inside the target
+                // field — a single space keeps :placeholder-shown
+                // tracking for the floating label.
+                inputs[key].placeholder = ' ';
             }
         } else {
             inputGroups[key].classList.remove('active-target');
