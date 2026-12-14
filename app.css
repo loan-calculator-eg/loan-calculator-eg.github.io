@@ -4021,7 +4021,7 @@ html.dark .app-beta-chip {
     nav > div { padding-left: 0.5rem; padding-right: 0.5rem; }
     nav img[alt="Logo"] { width: 1.5rem; height: 1.5rem; }
     nav .btn-icon { width: 1.875rem; height: 1.875rem; min-width: 1.875rem; min-height: 1.875rem; }
-    nav [data-lang-key="appTitle"] { font-size: 0.875rem; }
+    nav [data-lang-key="appTitle"] { font-size: 0.90625rem; }
 }
 @media (min-width: 1024px) {
     .app-tab-btn { flex-direction: row; gap: 0.5rem; font-size: 0.875rem; padding: 0.5rem 1rem; }
