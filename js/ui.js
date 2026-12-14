@@ -405,7 +405,7 @@ function updateLangUI(lang) {
         else if (e.dataset.langKey === 'scheduleButton') {
             // Use correct key based on whether schedule is currently visible
             const schedCont = document.getElementById('schedule-container');
-            const isShowing = schedCont && !schedCont.classList.contains('hidden');
+            const isShowing = schedCont && schedCont.dataset.open === '1';
             e.textContent = t(lang, isShowing ? 'scheduleButtonHide' : 'scheduleButton');
         }
         else {
@@ -427,7 +427,9 @@ function updateLangUI(lang) {
             // v2.9.21 (#39): inputs carrying an example placeholder keep
             // it (19.0 / 21.0 / 36 / 1 / 0.2) instead of the generic text.
             if (!isReadOnly && el.hasAttribute('data-example-placeholder')) return;
-            el.placeholder = isReadOnly ? '' : t(lang, 'inputPlaceholder');
+            // Round 14 (#1): readonly fields keep '' — the floating
+            // label names the installment field, no "Result" text inside.
+            el.placeholder = isReadOnly ? ' ' : t(lang, 'inputPlaceholder');
         }
     });
 
@@ -528,20 +530,11 @@ function showToast(message, type = 'normal') {
     msgBox.className = `${baseClasses} ${colorClasses} opacity-0 -translate-y-3`;
     msgBox.classList.remove('hidden');
 
-    // Inherit scrollbar padding if a modal is currently open
-    const isRTL = document.documentElement.dir === 'rtl' || document.documentElement.getAttribute('dir') === 'rtl';
-    const paddingProp = isRTL ? 'paddingLeft' : 'paddingRight';
-    if (document.body.classList.contains('scroll-lock')) {
-        // v2.9.22 (Stage 7): one shared scrollbar-width computation
-        // (defined in modals.js); the inline copy had already drifted.
-        const scrollbarWidth = window.getScrollbarWidth();
-        if (scrollbarWidth > 0) {
-            msgBox.style[paddingProp] = `${scrollbarWidth}px`;
-        }
-    } else {
-        msgBox.style.paddingRight = '';
-        msgBox.style.paddingLeft = '';
-    }
+    // Round 2 (#7): no padding compensation — the toast is fixed and
+    // viewport-centred, and scrollbar-gutter: stable keeps the gutter
+    // reserved while a modal locks the scroll, so it cannot shift.
+    msgBox.style.paddingRight = '';
+    msgBox.style.paddingLeft = '';
 
     void msgBox.offsetWidth; // Force reflow
 
@@ -582,12 +575,14 @@ function hideToast() {
 /**
  * v2.9.28 (§8b): the one way to show/hide a results panel (early
  * settlement + self-sufficient). Two modes, because the panels were built
- * differently: 'classes' (default) toggles opacity-0/max-h-0 vs
- * opacity-100/max-h-96; 'inline' toggles the opacity classes + inline
- * style.maxHeight ('0' vs opts.showHeight, default '1000px'). The
- * hide-side remove('hidden') is a no-op in practice (nothing ever adds
- * 'hidden' to these panels) but keeps the classes mode byte-faithful to
- * the old earlysettlement.js hide sites.
+ * differently: 'classes' toggles opacity-0/max-h-0 vs opacity-100 +
+ * measured maxHeight; 'inline' toggles the opacity classes + inline
+ * style.maxHeight (measured, default '1000px' fallback). Round 2 (#15):
+ * both modes size to the content's scrollHeight — the old classes cap of
+ * max-h-96 (384px) clipped the tall ES results, and the inline 1000px
+ * was a guess. When the panel is hidden inside a closed tab its
+ * scrollHeight reads 0, so the fixed fallback is used and the caller
+ * re-fits on tab switch (refreshEsTab re-runs the ES update).
  */
 function setPanelVisible(el, visible, opts = {}) {
     if (!el) return;
@@ -595,7 +590,7 @@ function setPanelVisible(el, visible, opts = {}) {
         if (visible) {
             el.classList.remove('opacity-0');
             el.classList.add('opacity-100');
-            el.style.maxHeight = opts.showHeight || '1000px';
+            el.style.maxHeight = (el.scrollHeight > 0 ? el.scrollHeight + 'px' : (opts.showHeight || '1000px'));
         } else {
             el.classList.add('opacity-0');
             el.classList.remove('opacity-100');
@@ -604,11 +599,13 @@ function setPanelVisible(el, visible, opts = {}) {
         return;
     }
     if (visible) {
-        el.classList.remove('opacity-0', 'max-h-0', 'hidden');
-        el.classList.add('opacity-100', 'max-h-96');
+        el.classList.remove('opacity-0', 'max-h-0', 'hidden', 'max-h-96');
+        el.classList.add('opacity-100');
+        el.style.maxHeight = el.scrollHeight > 0 ? el.scrollHeight + 'px' : '1000px';
     } else {
         el.classList.add('opacity-0', 'max-h-0');
         el.classList.remove('opacity-100', 'max-h-96', 'hidden');
+        el.style.maxHeight = '0';
     }
 }
 
@@ -641,6 +638,12 @@ function escapeHtml(str) {
 }
 
 // Note: renderHistoryList and HistoryManager are maintained in js/history.js
+
+// Round 10 (#7): schedule open/close timers, so a state change can
+// cancel the previous animation's leftovers instead of letting a
+// stale timeout undo the new state.
+let _schedShowTimer = null;
+let _schedCloseTimer = null;
 
 function showScheduleUI(scheduleData, language, autoOpen, isAdvanced = false) {
     const schedBody = document.getElementById('schedule-body');
@@ -843,6 +846,12 @@ function showScheduleUI(scheduleData, language, autoOpen, isAdvanced = false) {
     }
 
     if (autoOpen) {
+        // Round 10 (#7): explicit synchronous open state — the toggle
+        // and the button label read dataset.open, never the hidden
+        // class (which only lands at the end of the close animation,
+        // so the label used to lie mid-collapse).
+        schedCont.dataset.open = '1';
+        if (_schedCloseTimer) { clearTimeout(_schedCloseTimer); _schedCloseTimer = null; }
         schedCont.classList.remove('hidden');
         // Initial state before animation
         schedCont.style.maxHeight = '0px';
@@ -861,7 +870,8 @@ function showScheduleUI(scheduleData, language, autoOpen, isAdvanced = false) {
             schedCont.classList.add('opacity-100');
         });
         
-        setTimeout(() => {
+        _schedShowTimer = setTimeout(() => {
+            _schedShowTimer = null;
             schedCont.style.maxHeight = 'none'; // Allow dynamic resizing
             schedCont.style.transition = ''; // Clean up inline transition
         }, 420);
@@ -889,7 +899,11 @@ function showScheduleUI(scheduleData, language, autoOpen, isAdvanced = false) {
 
 function closeScheduleUI() {
     const schedCont = document.getElementById('schedule-container');
-    if (!schedCont || schedCont.classList.contains('hidden')) return;
+    // Round 10 (#7): see showScheduleUI — state is explicit and
+    // synchronous; a second close during the collapse is a no-op.
+    if (!schedCont || schedCont.dataset.open !== '1') return;
+    schedCont.dataset.open = '0';
+    if (_schedShowTimer) { clearTimeout(_schedShowTimer); _schedShowTimer = null; }
 
     if (document.activeElement && document.activeElement.tagName === 'INPUT') {
         document.activeElement.blur();
@@ -903,7 +917,11 @@ function closeScheduleUI() {
     void schedCont.offsetHeight; // Force reflow
 
     // Clean up after animation completes
-    const onEnd = () => {
+    const onEnd = (e) => {
+        // A child's transitionend bubbles up — only the container's
+        // own collapse ends the close.
+        if (e && e.target !== schedCont) return;
+        if (_schedCloseTimer) { clearTimeout(_schedCloseTimer); _schedCloseTimer = null; }
         schedCont.removeEventListener('transitionend', onEnd);
         schedCont.classList.add('hidden');
         schedCont.style.maxHeight = '';
@@ -911,10 +929,11 @@ function closeScheduleUI() {
         schedCont.style.transform = '';
         schedCont.style.transition = '';
     };
-    schedCont.addEventListener('transitionend', onEnd, { once: true });
+    schedCont.addEventListener('transitionend', onEnd);
 
     // Fallback timeout in case transitionend doesn't fire
-    setTimeout(() => {
+    _schedCloseTimer = setTimeout(() => {
+        _schedCloseTimer = null;
         if (!schedCont.classList.contains('hidden')) {
             onEnd();
         }
@@ -998,3 +1017,81 @@ window.AppUpdate = {
     getRegistration: () => swRegistration
 };
 
+
+/* Round 17: fieldset/legend notch for floating labels. The fieldset
+   overlays the field and draws its outline; the legend (same text as
+   the label, invisible) opens a real gap in the top border where
+   the floated label sits — no background patch, no gradient split.
+   Dynamic rows (collaterals, SS certificates) are picked up by the
+   observer; legend text follows the label across language switches. */
+function applyFloatNotch(group) {
+    if (!group || group.querySelector(':scope > .float-notch')) return;
+    const label = group.querySelector(':scope > .float-label');
+    if (!label) return;
+    const fs = document.createElement('fieldset');
+    fs.className = 'float-notch';
+    fs.setAttribute('aria-hidden', 'true');
+    const legend = document.createElement('legend');
+    const span = document.createElement('span');
+    span.textContent = (label.querySelector(':scope > span') || label).textContent.trim();
+    legend.appendChild(span);
+    fs.appendChild(legend);
+    group.insertBefore(fs, group.firstChild);
+    new MutationObserver(() => { span.textContent = (label.querySelector(':scope > span') || label).textContent.trim(); })
+        .observe(label, { characterData: true, childList: true, subtree: true });
+    // Round 37: when the calculated badge shows inside the label, the
+    // legend gap must span label + badge, else the border runs behind
+    // the badge. Width only — closed/open max-width still governs.
+    const badge = label.querySelector('.calc-badge');
+    if (badge) {
+        const syncLegendWidth = () => {
+            legend.style.width = badge.classList.contains('hidden') ? '' : (label.offsetWidth + 8) + 'px';
+        };
+        syncLegendWidth();
+        if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncLegendWidth).observe(label);
+        new MutationObserver(syncLegendWidth).observe(badge, { attributes: true, attributeFilter: ['class'] });
+    }
+}
+function applyFloatNotches(root) {
+    (root || document).querySelectorAll('.input-group.float-field').forEach(applyFloatNotch);
+}
+window.applyFloatNotches = applyFloatNotches;
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => applyFloatNotches());
+} else {
+    applyFloatNotches();
+}
+new MutationObserver((mutations) => {
+    for (const m of mutations) {
+        for (const node of m.addedNodes) {
+            if (node.nodeType !== 1) continue;
+            if (node.classList && node.classList.contains('float-field')) applyFloatNotch(node);
+            else if (node.querySelectorAll) applyFloatNotches(node);
+        }
+    }
+}).observe(document.documentElement, { childList: true, subtree: true });
+
+/* Round 19: with the on-screen keyboard open the bottom tab bar
+   gets out of the way (it rides up over the field otherwise). */
+// Round 20: hide bottom tabs only while the keyboard is ACTUALLY
+// open (visual viewport shrunk), not merely while a field has focus —
+// closing the keyboard manually must bring the tabs back.
+var maxInnerHeight = Math.max(window.innerHeight, window.screen ? window.screen.height : 0);
+function syncKbOpen() {
+    // interactive-widget=resizes-content shrinks the layout viewport
+    // itself, so compare against the tallest height seen, not the
+    // visual viewport (they shrink together and the tabs would ride
+    // above the keyboard).
+    if (window.innerHeight > maxInnerHeight) maxInnerHeight = window.innerHeight;
+    var kb = maxInnerHeight - window.innerHeight > 150;
+    document.documentElement.classList.toggle('kb-open', kb);
+}
+window.addEventListener('resize', syncKbOpen);
+if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncKbOpen);
+}
+document.addEventListener('focusin', function () { setTimeout(syncKbOpen, 300); });
+document.addEventListener('focusout', function () { setTimeout(syncKbOpen, 300); });
+new MutationObserver(() => {
+    if (typeof window.updateDbrAllowedHint === 'function') window.updateDbrAllowedHint();
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
