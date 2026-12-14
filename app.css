@@ -81,14 +81,11 @@ html {
     overscroll-behavior: none;
 }
 
-/* Only reserve scrollbar gutter on devices with classic (non-overlay) scrollbars.
-   Mobile/touch devices use overlay scrollbars with zero width, so scrollbar-gutter
-   is unnecessary and causes layout shifts when overflow toggles for modals/pickers. */
-@media (hover: hover) and (pointer: fine) {
-    html {
-        scrollbar-gutter: stable;
-    }
-}
+/* Round 17: no reserved scrollbar gutter. While a modal locks the
+   scroll, js/modals.js measures the scrollbar width into --sbw and
+   the fixed/sticky layers below compensate by exactly that width,
+   so nothing shifts and the modal backdrop covers the full width
+   (the reserved gutter strip could never be covered). */
 
 /* Update banner animation */
 @keyframes slide-up {
@@ -156,6 +153,44 @@ a {
    without breaking position:sticky context on body child elements */
 html.scroll-lock {
     overflow: hidden;
+}
+html { scrollbar-gutter: stable both-edges; }
+#message-box { inset-inline-end: 0; }
+.back-to-top { inset-inline-end: 1rem; }
+main { padding-top: 0; }
+@media (min-width: 1024px) {
+    /* Round 20: desktop tab bar is sticky in flow — body padding already
+       compensates it; its own padding double-compensated and shifted it. */
+    #app-tab-bar { padding-inline-end: 0; }
+}
+@media (max-width: 1023px) {
+    #app-tab-bar { transition: transform 200ms ease; }
+    /* Round 20: closed bottom-sheet modals sit translated below the
+       viewport but their upward shadow painted a dark gradient over the
+       tab bar and content. No shadow while closed. */
+    .modal-container.translate-y-full { box-shadow: none; }
+    .date-picker-modal { box-shadow: none; }
+    .date-picker-backdrop.visible .date-picker-modal { box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.2); }
+    .app-tab-btn { color: #374151; font-weight: 700; }
+    html.dark .app-tab-btn { color: #cbd5e1; }
+    html.kb-open #app-tab-bar { transform: translateY(100%); }
+    html.kb-open #install-button { display: none !important; }
+    html.kb-open .back-to-top { display: none !important; }
+    html.kb-open .iscore-disclaimer-card { display: none !important; }
+    /* Round 35: search-type fields keep the plain field look. */
+    input[type="search"] { appearance: none; -webkit-appearance: none; -moz-appearance: none; }
+    input[type="search"]::-webkit-search-cancel-button { display: none; }
+    /* Round 24: fixed field height (no shrink on focus) and the active
+       target tint fills the whole field incl. under the notch. */
+    .input-group.float-field { height: 3.25rem; min-height: 3.25rem; box-sizing: border-box; }
+    .input-group.float-field > input, .input-group.float-field > .stepper-btn, .input-group.float-field > .calc-badge { position: relative; z-index: 1; }
+    .iscore-scroll-area {
+        border: none;
+        background: transparent;
+        box-shadow: none;
+        scrollbar-width: none;
+    }
+    .iscore-scroll-area::-webkit-scrollbar { display: none; }
 }
 
 body.scroll-lock {
@@ -495,8 +530,13 @@ html.dark .app-tooltip {
     background-color: var(--active-target-bg, #eef2ff);
     box-shadow: 0 0 0 1px var(--active-target-border, #6366f1);
 }
+/* Round 31: tint on the notch box at every size (notch starts 5px
+   above the wrapper; wrapper tint left a white strip on desktop). */
+.input-group.float-field.active-target { background-color: transparent; box-shadow: none; }
+.input-group.float-field.active-target .float-notch { background-color: var(--active-target-bg); z-index: 0; }
 
-.input-group.active-target input[type="text"] {
+.input-group.active-target input[type="text"],
+.input-group.active-target input[type="search"] {
     font-weight: 700;
 }
 
@@ -1261,11 +1301,12 @@ html.dark #message-box.toast-warning {
 
 @media (min-width: 1024px) {
     main {
-        padding-top: 1rem; /* 16px: perfectly matches sticky top clearance (64px navbar + 16px = 80px) */
+        padding-top: 0; /* round 18: toolbar natural top = its sticky top, no travel */
     }
 
     #summary-column {
-        top: calc(var(--nav-height, 4rem) + 1rem); /* 64px fixed navbar + 16px clearance */
+        /* navbar + tab bar + sticky toolbar (38px + 16px padding) + clearance */
+        top: calc(var(--nav-height, 4rem) + 3.125rem + 3.375rem + 0.5rem);
     }
 }
 
@@ -3313,7 +3354,7 @@ html.dark .donut-legend-item:hover {
 
 /* Smart Scroll Alignment (Mobile & Desktop) */
 #summary-section {
-    scroll-margin-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+    scroll-margin-top: calc(7.625rem + env(safe-area-inset-top, 0px));
 }
 
 /* v2.9.23 (#50): the calc(4rem + 1rem) rule is deleted — the
@@ -3436,6 +3477,29 @@ html.dark .history-card .delete-btn:hover {
     justify-content: center;
     gap: 0.375rem;
     width: 100%;
+}
+/* Round 17: the sticky layer is a plain full-width wrapper with the
+   page background; the button row inside stays capped + centred.
+   (Round 15 faked the full-bleed backdrop with a 100vmax shadow +
+   clip — replaced by ordinary structure.) */
+.global-session-toolbar-wrap {
+    position: sticky;
+    top: var(--nav-height, 4rem);
+    z-index: 30;
+    padding-block: 0.5rem;
+    margin-inline: -0.625rem;
+    padding-inline: 0.625rem;
+    background-color: var(--bg-page);
+}
+@media (min-width: 640px) {
+    .global-session-toolbar-wrap { margin-inline: -1.5rem; padding-inline: 1.5rem; }
+}
+@media (min-width: 1024px) {
+    .global-session-toolbar-wrap {
+        top: calc(var(--nav-height, 4rem) + 3.125rem);
+        margin-inline: -2rem;
+        padding-inline: 2rem;
+    }
 }
 
 @media (min-width: 640px) {
@@ -3882,4 +3946,514 @@ html.dark .back-to-top {
    when idle, so overlap at max scroll is acceptable; the Tailwind
    pb-24 on <main> still clears the bottom bar. */
 
+}
+
+/* =============================================================================
+   BETA 2.10.14 — tab bar, floating labels, ES month stepper (beta only)
+   ============================================================================= */
+
+/* --- App tab bar: ONE bar, repositioned by viewport --- */
+#app-tab-bar {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--card-border);
+    position: sticky;
+    top: calc(var(--nav-height, 4rem) + env(safe-area-inset-top, 0px));
+    z-index: 30;
+}
+.app-tab-bar-inner {
+    max-width: 48rem;
+    margin: 0 auto;
+    display: flex;
+    align-items: stretch;
+    gap: 0.25rem;
+    padding: 0.375rem 0.75rem;
+}
+.app-tab-btn {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    padding: 0.375rem 0.25rem;
+    border-radius: 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6b7280;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: color 150ms, background-color 150ms;
+    min-width: 0;
+}
+.app-tab-btn span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+.app-tab-btn:hover { color: #111827; background: rgba(99, 102, 241, 0.08); }
+html.dark .app-tab-btn { color: #cbd5e1; }
+html.dark .app-tab-btn:hover { color: #ffffff; background: rgba(129, 140, 248, 0.1); }
+.app-tab-btn.is-active { color: #4338ca; background: rgba(79, 70, 229, 0.14); }
+html.dark .app-tab-btn.is-active { color: #a5b4fc; background: rgba(129, 140, 248, 0.18); }
+@media (min-width: 1024px) {
+    .app-tab-btn { color: #374151; font-weight: 700; }
+    html.dark .app-tab-btn { color: #e2e8f0; }
+}
+.app-tab-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+/* Round 3: on narrow phones the header icons squeeze the app name.
+   Below 480px the i-Score button keeps its icon only. */
+@media (max-width: 479px) {
+    #iscore-dir-btn span { display: none; }
+    nav > div > div > div:first-child { gap: 0.25rem; }
+    nav > div { padding-left: 0.5rem; padding-right: 0.5rem; }
+    nav img[alt="Logo"] { width: 1.5rem; height: 1.5rem; }
+    nav .btn-icon { width: 1.875rem; height: 1.875rem; min-width: 1.875rem; min-height: 1.875rem; }
+    nav [data-lang-key="appTitle"] { font-size: 0.90625rem; }
+}
+@media (min-width: 1024px) {
+    .app-tab-btn { flex-direction: row; gap: 0.5rem; font-size: 0.875rem; padding: 0.5rem 1rem; }
+}
+/* Round 2 (plain CSS): the static tailwind.css build lacks sm:w-80,
+   sm:grid-cols-2, sm:col-span-2, gap-x-6, gap-y-3, pb-4 and pb-6, so
+   those layouts are done here instead of in Tailwind classes. */
+@media (min-width: 640px) {
+    /* #13: the ES/SS Calculate buttons are 320px, centred, on desktop
+       (full width on phones). The wrapper is flex justify-center. */
+    #early-settlement-calc-btn, #self-sufficient-calc-btn { width: 20rem; }
+    /* #20: the client-offer sections use two columns on desktop. */
+    .ss-offer-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+    .ss-offer-span-2 { grid-column: span 2 / span 2; }
+}
+/* #15: row gap inside the ES results grid. */
+.es-results-grid { row-gap: 0.75rem; }
+/* #22: clearance under the developer name / legal links in About. */
+.about-dev-footer { padding-bottom: 1.5rem; }
+.about-legal-links { padding-bottom: 1rem; }
+
+/* Round 2 (#17): the tab slots are capped in plain CSS — the
+   max-w-2xl Tailwind class they carry is not in the static build. */
+#tab-es-slot, #tab-ss-slot {
+    width: 100%;
+    max-width: 42rem;
+    margin-inline: auto;
+}
+/* Round 6: SS desktop two-column layout — the offer used to sit BELOW the
+   form in a 42rem column, wasting the desktop width and pushing the
+   "View in calculator" button below the fold. On desktop, once results
+   exist (opacity-100, toggled by setPanelVisible), the slot widens and
+   the form and offer sit side by side; the results span the form rows.
+   Before Calculate the slot stays 42rem, as before. Mobile is untouched. */
+/* Round 7 (fix): #self-sufficient-section carries overflow-hidden for
+   its expand/collapse, but overflow:hidden makes it a scroll container,
+   and a sticky descendant then sticks relative to the section instead
+   of the viewport (the probe showed the offer at section.top + 8rem
+   instead of pinned). overflow:clip clips exactly the same way but
+   creates no scroll container, so the sticky offer works and the
+   collapse still hides. */
+#self-sufficient-section { overflow: clip; }
+/* Round 11 (#14): the outputs column is ALWAYS present on desktop
+   (empty-state placeholder before Calculate), so appearing results
+   never shove the inputs column sideways. Same for ES below. */
+@media (min-width: 1024px) {
+    #tab-ss-slot, #tab-es-slot {
+        max-width: 76rem;
+    }
+    #self-sufficient-section > div {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        column-gap: 1.5rem;
+        /* Round 10 (#13): the margin neutraliser below also killed
+           the Calculate button's mt-4, so it sat flush on the Loan
+           Terms block border. Row-gap restores the rhythm. */
+        row-gap: 1rem;
+        align-items: start;
+    }
+    #self-sufficient-section > div > * {
+        margin-top: 0;
+    }
+    #self-sufficient-section > div > #self-sufficient-results,
+    #self-sufficient-section > div > #ss-results-placeholder {
+        grid-column: 2;
+        grid-row: 1 / span 10;
+        /* Round 7: the scroll is split like the calculator tab — the
+           summary there stays pinned while the form scrolls, so the
+           offer stays pinned here (top 8rem, just under the tab bar)
+           while the form scrolls with the page. A tall offer is capped
+           at viewport height and scrolls inside its own pane, so the
+           action buttons stay reachable (a sticky element taller than
+           the viewport would trap them below the fold). The cap needs
+           !important to beat the inline maxHeight setPanelVisible sets. */
+        position: sticky;
+        top: 8rem;
+        max-height: calc(100vh - 9rem) !important;
+        overflow-y: auto;
+    }
+    /* The three offer actions share one row on desktop, so the
+       "View in calculator" button is never alone below the fold. */
+    .ss-offer-actions {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .ss-offer-actions #ss-go-to-calculator {
+        grid-column: auto;
+    }
+}
+/* Mobile: the moved "View in calculator" button spans the full row
+   under Copy / Print. (Wrapped in max-width so it cannot beat the
+   desktop auto rule above — same specificity, later in the file.) */
+@media (max-width: 1023px) {
+    .ss-offer-actions #ss-go-to-calculator {
+        grid-column: span 2;
+    }
+}
+/* Round 2 (#8): the donut row is capped so it no longer spans the whole
+   desktop card and leaves empty space on both sides. */
+@media (min-width: 1024px) {
+    .donut-chart-container { max-width: 34rem; margin-inline: auto; }
+}
+
+/* Mobile: the bar docks to the bottom — the tabs replace the old mobile
+   bottom bar (hidden below). The back-to-top pill already sits at 9rem,
+   clear of the bar. */
+@media (max-width: 1023px) {
+    #app-tab-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        top: auto;
+        border-bottom: none;
+        border-top: 1px solid var(--card-border);
+        padding-bottom: env(safe-area-inset-bottom);
+        box-shadow: none;
+        z-index: 50;
+    }
+    .ux-mobile-bottom-bar { display: none !important; }
+}
+
+/* --- Floating labels (Material-style outlined fields) ---
+   The label sits where the value is typed (inline-start, matching the
+   start-aligned inputs — NOT centered as in the Flutter screenshot, whose
+   text is centered): empty+unfocused it reads as the field's name inside
+   the box; on focus or when filled it floats to the top border. The
+   placeholder is transparent until focus, when "أدخل القيمة" shows. */
+.input-group.float-field { position: relative; margin-top: 0.5rem; }
+.float-label {
+    position: absolute;
+    inset-inline-start: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    max-width: calc(100% - 1.5rem);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #6b7280;
+    pointer-events: none;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    transition: top 120ms ease, transform 120ms ease, font-size 120ms ease, color 120ms ease;
+    z-index: 2;
+}
+.float-label > span:first-child {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+html.dark .float-label { color: #9ca3af; }
+.input-group.float-field:focus-within .float-label,
+.input-group.float-field input:not(:placeholder-shown) ~ .float-label {
+    top: -0.6rem;
+    transform: none;
+    font-size: 0.6875rem;
+    color: #4f46e5;
+    background: transparent;
+    padding-inline: 0;
+    border-radius: 0;
+    max-width: none;
+}
+.input-group.float-field:focus-within .float-label > span:first-child,
+.input-group.float-field input:not(:placeholder-shown) ~ .float-label > span:first-child {
+    overflow: visible;
+    text-overflow: clip;
+}
+html.dark .input-group.float-field:focus-within .float-label,
+html.dark .input-group.float-field input:not(:placeholder-shown) ~ .float-label { color: #818cf8; }
+.input-group.float-field input::placeholder { color: transparent; transition: color 150ms ease; }
+/* Round 2 (#5): a readonly auto-calculated target is a display, not an
+   editable field — never show a blinking caret inside it. */
+.input-group.active-target input[readonly] { caret-color: transparent; }
+.input-group.float-field:focus-within input::placeholder { color: #9ca3af; }
+
+/* --- Section Reset buttons (round 2 #9): red outline so they read as
+   actions, not grey text — lighter than the global Reset All. --- */
+.section-reset-btn {
+    color: #dc2626;
+    background: transparent;
+    border: 1px solid #fca5a5;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
+    transition: color 150ms, background-color 150ms, border-color 150ms;
+}
+.section-reset-btn:hover {
+    color: #b91c1c;
+    background: #fef2f2;
+    border-color: #f87171;
+}
+html.dark .section-reset-btn {
+    color: #f87171;
+    border-color: #7f1d1d;
+}
+html.dark .section-reset-btn:hover {
+    color: #fca5a5;
+    background: rgba(127, 29, 29, 0.35);
+    border-color: #991b1b;
+}
+
+/* --- ES tab: controls dimmed while no loan is calculated. --- */
+.es-controls-disabled { opacity: 0.45; pointer-events: none; }
+/* Round 8 (DBR): the ratio value + status are green within the 50% cap,
+   red above it; the warning line is always red. Plain CSS — the static
+   Tailwind build carries no emerald-300/red-300 guarantee. */
+#summary-dbr-value.dbr-ok, #summary-dbr-status.dbr-ok { color: #6ee7b7; }
+#summary-dbr-value.dbr-over, #summary-dbr-status.dbr-over { color: #fca5a5; }
+#summary-dbr-status { margin-inline-start: 0.5rem; }
+#summary-dbr-warning { color: #fca5a5; }
+
+/* ===== Round 10 (beta) ===== */
+
+/* #1: the summary column is a flex column with gap — gap ignores
+   display:none children, so the hidden stale card no longer pushes
+   the summary 24px below the details card top (space-y-6 matched
+   the .hidden CLASS, not the [hidden] attribute it tests for). */
+#summary-column { display: flex; flex-direction: column; gap: 1.5rem; }
+
+/* #12: the floated label mask takes the surface it sits on from a
+   variable. Default = the card; tinted blocks (the SS certificate
+   and loan-terms blocks) override it with their blended colour, so
+   no darker box shows behind the word in either theme. */
+:root { --float-surface: #ffffff; }
+html.dark { --float-surface: #111827; }
+.float-surface-green { --float-surface: #f6fefa; }
+html.dark .float-surface-green { --float-surface: #0d1f22; }
+.float-surface-gray { --float-surface: #f9fafb; }
+html.dark .float-surface-gray { --float-surface: #192231; }
+/* Round 17: the floated label no longer paints a background patch
+   (flat surface colour in light mode, two-tone gradient split in
+   dark — both fragile). A fieldset/legend overlay (injected by
+   js/ui.js) draws the field outline with a real notch where the
+   label sits; the label itself stays transparent. */
+.input-group.float-field { border-color: transparent; }
+.float-notch {
+    position: absolute;
+    top: -5px;
+    inset-inline: -1px;
+    bottom: -1px;
+    margin: 0;
+    padding: 0 0.5rem;
+    border: 1px solid var(--input-border, #d1d5db);
+    border-radius: 0.5rem;
+    pointer-events: none;
+    min-width: 0;
+}
+.float-notch legend {
+    float: none;
+    width: auto;
+    max-width: 0.01px;
+    padding: 0;
+    visibility: hidden;
+    white-space: nowrap;
+    font-size: 0.6875rem;
+    height: 11px;
+    line-height: 11px;
+    transition: max-width 150ms ease, padding 150ms ease;
+}
+.input-group.float-field:focus-within .float-notch legend,
+.input-group.float-field:has(> input:not(:placeholder-shown)) .float-notch legend {
+    max-width: calc(100% - 1.5rem);
+    padding-inline: 0.25rem;
+}
+.input-group.float-field.error-state { box-shadow: none; }
+.input-group.float-field.error-state .float-notch {
+    border: 2px solid #ef4444;
+    top: -5.5px;
+}
+.input-group.float-field.active-target { box-shadow: none; }
+.input-group.float-field.active-target .float-notch {
+    border: 2px solid var(--active-target-border, #6366f1);
+    top: -5.5px;
+}
+.input-group.float-field:focus-within .float-label,
+.input-group.float-field input:not(:placeholder-shown) ~ .float-label {
+    background: transparent;
+}
+
+/* #19: the i-Score scroll area's top padding left a 12px gap above
+   the sticky table header that scrolled rows peeked through. The
+   breathing room moves to the table margin (scrolls away), and the
+   header sticks flush to the container top. */
+.iscore-scroll-area.iscore-scroll-area { padding-top: 0; }
+#iscore-table { margin-top: 0.75rem; }
+
+/* #19 (same family): the schedule header sticks below the fixed nav
+   (and the desktop tab bar) instead of sliding underneath them. */
+#schedule-container th { top: var(--nav-height, 4rem); }
+@media (min-width: 1024px) {
+    #schedule-container th { top: calc(var(--nav-height, 4rem) + 3.125rem); }
+}
+
+/* ===== Round 11 (batch B) ===== */
+/* #14: empty-state placeholder — desktop only; hidden once results
+   exist (the results panel takes the same grid cell). */
+.results-placeholder { display: none; }
+@media (min-width: 1024px) {
+    .results-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 14rem;
+        padding: 1.5rem;
+        text-align: center;
+        border: 2px dashed #d1d5db;
+        border-radius: 0.75rem;
+        color: #6b7280;
+        font-size: 0.875rem;
+    }
+    html.dark .results-placeholder { border-color: #374151; color: #9ca3af; }
+    #self-sufficient-section:has(#self-sufficient-results.opacity-100) #ss-results-placeholder,
+    #early-settlement-section:has(#settlement-results.opacity-100) #es-results-placeholder {
+        display: none;
+    }
+    /* #8/#9: ES desktop — inputs column / outputs column like the
+       calculator and SS; details pinned, no scroll to see them. */
+    #early-settlement-section { overflow: clip; }
+    #early-settlement-section > div {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        column-gap: 1.5rem;
+        row-gap: 1rem;
+        align-items: start;
+    }
+    #early-settlement-section > div > * { margin-top: 0; }
+    #early-settlement-section > div > #settlement-results,
+    #early-settlement-section > div > #es-results-placeholder {
+        grid-column: 2;
+        grid-row: 1 / span 10;
+        position: sticky;
+        top: 8rem;
+        max-height: calc(100vh - 9rem) !important;
+        overflow-y: auto;
+    }
+    /* #8: settlement-date field no longer spans the whole card. */
+    .es-date-wrap { max-width: calc(50% - 0.5rem); }
+    /* #7a: schedule/print/excel buttons — fixed-width centred row,
+       not full-width slabs. */
+    .visuals-actions { max-width: 46rem; margin-inline: auto; }
+}
+/* #8: ES date and fee fields the same height. */
+#es-controls .float-field { min-height: 3.75rem; align-items: center; }
+#es-controls .float-field .text-input { height: 100%; }
+/* #17: offer label+value pairs stacked close together (was
+   justify-between with the value at the far edge). Desktop/tablet
+   two-column grid; phones keep the compact rows. */
+@media (min-width: 640px) {
+    #self-sufficient-results .flex.justify-between {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.125rem;
+    }
+}
+/* #14: mobile auto-scroll target clearance under the header. */
+#settlement-results, #self-sufficient-results { scroll-margin-top: 5rem; }
+
+/* ===== Round 12 (batch C) ===== */
+/* #5: themed scrollbar — track blends with the page in both themes
+   (was white in light, darker-than-surroundings in dark). The
+   scrollbar-gutter: stable rule above is untouched, so modals and
+   toasts do not shift. */
+html { scrollbar-width: thin; scrollbar-color: #cbd5e1 var(--bg-page); }
+html.dark { scrollbar-color: #334155 var(--bg-page); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+html::-webkit-scrollbar-track { background: var(--bg-page); }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+html.dark ::-webkit-scrollbar-thumb { background: #334155; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
+/* #11: compact SS float fields — idle label matches the value size. */
+.input-group.float-field.h-10 .float-label { font-size: 0.75rem; inset-inline-start: 0.5rem; }
+/* #6: donut uses the desktop width; legend carries total + ratio. */
+@media (min-width: 1024px) {
+    .donut-chart-container { max-width: 46rem; }
+    .donut-legend-grid { min-width: 220px; max-width: 300px; }
+}
+.donut-ratio { padding: 0.25rem 0.5rem; }
+/* #10: history kind tags. */
+.history-kind-tag {
+    display: inline-block;
+    margin-inline-start: 0.375rem;
+    padding: 0.0625rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.625rem;
+    font-weight: 700;
+    vertical-align: middle;
+}
+.history-kind-loan { background: #eef2ff; color: #4f46e5; }
+html.dark .history-kind-loan { background: rgba(79, 70, 229, 0.2); color: #c7d2fe; }
+.history-kind-ss { background: #dcfce7; color: #15803d; }
+html.dark .history-kind-ss { background: rgba(22, 163, 74, 0.2); color: #86efac; }
+
+/* ===== Round 14 (15-note batch) ===== */
+/* #3 (round 14 gutter fill) superseded in round 17 by scrollbar
+   compensation — see --sbw above. */
+/* #4: session toolbar capped + centred on desktop, like the
+   visuals action row. */
+@media (min-width: 1024px) {
+    .global-session-toolbar { max-width: 46rem; margin-inline: auto; }
+}
+/* #5/#6: schedule table scrolls inside its container — the header
+   sticks to the container top (was offset by nav height, floating
+   mid-table); inner scrollbar matches the main one; close button
+   sits at the inline-start side in RTL. */
+#schedule-container th { top: 0; }
+@media (min-width: 1024px) {
+    #schedule-container th { top: 0; }
+}
+.table-container { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+html.dark .table-container { scrollbar-color: #334155 transparent; }
+.table-container::-webkit-scrollbar { width: 10px; height: 10px; }
+[dir="rtl"] #close-schedule-btn { order: -1; }
+[dir="rtl"] #schedule-header > div[aria-hidden="true"] { order: 1; }
+/* i-Score: header flush from the start — no 13px travel before it
+   sticks (read as the header moving with the scroll). */
+#iscore-table { margin-top: 0; }
+/* #7: month hint under the settlement date. */
+.es-month-hint { font-size: 0.75rem; color: #6b7280; margin-top: 0.375rem; text-align: center; min-height: 1rem; }
+html.dark .es-month-hint { color: #9ca3af; }
+/* #8/#11: desktop column tops align — ES details card loses its
+   top margin in the two-column layout; SS offer column drops to
+   the first form card's top. */
+@media (min-width: 1024px) {
+    #settlement-results > div { margin-top: 0; }
+    #self-sufficient-section > div > #self-sufficient-results,
+    #self-sufficient-section > div > #ss-results-placeholder { margin-top: 2rem; }
+    #es-results-placeholder { margin-top: 0; }
+    #self-sufficient-results .bg-green-50 { margin-top: 0; }
+}
+/* #15: donut centre crossfade. */
+[id$="_center"] { transition: opacity 90ms ease; }
+
+/* Round 39: narrow collateral/SS-certificate fields — smaller idle
+   label so «الفائدة %» is not truncated inside the field. */
+.input-group:has(> .col-rate-input) > .float-label,
+.input-group:has(> .col-redemption-input) > .float-label,
+.input-group:has(> .ss-cd-rate) > .float-label,
+.input-group:has(> .ss-cd-redemption) > .float-label {
+  font-size: 0.75rem;
+  inset-inline-start: 0.375rem;
+  max-width: calc(100% - 0.75rem);
 }
