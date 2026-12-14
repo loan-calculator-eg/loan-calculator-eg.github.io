@@ -182,7 +182,8 @@ main { padding-top: 0; }
        target tint fills the whole field incl. under the notch. */
     .input-group.float-field { height: 3.25rem; min-height: 3.25rem; box-sizing: border-box; }
     .input-group.float-field.active-target { background-color: transparent; box-shadow: none; }
-    .input-group.float-field.active-target .float-notch { background-color: var(--active-target-bg); z-index: -1; }
+    .input-group.float-field.active-target .float-notch { background-color: var(--active-target-bg); z-index: 0; }
+    .input-group.float-field > input, .input-group.float-field > .stepper-btn, .input-group.float-field > .calc-badge { position: relative; z-index: 1; }
     /* Round 26: when the legend shows, the fieldset border is drawn
        through its middle, dropping the top edge ~5px (field looks
        shorter). Lift the notch so the border stays put. */
@@ -4177,7 +4178,7 @@ html.dark .app-beta-chip {
     background: transparent;
     padding: 0;
     border-radius: 0;
-    transition: top 150ms ease, transform 150ms ease, font-size 150ms ease, color 150ms ease;
+    transition: top 120ms ease, transform 120ms ease, font-size 120ms ease, color 120ms ease;
     z-index: 2;
 }
 .float-label > span:first-child {
