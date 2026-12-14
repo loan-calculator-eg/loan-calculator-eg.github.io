@@ -145,7 +145,7 @@
                 periodInput.dispatchEvent(new Event('input', { bubbles: true }));
                 updateActiveTenorChip(val);
                 window.updateLoanEndDateHint();
-                window.commitCalculation();
+                // Round 30: no live recalc — results change on Calculate only.
             }
         });
     }
@@ -208,7 +208,7 @@
             input.value = (key === 'rate' || key === 'installment') ? next.toFixed(2) : String(next);
             input.dispatchEvent(new Event('input', { bubbles: true }));
             if (key === 'period') window.updateLoanEndDateHint();
-            window.commitCalculation();
+            // Round 30: no live recalc — results change on Calculate only.
             if (withHaptic) haptic('light');
             return true;
         };

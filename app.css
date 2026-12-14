@@ -154,12 +154,9 @@ a {
 html.scroll-lock {
     overflow: hidden;
 }
-body { padding-inline-end: var(--sbw, 0px); }
-#app-header { padding-inline-end: var(--sbw, 0px); }
-#message-box { inset-inline-end: var(--sbw, 0px); }
-.back-to-top { inset-inline-end: calc(1rem + var(--sbw, 0px)); }
-#app-tab-bar { padding-inline-end: var(--sbw, 0px); }
-#update-banner { margin-inline-end: var(--sbw, 0px); }
+html { scrollbar-gutter: stable both-edges; }
+#message-box { inset-inline-end: 0; }
+.back-to-top { inset-inline-end: 1rem; }
 main { padding-top: 0; }
 @media (min-width: 1024px) {
     /* Round 20: desktop tab bar is sticky in flow — body padding already

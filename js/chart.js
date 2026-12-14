@@ -388,8 +388,6 @@ function drawChart(principal, interest, lang, animate = true) {
         if (target === 'p' && sp) {
             sp.classList.add('hovered');
             sp.classList.remove('dimmed');
-            sp.style.transform = `translate(${dxP}px, ${dyP}px)`;
-            sp.style.filter = elevationShadow;
             sp.style.opacity = '1';
             if (si) {
                 si.classList.add('dimmed');
@@ -399,14 +397,11 @@ function drawChart(principal, interest, lang, animate = true) {
                 si.style.opacity = '0.35';
             }
             setCenter(pLabel, pAmt, pPct);
-            showTip(pLabel + ': ' + pPct + ' (' + pAmt + ')');
             lp?.classList.add('bg-blue-50', 'dark:bg-blue-900/20');
             li?.classList.remove('bg-red-50', 'dark:bg-red-900/20');
         } else if (target === 'i' && si) {
             si.classList.add('hovered');
             si.classList.remove('dimmed');
-            si.style.transform = `translate(${dxI}px, ${dyI}px)`;
-            si.style.filter = elevationShadow;
             si.style.opacity = '1';
             if (sp) {
                 sp.classList.add('dimmed');
@@ -416,7 +411,6 @@ function drawChart(principal, interest, lang, animate = true) {
                 sp.style.opacity = '0.35';
             }
             setCenter(iLabel, iAmt, iPct);
-            showTip(iLabel + ': ' + iPct + ' (' + iAmt + ')');
             li?.classList.add('bg-red-50', 'dark:bg-red-900/20');
             lp?.classList.remove('bg-blue-50', 'dark:bg-blue-900/20');
         }
