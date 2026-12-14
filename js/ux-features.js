@@ -179,7 +179,7 @@
             const step = parseFloat(btn.dataset.step);
             const input = document.getElementById(STEPPER_INPUTS[key] || '');
             if (!input || input.readOnly || isNaN(step)) return false;
-            const raw = (input.value || '').replace(/[^0-9.]/g, '');
+            const raw = (input.value || '').replace(/٬/g, '').replace(/٫/g, '.').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.]/g, '');
             let cur = parseFloat(raw);
             if (isNaN(cur)) cur = 0;
             let next = cur + step;
