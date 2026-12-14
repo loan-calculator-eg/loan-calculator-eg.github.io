@@ -145,7 +145,7 @@
                 periodInput.dispatchEvent(new Event('input', { bubbles: true }));
                 updateActiveTenorChip(val);
                 window.updateLoanEndDateHint();
-                window.commitCalculation();
+                // Round 30: no live recalc — results change on Calculate only.
             }
         });
     }
@@ -179,7 +179,7 @@
             const step = parseFloat(btn.dataset.step);
             const input = document.getElementById(STEPPER_INPUTS[key] || '');
             if (!input || input.readOnly || isNaN(step)) return false;
-            const raw = (input.value || '').replace(/[^0-9.]/g, '');
+            const raw = (input.value || '').replace(/٬/g, '').replace(/٫/g, '.').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.]/g, '');
             let cur = parseFloat(raw);
             if (isNaN(cur)) cur = 0;
             let next = cur + step;
@@ -208,7 +208,7 @@
             input.value = (key === 'rate' || key === 'installment') ? next.toFixed(2) : String(next);
             input.dispatchEvent(new Event('input', { bubbles: true }));
             if (key === 'period') window.updateLoanEndDateHint();
-            window.commitCalculation();
+            // Round 30: no live recalc — results change on Calculate only.
             if (withHaptic) haptic('light');
             return true;
         };
